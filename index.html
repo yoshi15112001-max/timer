@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>timer</title>
+  <meta name="application-name" content="timer" />
+  <meta name="apple-mobile-web-app-title" content="timer" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090a0d" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-gold"></div>
+    <div class="ambient-orb orb-ice"></div>
+  </div>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <span class="ring-outer"></span>
+        <span class="ring-inner"></span>
+      </div>
+      <span class="brand-name">timer</span>
+    </div>
+
+    <nav class="desktop-nav" aria-label="メインナビゲーション">
+      <button class="nav-tab active" data-tab="timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+        <span>タイマー</span>
+      </button>
+      <button class="nav-tab" data-tab="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+        <span>記録・分析</span>
+      </button>
+      <button class="nav-tab" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>資格・同期・設定</span>
+      </button>
+    </nav>
+
+    <div class="header-pills">
+      <button id="examHeaderPill" class="exam-pill" title="試験・資格を設定">
+        <span class="exam-pill-tag" id="examPillLabel">資格・試験日</span>
+        <span class="exam-pill-days" id="examPillDays">+ 設定</span>
+      </button>
+      <button id="syncStatusBtn" class="sync-pill" title="PC・スマホ同期・外出先接続">
+        <span class="sync-dot" id="syncDot"></span>
+        <span class="sync-text" id="syncStatusText">同期</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== TAB 1: TIMER ==================== -->
+    <section id="tab-timer" class="tab-panel active">
+      <div class="timer-workspace">
+        <!-- Left / Top: Dual-Ring Hardware Timer -->
+        <div class="timer-stage" id="timerStage">
+          <div class="hardware-housing" id="hardwareHousing">
+            <div class="housing-top-bar">
+              <span class="housing-brand">timer</span>
+              <span class="housing-badge" id="housingModeBadge">FOCUS CYCLE</span>
+            </div>
+
+            <div class="dial-bezel">
+              <svg id="dualRingSvg" class="dual-ring-svg" viewBox="0 0 500 500" aria-label="残り時間ビジュアルタイマー">
+                <defs>
+                  <radialGradient id="dialFaceGrad" cx="50%" cy="42%" r="58%">
+                    <stop offset="0%" stop-color="#191c23" />
+                    <stop offset="70%" stop-color="#101217" />
+                    <stop offset="100%" stop-color="#0a0b0e" />
+                  </radialGradient>
+                </defs>
+
+                <circle cx="250" cy="250" r="236" fill="url(#dialFaceGrad)" stroke="#232732" stroke-width="3" />
+                <circle cx="250" cy="250" r="228" fill="none" stroke="#07080a" stroke-width="2" />
+
+                <g id="dialScaleLabels" class="dial-scale-labels"></g>
+                <g id="outerMinuteSegments"></g>
+                <g id="innerSecondSegments"></g>
+
+                <circle cx="250" cy="250" r="118" fill="#0c0e12" opacity="0.76" />
+
+                <text id="svgSubjectLabel" x="250" y="176" text-anchor="middle" class="svg-subject-label">FOCUS</text>
+                <g id="sevenSegDisplay" transform="translate(250, 238)"></g>
+                <text id="svgRepeatLabel" x="250" y="301" text-anchor="middle" class="svg-repeat-label">REPEAT · SET 1/3</text>
+                <text id="svgTaskCaption" x="250" y="325" text-anchor="middle" class="svg-task-caption"></text>
+                <path id="svgChevron" d="M 241 346 L 250 354 L 259 346" fill="none" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="timer-controls-bar" id="timerControlsBar">
+            <button id="startPauseBtn" class="ctrl-btn primary">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+              <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              <span id="startPauseLabel">集中スタート</span>
+            </button>
+
+            <div class="ctrl-sub-row">
+              <button id="resetTimerBtn" class="ctrl-btn secondary" title="リセット">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>リセット</span>
+              </button>
+
+              <button id="finishSaveBtn" class="ctrl-btn accent-save hidden" title="ここまでの勉強時間を記録して終了">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>完了・記録</span>
+              </button>
+
+              <button id="skipPhaseBtn" class="ctrl-btn secondary" title="次のフェーズへスキップ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                <span>次へ</span>
+              </button>
+
+              <button id="fullscreenToggleBtn" class="ctrl-btn icon-only" title="集中フルスクリーン切替">
+                <svg id="enterFsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                <svg id="exitFsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="fullscreen-hint" id="fullscreenHint">画面タップまたはEscキーで操作バーを表示 / 解除</p>
+        </div>
+
+        <!-- Right / Bottom: Pre-Start Selection Panel (Exam -> Reference Book -> Task -> Cycle) -->
+        <aside class="setup-panel">
+          <!-- Card 1: Select Exam & Reference Book before Start -->
+          <div class="glass-card">
+            <div class="card-header-row">
+              <h2 class="card-title">
+                <span class="title-accent gold"></span>
+                ① 試験・資格 ＆ 参考書を選択
+              </h2>
+              <span class="today-mini-stat" id="todayMiniStat">今日 0分</span>
+            </div>
+
+            <!-- Step 1: Exam / Qualification -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label>🎓 試験・資格（必須）</label>
+                <button type="button" id="openExamModalBtn" class="text-link-btn">＋ 試験・資格を追加・編集</button>
+              </div>
+              <div id="examChipsContainer" class="subject-chips"></div>
+            </div>
+
+            <!-- Step 2: Reference Book -->
+            <div class="field-group">
+              <div class="field-label-row">
+                <label>📖 参考書・教材（必須）</label>
+                <button type="button" id="openBookModalBtn" class="text-link-btn">＋ 参考書を追加・編集</button>
+              </div>
+              <div id="bookChipsContainer" class="subject-chips"></div>
+            </div>
+
+            <!-- Step 3: Specific Range / Memo -->
+            <div class="field-group">
+              <label for="taskInput">✍️ 今日取り組む範囲・メモ（任意・記録に残ります）</label>
+              <div class="task-input-wrap">
+                <input
+                  type="text"
+                  id="taskInput"
+                  class="modern-input"
+                  placeholder="ページや範囲を入力（未入力でもOK）"
+                  maxlength="100"
+                  autocomplete="off"
+                />
+                <button type="button" id="clearTaskBtn" class="input-clear-btn hidden" title="クリア">×</button>
+              </div>
+              <div id="recentTaskChips" class="recent-task-chips"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: Cycle Presets -->
+          <div class="glass-card">
+            <div class="card-header-row">
+              <h2 class="card-title">
+                <span class="title-accent ice"></span>
+                ② 勉強 ⇄ 休憩サイクル
+              </h2>
+              <button type="button" id="newPresetBtn" class="text-link-btn">＋ 新規サイクル作成</button>
+            </div>
+
+            <div id="presetListContainer" class="preset-grid"></div>
+            <div id="cycleTimelinePreview" class="cycle-flow-bar"></div>
+          </div>
+
+          <!-- Card 3: Quick Toggles -->
+          <div class="glass-card compact-toggles">
+            <div class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">🔊 アラーム音</span>
+                <button type="button" id="testSoundMiniBtn" class="mini-action-btn">試聴</button>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="soundToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">🔔 タイムアップ通知</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="notifyToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">🖥️ 開始時に集中フルスクリーン</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoFullscreenToggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANALYTICS & LOGS ==================== -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="analytics-container">
+        <!-- Hero Bar: Exam Countdown + Manual Log + Excel Download -->
+        <div class="analytics-hero-bar">
+          <div class="exam-hero-info" id="analyticsExamBanner">
+            <div class="exam-hero-badge" id="analyticsExamCountdown">D---</div>
+            <div class="exam-hero-details">
+              <div class="exam-hero-title" id="analyticsExamTitle">試験・資格を登録してカウントダウンと勉強時間を管理</div>
+              <div class="exam-hero-pace" id="analyticsExamPace">「＋ 試験・資格を追加」から資格名や試験日を登録できます</div>
+            </div>
+          </div>
+          <div class="analytics-hero-actions">
+            <button type="button" id="openManualLogBtn" class="btn-outline">
+              <span>＋ 手動で記録追加</span>
+            </button>
+            <button type="button" id="exportExcelBtn" class="btn-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Excel (.xlsx) 出力</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card gold-border">
+            <div class="kpi-header">
+              <span class="kpi-label">今日（日計）</span>
+              <span class="kpi-sub-pill" id="kpiTodayGoalPct">0%</span>
+            </div>
+            <div class="kpi-value" id="kpiTodayTime">0h 00m</div>
+            <div class="kpi-progress-track">
+              <div class="kpi-progress-fill" id="kpiTodayBar" style="width: 0%"></div>
+            </div>
+            <div class="kpi-foot" id="kpiTodayFoot">目標: 3時間 / 0セット</div>
+          </div>
+
+          <div class="kpi-card ice-border">
+            <div class="kpi-header">
+              <span class="kpi-label">今週（週計）</span>
+              <span class="kpi-sub-pill" id="kpiWeekDiff">--</span>
+            </div>
+            <div class="kpi-value" id="kpiWeekTime">0h 00m</div>
+            <div class="kpi-foot" id="kpiWeekFoot">1日平均 0分</div>
+          </div>
+
+          <div class="kpi-card purple-border">
+            <div class="kpi-header">
+              <span class="kpi-label">今月（月計）</span>
+              <span class="kpi-sub-pill" id="kpiMonthDays">0日</span>
+            </div>
+            <div class="kpi-value" id="kpiMonthTime">0h 00m</div>
+            <div class="kpi-foot" id="kpiMonthFoot">完了セット: 0回</div>
+          </div>
+
+          <div class="kpi-card emerald-border">
+            <div class="kpi-header">
+              <span class="kpi-label">累計・継続日数</span>
+              <span class="kpi-sub-pill streak-pill" id="kpiStreakBadge">🔥 0日</span>
+            </div>
+            <div class="kpi-value" id="kpiTotalTime">0h 00m</div>
+            <div class="kpi-foot" id="kpiTotalFoot">最長: 0日 · ピーク: --</div>
+          </div>
+        </div>
+
+        <!-- Period Bar Chart -->
+        <div class="glass-card chart-card">
+          <div class="card-header-row wrap-gap">
+            <h3 class="card-title">
+              <span class="title-accent gold"></span>
+              日・週・月ごとの勉強時間推移
+            </h3>
+            <div class="segmented-control" id="chartPeriodTabs">
+              <button type="button" class="seg-btn active" data-period="daily">日別 (14日)</button>
+              <button type="button" class="seg-btn" data-period="weekly">週別 (8週)</button>
+              <button type="button" class="seg-btn" data-period="monthly">月別 (12ヶ月)</button>
+            </div>
+          </div>
+          <div id="periodBarChart" class="bar-chart-area is-daily"></div>
+        </div>
+
+        <!-- Exam Breakdown & Reference Book Breakdown Side-by-Side -->
+        <div class="charts-grid two-equal">
+          <!-- By Exam / Qualification -->
+          <div class="glass-card">
+            <div class="card-header-row">
+              <h3 class="card-title">
+                <span class="title-accent gold"></span>
+                🎓 試験・資格ごとの勉強時間
+              </h3>
+              <select id="examRangeSelect" class="mini-select">
+                <option value="all">全期間</option>
+                <option value="month">今月</option>
+                <option value="week">今週</option>
+                <option value="today">今日</option>
+              </select>
+            </div>
+            <div class="donut-and-list">
+              <div class="donut-wrap" id="examDonutWrap"></div>
+              <div class="subject-rank-list" id="examRankList"></div>
+            </div>
+          </div>
+
+          <!-- By Reference Book -->
+          <div class="glass-card">
+            <div class="card-header-row wrap-gap">
+              <h3 class="card-title">
+                <span class="title-accent ice"></span>
+                📖 参考書ごとの勉強時間
+              </h3>
+              <select id="bookExamFilterSelect" class="mini-select">
+                <option value="all">すべての試験・資格</option>
+              </select>
+            </div>
+            <div id="bookRankList" class="subject-rank-list"></div>
+          </div>
+        </div>
+
+        <!-- Insights Row: Heatmap + Time of Day -->
+        <div class="insights-grid">
+          <div class="glass-card">
+            <div class="card-header-row">
+              <h3 class="card-title">
+                <span class="title-accent emerald"></span>
+                直近12週間の学習ヒートマップ
+              </h3>
+              <div class="heatmap-legend">
+                <span>少</span>
+                <i class="hm-lv0"></i><i class="hm-lv1"></i><i class="hm-lv2"></i><i class="hm-lv3"></i><i class="hm-lv4"></i>
+                <span>多</span>
+              </div>
+            </div>
+            <div id="studyHeatmap" class="heatmap-wrap"></div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-header-row">
+              <h3 class="card-title">
+                <span class="title-accent purple"></span>
+                時間帯別の集中リズム
+              </h3>
+            </div>
+            <div id="timeOfDayChart" class="tod-bars"></div>
+          </div>
+        </div>
+
+        <!-- Study History Table -->
+        <div class="glass-card">
+          <div class="card-header-row wrap-gap">
+            <h3 class="card-title">
+              <span class="title-accent gold"></span>
+              勉強履歴一覧（資格・参考書・内容）
+            </h3>
+            <div class="log-filters">
+              <select id="logExamFilter" class="mini-select">
+                <option value="all">すべての試験・資格</option>
+              </select>
+              <select id="logBookFilter" class="mini-select">
+                <option value="all">すべての参考書</option>
+              </select>
+              <input type="text" id="logSearchInput" class="mini-search" placeholder="メモ・参考書を検索..." />
+            </div>
+          </div>
+
+          <div id="studyLogList" class="study-log-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXAMS, BOOKS, MOBILE SYNC & SETTINGS ==================== -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="settings-grid">
+        <!-- 1. Exam / Qualification Manager -->
+        <div class="glass-card">
+          <div class="card-header-row">
+            <h2 class="card-title">
+              <span class="title-accent gold"></span>
+              🎓 試験・資格の登録 ＆ 試験日カウントダウン
+            </h2>
+          </div>
+          <p class="card-desc">資格名や試験名を登録します。試験日が決まっている場合は日付を入力すると「あと〇日」が自動表示されます（日付なしでも登録可能です）。</p>
+
+          <form id="examForm" class="stack-form">
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="examNameInput">試験・資格名（必須）</label>
+                <input type="text" id="examNameInput" class="modern-input" placeholder="資格・試験名を入力" required />
+              </div>
+              <div class="field-group">
+                <label for="examDateInput">試験日（任意・決まっていれば入力）</label>
+                <input type="date" id="examDateInput" class="modern-input" />
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="field-group">
+                <label for="examTargetHoursInput">目標勉強時間（時間・任意）</label>
+                <input type="number" id="examTargetHoursInput" class="modern-input" placeholder="未設定でも可" min="0" max="10000" step="1" />
+              </div>
+              <div class="field-group">
+                <label for="examColorInput">テーマカラー</label>
+                <input type="color" id="examColorInput" class="color-picker full-width" value="#f5c430" />
+              </div>
+              <div class="field-group align-end">
+                <button type="submit" class="btn-gold full-width">試験・資格を追加</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="examListContainer" class="exam-cards-list"></div>
+        </div>
+
+        <!-- 2. Reference Book Manager -->
+        <div class="glass-card">
+          <div class="card-header-row">
+            <h2 class="card-title">
+              <span class="title-accent ice"></span>
+              📖 参考書・問題集の登録
+            </h2>
+          </div>
+          <p class="card-desc">使用する参考書や問題集を登録しておくと、タイマー開始時に選べて参考書ごとの勉強時間が自動算出されます。</p>
+
+          <form id="bookForm" class="stack-form">
+            <div class="form-row-3">
+              <div class="field-group">
+                <label for="bookNameInput">参考書・教材名（必須）</label>
+                <input type="text" id="bookNameInput" class="modern-input" placeholder="参考書や問題集の名前を入力" required />
+              </div>
+              <div class="field-group">
+                <label for="bookExamSelect">対象の試験・資格</label>
+                <select id="bookExamSelect" class="modern-input">
+                  <option value="">すべての試験で共通</option>
+                </select>
+              </div>
+              <div class="field-group align-end">
+                <button type="submit" class="btn-ice full-width">参考書を追加</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="bookListContainer" class="exam-cards-list"></div>
+        </div>
+
+        <!-- 3. PC <-> iPhone Real-Time Sync & Easy Mobile Out-of-Home Access -->
+        <div class="glass-card">
+          <div class="card-header-row wrap-gap">
+            <h2 class="card-title">
+              <span class="title-accent emerald"></span>
+              📱 PC ⇄ iPhone 自動同期 ＆ 外出先モバイル接続
+            </h2>
+            <span class="sync-badge-inline" id="settingsSyncStateBadge">確認中</span>
+          </div>
+
+          <!-- Box 1: Home Wi-Fi -->
+          <div class="sync-box">
+            <div class="sync-box-head">
+              <strong>🏠 ① おうちWi-Fiで繋ぐ（設定ゼロ）</strong>
+            </div>
+            <p class="card-desc">同じWi-Fiに繋いだiPhoneのカメラでQRコードを読み取り、Safariの<strong>「共有」→「ホーム画面に追加」</strong>を押すと専用アプリ化＆自動同期されます。</p>
+            <div id="lanSyncPanel" class="lan-sync-panel">
+              <div id="lanQrBox" class="qr-box hidden"></div>
+              <div class="lan-url-details">
+                <div class="lan-status-line" id="lanServerStatusLine">同期サーバー確認中...</div>
+                <div class="lan-url-list" id="lanUrlList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box 2: 1-Click Out-of-Home Mobile 4G/5G Tunnel -->
+          <div class="sync-box highlight-mobile">
+            <div class="sync-box-head">
+              <strong>🌐 ② 外出先（4G/5Gモバイル回線）からワンクリックで繋ぐ【一番かんたん】</strong>
+            </div>
+            <p class="card-desc">
+              アカウント登録や難しい設定は一切不要です。下のボタンを押すだけで、<strong>外出先のiPhone（4G/5G）からそのままアクセス＆自動同期できる専用HTTPSアドレスとQRコード</strong>を発行します。
+            </p>
+            <div class="btn-row wrap-gap">
+              <button type="button" id="startTunnelBtn" class="btn-gold">🌐 外出先用URL・QRをワンクリック発行</button>
+              <button type="button" id="stopTunnelBtn" class="btn-outline hidden">トンネルを停止</button>
+            </div>
+            <div id="tunnelResultPanel" class="lan-sync-panel hidden">
+              <div id="tunnelQrBox" class="qr-box"></div>
+              <div class="lan-url-details">
+                <div class="lan-status-line" style="color:var(--emerald)">🟢 外出先4G/5G対応URL 発行完了！iPhoneで読み取ってください</div>
+                <div id="tunnelUrlPillWrap" class="lan-url-list"></div>
+                <p style="font-size:0.75rem;color:var(--text-sub);margin-top:6px">
+                  ※このURLをiPhoneで開いて「ホーム画面に追加」しておくと、オフライン時でもiPhone単体でタイマー・記録が使え、再接続時にPCと自動統合されます。
+                </p>
+              </div>
+            </div>
+
+            <!-- Auto-detected Tailscale Box (shown automatically if PC has 100.x.x.x) -->
+            <div id="tailscalePanel" class="tailscale-subbox hidden">
+              <div class="sync-box-head" style="margin-bottom:4px">
+                <strong>⚡ Tailscale 固定アドレスも検出されました！（外出先から常時接続可能）</strong>
+              </div>
+              <p class="card-desc" style="margin-bottom:8px">
+                お使いのPCに Tailscale（<code>100.x</code>）が入っているため、iPhoneにも無料アプリ「Tailscale」を入れてONにするだけで、<strong>URLが毎回変わらず外出先4G/5Gからいつでも下のQRコードで直結同期</strong>できます。
+              </p>
+              <div class="lan-sync-panel">
+                <div id="tailscaleQrBox" class="qr-box"></div>
+                <div class="lan-url-details">
+                  <div id="tailscaleUrlWrap" class="lan-url-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Box 3: Cloud Sync (PC Off 24/7 mode) -->
+          <div class="sync-box">
+            <div class="sync-box-head">
+              <strong>☁️ ③ PCの電源を切っていても24時間クラウド同期したい場合（上級・任意）</strong>
+            </div>
+            <details class="guide-accordion">
+              <summary>クラウド常時同期の設定欄を開く（Firebase Realtime Database）</summary>
+              <div class="stack-form" style="margin-top:10px">
+                <div class="field-group">
+                  <label for="cloudDbUrlInput">Firebase Realtime Database URL</label>
+                  <input type="url" id="cloudDbUrlInput" class="modern-input" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+                </div>
+                <div class="form-row-2">
+                  <div class="field-group">
+                    <label for="cloudRoomKeyInput">同期ルーム合言葉（英数字）</label>
+                    <input type="text" id="cloudRoomKeyInput" class="modern-input" placeholder="自分だけの合言葉を入力" />
+                  </div>
+                  <div class="field-group align-end">
+                    <div class="btn-row">
+                      <button type="button" id="saveCloudSyncBtn" class="btn-ice">接続</button>
+                      <button type="button" id="disconnectCloudBtn" class="btn-outline">解除</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Backup & Server Stop -->
+          <div class="sync-box compact">
+            <div class="btn-row wrap-gap">
+              <button type="button" id="exportJsonBtn" class="btn-outline">バックアップ (.json) 保存</button>
+              <label class="btn-outline file-label">
+                <span>バックアップ (.json) 復元</span>
+                <input type="file" id="importJsonInput" accept=".json" class="hidden" />
+              </label>
+              <button type="button" id="stopServerBtn" class="btn-danger hidden">同期サーバーを停止</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Sound & Daily Goal -->
+        <div class="glass-card">
+          <div class="card-header-row">
+            <h2 class="card-title">
+              <span class="title-accent purple"></span>
+              目標時間・サウンド・通知設定
+            </h2>
+          </div>
+
+          <div class="stack-form">
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="dailyGoalInput">1日の目標勉強時間（分）</label>
+                <input type="number" id="dailyGoalInput" class="modern-input" min="10" max="1440" step="10" value="180" />
+              </div>
+              <div class="field-group">
+                <label for="alarmToneSelect">タイムアップ音色</label>
+                <div class="btn-row">
+                  <select id="alarmToneSelect" class="modern-input">
+                    <option value="digital">デジタル電子音 (ピピピッ)</option>
+                    <option value="crystal">クリスタル・チャイム</option>
+                    <option value="bell">ソフト・シンギングベル</option>
+                  </select>
+                  <button type="button" id="testAlarmBtn" class="btn-outline">試聴</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="alarmVolumeRange">アラーム音量: <span id="alarmVolumeLabel">80%</span></label>
+              <input type="range" id="alarmVolumeRange" min="10" max="100" value="80" class="modern-range" />
+            </div>
+
+            <div class="field-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="autoStartNextToggle" checked />
+                <span>勉強 ⇄ 休憩の切り替え時に自動で次のカウントダウンを開始する</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Dock -->
+  <nav class="mobile-bottom-nav" aria-label="モバイルナビゲーション">
+    <button type="button" class="mob-nav-btn active" data-tab="timer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <span>タイマー</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+      <span>記録・分析</span>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
+      <span>資格・同期</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Quick Exam Add/Manage Modal (from Timer Tab) -->
+  <div id="quickExamModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🎓 試験・資格を追加・管理</h3>
+        <button type="button" class="modal-close" data-close="quickExamModal">×</button>
+      </div>
+      <form id="quickExamForm" class="stack-form">
+        <div class="field-group">
+          <label for="qExamName">試験・資格名（必須）</label>
+          <input type="text" id="qExamName" class="modern-input" placeholder="試験名や資格名を入力" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="qExamDate">試験日（任意）</label>
+            <input type="date" id="qExamDate" class="modern-input" />
+          </div>
+          <div class="field-group">
+            <label for="qExamTarget">目標時間（h・任意）</label>
+            <input type="number" id="qExamTarget" class="modern-input" min="0" max="10000" placeholder="任意" />
+          </div>
+        </div>
+        <div id="quickExamSwatches" class="color-swatches"></div>
+        <input type="hidden" id="qExamColor" value="#f5c430" />
+        <button type="submit" class="btn-gold full-width">試験・資格を追加して選択</button>
+      </form>
+      <div id="quickExamManagerList" class="manager-list" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- Quick Reference Book Add/Manage Modal (from Timer Tab) -->
+  <div id="quickBookModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📖 参考書・教材を追加・管理</h3>
+        <button type="button" class="modal-close" data-close="quickBookModal">×</button>
+      </div>
+      <form id="quickBookForm" class="stack-form">
+        <div class="field-group">
+          <label for="qBookName">参考書・問題集の名前（必須）</label>
+          <input type="text" id="qBookName" class="modern-input" placeholder="使用する参考書名を入力" required />
+        </div>
+        <div class="field-group">
+          <label for="qBookExamSelect">紐づける試験・資格</label>
+          <select id="qBookExamSelect" class="modern-input"></select>
+        </div>
+        <button type="submit" class="btn-ice full-width">参考書を追加して選択</button>
+      </form>
+      <div id="quickBookManagerList" class="manager-list" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- Pre-Start Prompt Modal (When Start pressed without Exam or Book chosen) -->
+  <div id="preStartModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⏱️ 勉強を始める前に選択してください</h3>
+        <button type="button" class="modal-close" data-close="preStartModal">×</button>
+      </div>
+      <p class="card-desc">試験・資格と参考書ごとの勉強時間を正確に記録するため、取り組む対象を選んでからスタートしましょう。</p>
+      <div class="stack-form">
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="preStartExamSelect">🎓 試験・資格</label>
+            <button type="button" id="preStartAddExamLink" class="text-link-btn">＋ 新規登録</button>
+          </div>
+          <select id="preStartExamSelect" class="modern-input"></select>
+        </div>
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="preStartBookSelect">📖 参考書・教材</label>
+            <button type="button" id="preStartAddBookLink" class="text-link-btn">＋ 新規登録</button>
+          </div>
+          <select id="preStartBookSelect" class="modern-input"></select>
+        </div>
+        <button type="button" id="confirmPreStartBtn" class="btn-gold full-width">この内容で集中スタート！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cycle Preset Modal -->
+  <div id="presetModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="presetModalTitle">カスタムサイクルを作成</h3>
+        <button type="button" class="modal-close" data-close="presetModal">×</button>
+      </div>
+      <form id="presetForm" class="stack-form">
+        <input type="hidden" id="editPresetId" />
+        <div class="field-group">
+          <label for="presetNameInput">サイクル名</label>
+          <input type="text" id="presetNameInput" class="modern-input" placeholder="サイクル名を入力" required />
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="presetFocusMin">勉強時間（分）</label>
+            <input type="number" id="presetFocusMin" class="modern-input" min="1" max="180" value="50" required />
+          </div>
+          <div class="field-group">
+            <label for="presetBreakMin">休憩時間（分）</label>
+            <input type="number" id="presetBreakMin" class="modern-input" min="1" max="60" value="10" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="presetSetsCount">繰り返しセット数</label>
+            <input type="number" id="presetSetsCount" class="modern-input" min="1" max="20" value="3" required />
+          </div>
+          <div class="field-group">
+            <label for="presetLongBreakMin">最終長休憩（分・0で通常休憩）</label>
+            <input type="number" id="presetLongBreakMin" class="modern-input" min="0" max="90" value="15" />
+          </div>
+        </div>
+        <div class="btn-row justify-end">
+          <button type="button" id="deletePresetBtn" class="btn-danger hidden">削除</button>
+          <button type="submit" class="btn-gold">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manual Study Log Modal -->
+  <div id="manualLogModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>勉強記録を手動で追加</h3>
+        <button type="button" class="modal-close" data-close="manualLogModal">×</button>
+      </div>
+      <form id="manualLogForm" class="stack-form">
+        <div class="form-row-2">
+          <div class="field-group">
+            <label for="manualDateInput">日付</label>
+            <input type="date" id="manualDateInput" class="modern-input" required />
+          </div>
+          <div class="field-group">
+            <label for="manualMinutesInput">勉強時間（分）</label>
+            <input type="number" id="manualMinutesInput" class="modern-input" min="1" max="720" value="50" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="manualExamSelect">🎓 試験・資格</label>
+          <select id="manualExamSelect" class="modern-input"></select>
+        </div>
+        <div class="field-group">
+          <label for="manualBookSelect">📖 参考書・教材</label>
+          <select id="manualBookSelect" class="modern-input"></select>
+        </div>
+        <div class="field-group">
+          <label for="manualTaskInput">✍️ 取り組んだ範囲・メモ（任意）</label>
+          <input type="text" id="manualTaskInput" class="modern-input" placeholder="範囲やメモを入力" />
+        </div>
+        <div class="btn-row justify-end">
+          <button type="submit" class="btn-gold">記録を追加</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="./xlsx-exporter.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
