@@ -1,4 +1,4 @@
-const CACHE_NAME = 'timer-pwa-v4';
+const CACHE_NAME = 'timer-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -31,8 +31,15 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/')) {
     return;
   }
+  // Same-origin GETs always revalidate with the server so updates show on the next open
+  let netReq = event.request;
+  if (event.request.method === 'GET' && url.origin === self.location.origin) {
+    netReq = event.request.mode === 'navigate'
+      ? new Request(url.href, { cache: 'no-cache', credentials: 'same-origin' })
+      : new Request(event.request, { cache: 'no-cache' });
+  }
   event.respondWith(
-    fetch(event.request)
+    fetch(netReq)
       .then((res) => {
         if (event.request.method === 'GET' && res.status === 200 && url.origin === self.location.origin) {
           const clone = res.clone();

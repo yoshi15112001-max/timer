@@ -75,7 +75,10 @@
         autoStartNext: true,
         dailyGoalMinutes: 180,
         alarmTone: 'digital',
-        alarmVolume: 80
+        alarmVolume: 80,
+        bgmType: 'off',
+        bgmVolume: 60,
+        bgmInBreak: false
       },
       exams: [],
       books: [],
@@ -339,6 +342,286 @@
     }
   }
 
+  // ==================== FOCUS BGM (generated in-app, no audio files) ====================
+  const BGM_LABELS = { off: 'オフ', brown: 'ブラウンノイズ', ocean: '波の音×ピアノ' };
+  const bgm = { type: 'off', master: null, nodes: [], timers: [], previewTimer: null, previewing: false };
+
+  function bgmTargetGain() {
+    const v = Math.max(0, Math.min(100, Number(state.settings.bgmVolume ?? 60))) / 100;
+    return v * v * 1.1 * (bgm.type === 'ocean' ? 2.2 : 1);
+  }
+
+  function makeNoiseBuffer(ctx, seconds) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return buf;
+  }
+
+  function makeReverb(ctx, seconds) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = buf;
+    return conv;
+  }
+
+  function bgmNoiseSource(ctx) {
+    const src = ctx.createBufferSource();
+    src.buffer = makeNoiseBuffer(ctx, 6);
+    src.loop = true;
+    src.start();
+    bgm.nodes.push(src);
+    return src;
+  }
+
+  // White noise -> leaky integrator = brown noise (deep, soft rumble)
+  function bgmBrownChain(ctx) {
+    const src = bgmNoiseSource(ctx);
+    let integ;
+    if (ctx.createIIRFilter) {
+      integ = ctx.createIIRFilter([0.02], [1, -0.98]);
+    } else {
+      integ = ctx.createBiquadFilter();
+      integ.type = 'lowpass';
+      integ.frequency.value = 120;
+    }
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 28;
+    const g = ctx.createGain();
+    g.gain.value = ctx.createIIRFilter ? 6 : 1.6;
+    src.connect(integ); integ.connect(hp); hp.connect(g);
+    bgm.nodes.push(integ, hp, g);
+    return g;
+  }
+
+  function buildBrown(ctx, out) {
+    bgmBrownChain(ctx).connect(out);
+  }
+
+  function buildOcean(ctx, out) {
+    // --- Waves: filtered noise whose level and brightness swell like surf ---
+    const wavesOut = ctx.createGain();
+    wavesOut.gain.value = 1.8;
+    wavesOut.connect(out);
+
+    const bed = bgmBrownChain(ctx);
+    const bedGain = ctx.createGain();
+    bedGain.gain.value = 0.1;
+    bed.connect(bedGain); bedGain.connect(wavesOut);
+
+    const src = bgmNoiseSource(ctx);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 400;
+    lp.Q.value = 0.4;
+    const swell = ctx.createGain();
+    swell.gain.value = 0.02;
+    src.connect(lp); lp.connect(swell); swell.connect(wavesOut);
+    bgm.nodes.push(lp, swell, bedGain, wavesOut);
+
+    let nextWave = ctx.currentTime + 0.2;
+    function scheduleWaves() {
+      const horizon = ctx.currentTime + 6;
+      while (nextWave < horizon) {
+        const t = nextWave;
+        const rise = 2.4 + Math.random() * 1.8;
+        const fall = 4.0 + Math.random() * 3.0;
+        const peak = 0.22 + Math.random() * 0.16;
+        swell.gain.setTargetAtTime(peak, t, rise / 3);
+        lp.frequency.setTargetAtTime(1300 + Math.random() * 900, t, rise / 3);
+        swell.gain.setTargetAtTime(0.025, t + rise, fall / 3);
+        lp.frequency.setTargetAtTime(320 + Math.random() * 120, t + rise, fall / 3);
+        nextWave = t + rise + fall * (0.75 + Math.random() * 0.35);
+      }
+    }
+
+    // --- Soft generative piano (original, slow chords + sparse melody) ---
+    const pianoOut = ctx.createGain();
+    pianoOut.gain.value = 1.3;
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = 2600;
+    const reverb = makeReverb(ctx, 3.2);
+    const wet = ctx.createGain(); wet.gain.value = 0.55;
+    const dry = ctx.createGain(); dry.gain.value = 0.6;
+    pianoOut.connect(tone);
+    tone.connect(dry); dry.connect(out);
+    tone.connect(reverb); reverb.connect(wet); wet.connect(out);
+    bgm.nodes.push(pianoOut, tone, reverb, wet, dry);
+
+    const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    // Fmaj7 - Em7 - Dm9 - Cmaj9 (gentle, calm)
+    const chords = [
+      { bass: 41, tones: [57, 60, 64, 65, 69, 72] },
+      { bass: 40, tones: [55, 59, 62, 64, 67, 71] },
+      { bass: 38, tones: [57, 60, 62, 64, 65, 69] },
+      { bass: 36, tones: [55, 59, 60, 62, 64, 67] }
+    ];
+    const CHORD_LEN = 8.0;
+
+    function note(n, t, vel, dur) {
+      const f = midi(n);
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(vel, t + 0.012);
+      env.gain.exponentialRampToValueAtTime(vel * 0.35, t + 0.5);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      env.connect(pianoOut);
+      [[1, 1], [2, 0.32], [3, 0.1], [4, 0.04]].forEach(([mult, amp]) => {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f * mult;
+        o.detune.value = (Math.random() - 0.5) * 4;
+        const a = ctx.createGain();
+        a.gain.value = amp;
+        o.connect(a); a.connect(env);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+      });
+    }
+
+    let chordIdx = 0;
+    let nextChord = ctx.currentTime + 1.5;
+    function schedulePiano() {
+      const horizon = ctx.currentTime + 6;
+      while (nextChord < horizon) {
+        const c = chords[chordIdx % chords.length];
+        const t0 = nextChord;
+        note(c.bass, t0, 0.16, 7.5);
+        note(c.bass + 12, t0 + 0.04, 0.07, 6.5);
+        const count = 3 + Math.floor(Math.random() * 3);
+        let t = t0 + 0.6 + Math.random() * 0.6;
+        for (let i = 0; i < count && t < t0 + CHORD_LEN - 0.8; i++) {
+          const n = c.tones[Math.floor(Math.random() * c.tones.length)] + (Math.random() < 0.3 ? 12 : 0);
+          note(n, t, 0.05 + Math.random() * 0.05, 3.5 + Math.random() * 1.5);
+          t += 0.9 + Math.random() * 1.6;
+        }
+        chordIdx += 1;
+        nextChord = t0 + CHORD_LEN;
+      }
+    }
+
+    const run = () => { scheduleWaves(); schedulePiano(); };
+    run();
+    bgm.timers.push(setInterval(run, 1000));
+  }
+
+  function stopBgmNow() {
+    bgm.timers.forEach((id) => clearInterval(id));
+    bgm.timers = [];
+    const ctx = audioCtx;
+    const oldMaster = bgm.master;
+    const oldNodes = bgm.nodes;
+    bgm.master = null;
+    bgm.nodes = [];
+    bgm.type = 'off';
+    if (!ctx || !oldMaster) return;
+    const now = ctx.currentTime;
+    try {
+      oldMaster.gain.cancelScheduledValues(now);
+      oldMaster.gain.setValueAtTime(oldMaster.gain.value, now);
+      oldMaster.gain.linearRampToValueAtTime(0, now + 1.2);
+    } catch (_) {}
+    setTimeout(() => {
+      oldNodes.forEach((n) => { try { if (n.stop) n.stop(); } catch (_) {} try { n.disconnect(); } catch (_) {} });
+      try { oldMaster.disconnect(); } catch (_) {}
+    }, 1400);
+  }
+
+  function startBgm(type) {
+    const ctx = ensureAudioUnlocked();
+    if (!ctx) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+    stopBgmNow();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    bgm.master = master;
+    bgm.type = type;
+    if (type === 'brown') buildBrown(ctx, master);
+    else buildOcean(ctx, master);
+    master.gain.linearRampToValueAtTime(bgmTargetGain(), ctx.currentTime + 2.0);
+  }
+
+  function desiredBgmType() {
+    if (bgm.previewing) return bgm.type;
+    const type = state.settings.bgmType || 'off';
+    if (type === 'off' || !timer.isRunning) return 'off';
+    if (timer.phase !== 'focus' && !state.settings.bgmInBreak) return 'off';
+    return type;
+  }
+
+  function syncBgm() {
+    if (bgm.previewing) return;
+    const want = desiredBgmType();
+    if (want === bgm.type) return;
+    if (want === 'off') stopBgmNow();
+    else startBgm(want);
+  }
+
+  function applyBgmVolume() {
+    if (!bgm.master || !audioCtx) return;
+    bgm.master.gain.setTargetAtTime(bgmTargetGain(), audioCtx.currentTime, 0.1);
+  }
+
+  function previewBgm(type) {
+    clearTimeout(bgm.previewTimer);
+    if (!type || type === 'off') {
+      bgm.previewing = false;
+      syncBgm();
+      return;
+    }
+    if (timer.isRunning && desiredBgmType() === type) return;
+    bgm.previewing = true;
+    startBgm(type);
+    bgm.previewTimer = setTimeout(() => {
+      bgm.previewing = false;
+      if (desiredBgmType() !== bgm.type) {
+        const want = desiredBgmType();
+        if (want === 'off') stopBgmNow(); else startBgm(want);
+      }
+    }, 8000);
+  }
+
+  function setBgmType(type, fromUser) {
+    state.settings.bgmType = type;
+    state.settingsUpdatedAt = Date.now();
+    saveAndSync();
+    syncBgmControls();
+    if (bgm.previewing) { clearTimeout(bgm.previewTimer); bgm.previewing = false; }
+    syncBgm();
+    if (fromUser && !timer.isRunning && type !== 'off') previewBgm(type);
+  }
+
+  function syncBgmControls() {
+    const type = state.settings.bgmType || 'off';
+    const quick = document.getElementById('bgmQuickSelect');
+    if (quick) quick.value = type;
+    const sel = document.getElementById('bgmTypeSelect');
+    if (sel) sel.value = type;
+    const vol = Number(state.settings.bgmVolume ?? 60);
+    const range = document.getElementById('bgmVolumeRange');
+    if (range) range.value = vol;
+    const lbl = document.getElementById('bgmVolumeLabel');
+    if (lbl) lbl.textContent = `${vol}%`;
+    const br = document.getElementById('bgmInBreakToggle');
+    if (br) br.checked = !!state.settings.bgmInBreak;
+    const btn = document.getElementById('bgmCycleBtn');
+    if (btn) {
+      btn.classList.toggle('bgm-on', type !== 'off');
+      btn.title = `BGM: ${BGM_LABELS[type] || 'オフ'}（タップで切替）`;
+    }
+  }
+
   function triggerNotification(title, body) {
     showToast(`${title} — ${body}`);
     if (!state.settings.notifyEnabled) return;
@@ -495,6 +778,7 @@
   }
 
   function updateDialVisuals() {
+    syncBgm();
     const rem = Math.max(0, timer.remainingSec);
     const mins = Math.floor(rem / 60);
     const secs = rem % 60;
@@ -2160,6 +2444,7 @@
     document.getElementById('alarmToneSelect').value = state.settings.alarmTone || 'digital';
     document.getElementById('alarmVolumeRange').value = state.settings.alarmVolume || 80;
     document.getElementById('alarmVolumeLabel').textContent = `${state.settings.alarmVolume || 80}%`;
+    syncBgmControls();
 
     document.getElementById('cloudDbUrlInput').value = syncConfig.cloudDbUrl || '';
     document.getElementById('cloudRoomKeyInput').value = syncConfig.cloudRoomKey || '';
@@ -2397,6 +2682,33 @@
       saveAndSync();
     });
     document.getElementById('testSoundMiniBtn').addEventListener('click', () => playAlarmSound(true));
+    document.getElementById('bgmQuickSelect')?.addEventListener('change', (e) => setBgmType(e.target.value, true));
+    document.getElementById('bgmTypeSelect')?.addEventListener('change', (e) => setBgmType(e.target.value, true));
+    document.getElementById('bgmTestBtn')?.addEventListener('click', () => {
+      const t = state.settings.bgmType && state.settings.bgmType !== 'off' ? state.settings.bgmType : 'ocean';
+      previewBgm(t);
+    });
+    document.getElementById('bgmCycleBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const order = ['off', 'brown', 'ocean'];
+      const cur = state.settings.bgmType || 'off';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      setBgmType(next, false);
+      showToast(`🎧 BGM: ${BGM_LABELS[next]}${next !== 'off' && !timer.isRunning ? '（タイマー開始で再生）' : ''}`);
+    });
+    document.getElementById('bgmVolumeRange')?.addEventListener('input', (e) => {
+      state.settings.bgmVolume = Number(e.target.value);
+      document.getElementById('bgmVolumeLabel').textContent = `${state.settings.bgmVolume}%`;
+      state.settingsUpdatedAt = Date.now();
+      saveAndSync();
+      applyBgmVolume();
+    });
+    document.getElementById('bgmInBreakToggle')?.addEventListener('change', (e) => {
+      state.settings.bgmInBreak = e.target.checked;
+      state.settingsUpdatedAt = Date.now();
+      saveAndSync();
+      syncBgm();
+    });
     document.getElementById('testAlarmBtn').addEventListener('click', () => playAlarmSound(true));
 
     // Preset Modal

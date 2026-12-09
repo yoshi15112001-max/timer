@@ -2047,3 +2047,23 @@ input:checked + .slider::before { transform: translateX(19px); background-color:
   max-width: 100%;
   animation: fadeUp 0.2s ease;
 }
+
+/* Focus BGM */
+.bgm-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 5px 26px 5px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.04) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a3acbd' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  color: var(--text-main, #e8ecf3);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.bgm-select option { background: #12151c; color: #e8ecf3; }
+.bgm-cycle-btn.bgm-on {
+  color: var(--ice, #8fd8ff);
+  border-color: rgba(143, 216, 255, 0.45);
+  box-shadow: 0 0 0 1px rgba(143, 216, 255, 0.25) inset, 0 0 14px rgba(143, 216, 255, 0.18);
+}

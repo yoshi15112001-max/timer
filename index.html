@@ -126,6 +126,10 @@
                 <span>次へ</span>
               </button>
 
+              <button id="bgmCycleBtn" class="ctrl-btn icon-only bgm-cycle-btn" title="BGM: オフ（タップで切替）">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </button>
+
               <button id="fullscreenToggleBtn" class="ctrl-btn icon-only" title="集中フルスクリーン切替">
                 <svg id="enterFsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                 <svg id="exitFsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
@@ -209,6 +213,18 @@
                 <input type="checkbox" id="soundToggle" checked />
                 <span class="slider"></span>
               </label>
+            </div>
+
+            <div class="toggle-item">
+              <div class="toggle-info">
+                <span class="toggle-name">🎧 集中BGM</span>
+                <button type="button" id="bgmTestBtn" class="mini-action-btn">試聴</button>
+              </div>
+              <select id="bgmQuickSelect" class="bgm-select" aria-label="集中BGM">
+                <option value="off">オフ</option>
+                <option value="brown">ブラウンノイズ</option>
+                <option value="ocean">波の音×ピアノ</option>
+              </select>
             </div>
 
             <div class="toggle-item">
@@ -614,6 +630,27 @@
             <div class="field-group">
               <label for="alarmVolumeRange">アラーム音量: <span id="alarmVolumeLabel">80%</span></label>
               <input type="range" id="alarmVolumeRange" min="10" max="100" value="80" class="modern-range" />
+            </div>
+
+            <div class="field-group">
+              <label for="bgmTypeSelect">🎧 集中BGM（勉強中に流す音）</label>
+              <select id="bgmTypeSelect" class="modern-input">
+                <option value="off">オフ</option>
+                <option value="brown">ブラウンノイズ（低く柔らかいザーッという音）</option>
+                <option value="ocean">波の音×ピアノ（ゆったりした波とピアノ）</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="bgmVolumeRange">BGM音量: <span id="bgmVolumeLabel">60%</span></label>
+              <input type="range" id="bgmVolumeRange" min="0" max="100" value="60" class="modern-range" />
+            </div>
+
+            <div class="field-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="bgmInBreakToggle" />
+                <span>休憩中もBGMを流す（オフなら勉強中だけ流れます）</span>
+              </label>
             </div>
 
             <div class="field-group">
