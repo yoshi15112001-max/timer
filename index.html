@@ -46,13 +46,13 @@
       </button>
       <button class="nav-tab" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>資格・同期・設定</span>
+        <span>科目・同期・設定</span>
       </button>
     </nav>
 
     <div class="header-pills">
-      <button id="examHeaderPill" class="exam-pill" title="試験・資格を設定">
-        <span class="exam-pill-tag" id="examPillLabel">資格・試験日</span>
+      <button id="examHeaderPill" class="exam-pill" title="科目を設定">
+        <span class="exam-pill-tag" id="examPillLabel">科目・試験日</span>
         <span class="exam-pill-days" id="examPillDays">+ 設定</span>
       </button>
       <button id="syncStatusBtn" class="sync-pill" title="PC・スマホ同期・外出先接続">
@@ -143,7 +143,7 @@
             <div class="card-header-row">
               <h2 class="card-title">
                 <span class="title-accent gold"></span>
-                ① 試験・資格 ＆ 参考書を選択
+                ① 科目 ＆ 参考書を選択
               </h2>
               <span class="today-mini-stat" id="todayMiniStat">今日 0分</span>
             </div>
@@ -151,8 +151,8 @@
             <!-- Step 1: Exam / Qualification -->
             <div class="field-group">
               <div class="field-label-row">
-                <label>🎓 試験・資格（必須）</label>
-                <button type="button" id="openExamModalBtn" class="text-link-btn">＋ 試験・資格を追加・編集</button>
+                <label>🎓 科目（必須）</label>
+                <button type="button" id="openExamModalBtn" class="text-link-btn">＋ 科目を追加・編集</button>
               </div>
               <div id="examChipsContainer" class="subject-chips"></div>
             </div>
@@ -243,8 +243,8 @@
           <div class="exam-hero-info" id="analyticsExamBanner">
             <div class="exam-hero-badge" id="analyticsExamCountdown">D---</div>
             <div class="exam-hero-details">
-              <div class="exam-hero-title" id="analyticsExamTitle">試験・資格を登録してカウントダウンと勉強時間を管理</div>
-              <div class="exam-hero-pace" id="analyticsExamPace">「＋ 試験・資格を追加」から資格名や試験日を登録できます</div>
+              <div class="exam-hero-title" id="analyticsExamTitle">科目を登録してカウントダウンと勉強時間を管理</div>
+              <div class="exam-hero-pace" id="analyticsExamPace">「＋ 科目を追加」から科目名や試験日を登録できます</div>
             </div>
           </div>
           <div class="analytics-hero-actions">
@@ -323,7 +323,7 @@
             <div class="card-header-row">
               <h3 class="card-title">
                 <span class="title-accent gold"></span>
-                🎓 試験・資格ごとの勉強時間
+                🎓 科目ごとの勉強時間
               </h3>
               <select id="examRangeSelect" class="mini-select">
                 <option value="all">全期間</option>
@@ -346,7 +346,7 @@
                 📖 参考書ごとの勉強時間
               </h3>
               <select id="bookExamFilterSelect" class="mini-select">
-                <option value="all">すべての試験・資格</option>
+                <option value="all">すべての科目</option>
               </select>
             </div>
             <div id="bookRankList" class="subject-rank-list"></div>
@@ -386,11 +386,11 @@
           <div class="card-header-row wrap-gap">
             <h3 class="card-title">
               <span class="title-accent gold"></span>
-              勉強履歴一覧（資格・参考書・内容）
+              勉強履歴一覧（科目・参考書・内容）
             </h3>
             <div class="log-filters">
               <select id="logExamFilter" class="mini-select">
-                <option value="all">すべての試験・資格</option>
+                <option value="all">すべての科目</option>
               </select>
               <select id="logBookFilter" class="mini-select">
                 <option value="all">すべての参考書</option>
@@ -412,16 +412,16 @@
           <div class="card-header-row">
             <h2 class="card-title">
               <span class="title-accent gold"></span>
-              🎓 試験・資格の登録 ＆ 試験日カウントダウン
+              🎓 科目の登録 ＆ 試験日カウントダウン
             </h2>
           </div>
-          <p class="card-desc">資格名や試験名を登録します。試験日が決まっている場合は日付を入力すると「あと〇日」が自動表示されます（日付なしでも登録可能です）。</p>
+          <p class="card-desc">科目名を登録します。試験日が決まっている場合は日付を入力すると「あと〇日」が自動表示されます（日付なしでも登録可能です）。</p>
 
           <form id="examForm" class="stack-form">
             <div class="form-row-2">
               <div class="field-group">
-                <label for="examNameInput">試験・資格名（必須）</label>
-                <input type="text" id="examNameInput" class="modern-input" placeholder="資格・試験名を入力" required />
+                <label for="examNameInput">科目名（必須）</label>
+                <input type="text" id="examNameInput" class="modern-input" placeholder="科目名を入力（例: 数学）" required />
               </div>
               <div class="field-group">
                 <label for="examDateInput">試験日（任意・決まっていれば入力）</label>
@@ -438,7 +438,7 @@
                 <input type="color" id="examColorInput" class="color-picker full-width" value="#f5c430" />
               </div>
               <div class="field-group align-end">
-                <button type="submit" class="btn-gold full-width">試験・資格を追加</button>
+                <button type="submit" class="btn-gold full-width">科目を追加</button>
               </div>
             </div>
           </form>
@@ -463,9 +463,9 @@
                 <input type="text" id="bookNameInput" class="modern-input" placeholder="参考書や問題集の名前を入力" required />
               </div>
               <div class="field-group">
-                <label for="bookExamSelect">対象の試験・資格</label>
+                <label for="bookExamSelect">対象の科目</label>
                 <select id="bookExamSelect" class="modern-input">
-                  <option value="">すべての試験で共通</option>
+                  <option value="">すべての科目で共通</option>
                 </select>
               </div>
               <div class="field-group align-end">
@@ -640,7 +640,7 @@
     </button>
     <button type="button" class="mob-nav-btn" data-tab="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
-      <span>資格・同期</span>
+      <span>科目・同期</span>
     </button>
   </nav>
 
@@ -649,13 +649,13 @@
   <div id="quickExamModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>🎓 試験・資格を追加・管理</h3>
+        <h3>🎓 科目を追加・管理</h3>
         <button type="button" class="modal-close" data-close="quickExamModal">×</button>
       </div>
       <form id="quickExamForm" class="stack-form">
         <div class="field-group">
-          <label for="qExamName">試験・資格名（必須）</label>
-          <input type="text" id="qExamName" class="modern-input" placeholder="試験名や資格名を入力" required />
+          <label for="qExamName">科目名（必須）</label>
+          <input type="text" id="qExamName" class="modern-input" placeholder="科目名を入力（例: 数学）" required />
         </div>
         <div class="form-row-2">
           <div class="field-group">
@@ -669,7 +669,7 @@
         </div>
         <div id="quickExamSwatches" class="color-swatches"></div>
         <input type="hidden" id="qExamColor" value="#f5c430" />
-        <button type="submit" class="btn-gold full-width">試験・資格を追加して選択</button>
+        <button type="submit" class="btn-gold full-width">科目を追加して選択</button>
       </form>
       <div id="quickExamManagerList" class="manager-list" style="margin-top:12px"></div>
     </div>
@@ -688,7 +688,7 @@
           <input type="text" id="qBookName" class="modern-input" placeholder="使用する参考書名を入力" required />
         </div>
         <div class="field-group">
-          <label for="qBookExamSelect">紐づける試験・資格</label>
+          <label for="qBookExamSelect">紐づける科目</label>
           <select id="qBookExamSelect" class="modern-input"></select>
         </div>
         <button type="submit" class="btn-ice full-width">参考書を追加して選択</button>
@@ -704,11 +704,11 @@
         <h3>⏱️ 勉強を始める前に選択してください</h3>
         <button type="button" class="modal-close" data-close="preStartModal">×</button>
       </div>
-      <p class="card-desc">試験・資格と参考書ごとの勉強時間を正確に記録するため、取り組む対象を選んでからスタートしましょう。</p>
+      <p class="card-desc">科目と参考書ごとの勉強時間を正確に記録するため、取り組む対象を選んでからスタートしましょう。</p>
       <div class="stack-form">
         <div class="field-group">
           <div class="field-label-row">
-            <label for="preStartExamSelect">🎓 試験・資格</label>
+            <label for="preStartExamSelect">🎓 科目</label>
             <button type="button" id="preStartAddExamLink" class="text-link-btn">＋ 新規登録</button>
           </div>
           <select id="preStartExamSelect" class="modern-input"></select>
@@ -785,7 +785,7 @@
           </div>
         </div>
         <div class="field-group">
-          <label for="manualExamSelect">🎓 試験・資格</label>
+          <label for="manualExamSelect">🎓 科目</label>
           <select id="manualExamSelect" class="modern-input"></select>
         </div>
         <div class="field-group">

@@ -533,7 +533,7 @@
       subjLabel.textContent = truncateStr(exam.name, 13);
       subjLabel.style.fill = exam.color || '#ffe169';
     } else {
-      subjLabel.textContent = '試験・資格を選択';
+      subjLabel.textContent = '科目を選択';
       subjLabel.style.fill = '#9ca6ba';
     }
 
@@ -592,7 +592,7 @@
     if (exams.length === 0) {
       pendingAutoStartAfterModal = true;
       openQuickExamModal();
-      showToast('最初に勉強する「試験・資格」を1つ登録してください');
+      showToast('最初に勉強する「科目」を1つ登録してください');
       return false;
     }
 
@@ -798,7 +798,7 @@
       } else {
         triggerNotification(
           `🎉 全 ${timer.totalSets} セット完了！`,
-          'すべての勉強サイクルが完了し、資格・参考書別に記録されました。'
+          'すべての勉強サイクルが完了し、科目・参考書別に記録されました。'
         );
         timer.currentSet = 1;
         timer.phase = 'focus';
@@ -943,7 +943,7 @@
       const addBtn = document.createElement('button');
       addBtn.type = 'button';
       addBtn.className = 'add-chip-inline';
-      addBtn.textContent = '＋ 最初の試験・資格を登録する';
+      addBtn.textContent = '＋ 最初の科目を登録する';
       addBtn.addEventListener('click', openQuickExamModal);
       examWrap.appendChild(addBtn);
     } else {
@@ -1031,7 +1031,7 @@
     // Settings Book Form Exam Select
     const bookExamSel = document.getElementById('bookExamSelect');
     const prevBe = bookExamSel.value;
-    bookExamSel.innerHTML = '<option value="">すべての試験・資格で共通</option>' +
+    bookExamSel.innerHTML = '<option value="">すべての科目で共通</option>' +
       exams.map((e) => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('');
     if ([...bookExamSel.options].some((o) => o.value === prevBe)) bookExamSel.value = prevBe;
     else if (state.selectedExamId) bookExamSel.value = state.selectedExamId;
@@ -1039,14 +1039,14 @@
     // Analytics Book Filter by Exam
     const bookFilterSel = document.getElementById('bookExamFilterSelect');
     const prevBf = bookFilterSel.value || 'all';
-    bookFilterSel.innerHTML = '<option value="all">すべての試験・資格</option>' +
+    bookFilterSel.innerHTML = '<option value="all">すべての科目</option>' +
       exams.map((e) => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join('');
     if ([...bookFilterSel.options].some((o) => o.value === prevBf)) bookFilterSel.value = prevBf;
 
     // Log filters
     const logExamSel = document.getElementById('logExamFilter');
     const prevLe = logExamSel.value || 'all';
-    logExamSel.innerHTML = '<option value="all">すべての試験・資格</option>' +
+    logExamSel.innerHTML = '<option value="all">すべての科目</option>' +
       exams.map((e) => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)}</option>`).join('');
     if ([...logExamSel.options].some((o) => o.value === prevLe)) logExamSel.value = prevLe;
 
@@ -1061,7 +1061,7 @@
     const manExamSel = document.getElementById('manualExamSelect');
     manExamSel.innerHTML = exams.length
       ? exams.map((e) => `<option value="${e.id}">${escapeHtml(e.name)}</option>`).join('')
-      : '<option value="">未分類（先に試験・資格の登録を推奨）</option>';
+      : '<option value="">未分類（先に科目の登録を推奨）</option>';
     if (state.selectedExamId && exams.some((e) => e.id === state.selectedExamId)) {
       manExamSel.value = state.selectedExamId;
     }
@@ -1196,7 +1196,7 @@
           const remHours = Math.max(0, primary.targetHours - examStudiedHours);
           heroPace.textContent = `累計 ${examStudiedHours.toFixed(1)}h / 目標 ${primary.targetHours}h（残り1日あたり ${(remHours / diff).toFixed(1)}時間 ペース）`;
         } else {
-          heroPace.textContent = `この試験・資格の累計勉強時間: ${examStudiedHours.toFixed(1)}時間`;
+          heroPace.textContent = `この科目の累計勉強時間: ${examStudiedHours.toFixed(1)}時間`;
         }
       } else {
         pillLabel.textContent = primary.name;
@@ -1208,17 +1208,17 @@
           : '試験日が決まったら設定タブから日付を追加できます';
       }
     } else {
-      pillLabel.textContent = '資格・試験日';
+      pillLabel.textContent = '科目・試験日';
       pillDays.textContent = '+ 設定';
       heroBadge.textContent = 'D---';
-      heroTitle.textContent = '試験・資格を登録してカウントダウンと勉強時間を管理';
-      heroPace.textContent = '「＋ 試験・資格を追加」から登録できます';
+      heroTitle.textContent = '科目を登録してカウントダウンと勉強時間を管理';
+      heroPace.textContent = '「＋ 科目を追加」から登録できます';
     }
 
     // Settings Exam List
     const examListEl = document.getElementById('examListContainer');
     if (!exams.length) {
-      examListEl.innerHTML = '<div class="empty-state">登録された試験・資格はまだありません</div>';
+      examListEl.innerHTML = '<div class="empty-state">登録された科目はまだありません</div>';
     } else {
       examListEl.innerHTML = '';
       exams.forEach((ex) => {
@@ -1286,7 +1286,7 @@
             <div>
               <strong>${escapeHtml(bk.name)}</strong>
               <div style="font-size:0.75rem;color:var(--text-sub)">
-                対象: ${linkedExam ? escapeHtml(linkedExam.name) : 'すべての試験共通'}
+                対象: ${linkedExam ? escapeHtml(linkedExam.name) : 'すべての科目共通'}
                 · 累計 ${formatJapaneseDuration(studiedSec)}
               </div>
             </div>
@@ -1540,9 +1540,9 @@
       donutWrap.innerHTML = `
         <svg viewBox="0 0 120 120" width="132" height="132">
           <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"/>
-          <text x="60" y="64" text-anchor="middle" fill="#687387" font-size="11.5" font-weight="600">資格未登録</text>
+          <text x="60" y="64" text-anchor="middle" fill="#687387" font-size="11.5" font-weight="600">科目未登録</text>
         </svg>`;
-      rankList.innerHTML = '<div class="empty-state" style="padding:10px">試験・資格を登録して勉強を始めると、資格ごとの合計時間が算出されます</div>';
+      rankList.innerHTML = '<div class="empty-state" style="padding:10px">科目を登録して勉強を始めると、科目ごとの合計時間が算出されます</div>';
       return;
     }
 
@@ -1686,10 +1686,10 @@
   function renderTimeOfDayChart(sessions) {
     const container = document.getElementById('timeOfDayChart');
     const slots = [
-      { label: '🌅 朝 (5-11時)', sec: 0 },
-      { label: '☀️ 昼 (12-16時)', sec: 0 },
-      { label: '🌇 夕方 (17-20時)', sec: 0 },
-      { label: '🌙 夜 (21-4時)', sec: 0 }
+      { label: '🐶 朝 (5-11時)', sec: 0 },
+      { label: '🐢 昼 (12-16時)', sec: 0 },
+      { label: '🐧 夕方 (17-20時)', sec: 0 },
+      { label: '🐱 夜 (21-4時)', sec: 0 }
     ];
     sessions.forEach((s) => {
       const hr = parseInt((s.startTime || '12:00').split(':')[0], 10);
@@ -2064,7 +2064,7 @@
   function openQuickBookModal() {
     const exams = getActiveExams();
     const sel = document.getElementById('qBookExamSelect');
-    sel.innerHTML = '<option value="">すべての試験・資格で共通</option>' +
+    sel.innerHTML = '<option value="">すべての科目で共通</option>' +
       exams.map((e) => `<option value="${e.id}" ${e.id === state.selectedExamId ? 'selected' : ''}>${escapeHtml(e.name)}</option>`).join('');
     document.getElementById('quickBookModal').classList.remove('hidden');
     renderQuickBookList();
@@ -2269,7 +2269,7 @@
       document.getElementById('qExamDate').value = '';
       document.getElementById('qExamTarget').value = '';
       document.getElementById('quickExamModal').classList.add('hidden');
-      showToast(`試験・資格「${name}」を選択しました`);
+      showToast(`科目「${name}」を選択しました`);
 
       if (pendingAutoStartAfterModal) {
         pendingAutoStartAfterModal = false;
@@ -2328,7 +2328,7 @@
       document.getElementById('examNameInput').value = '';
       document.getElementById('examDateInput').value = '';
       document.getElementById('examTargetHoursInput').value = '';
-      showToast(`試験・資格「${name}」を追加しました`);
+      showToast(`科目「${name}」を追加しました`);
     });
 
     document.getElementById('bookForm').addEventListener('submit', (e) => {
@@ -2461,7 +2461,7 @@
     // Excel Export
     document.getElementById('exportExcelBtn').addEventListener('click', () => {
       window.TimerExcelExporter.downloadStudyExcel(state);
-      showToast('資格別・参考書別集計付き Excel (.xlsx) を出力しました！');
+      showToast('科目別・参考書別集計付き Excel (.xlsx) を出力しました！');
     });
 
     // Manual Log Modal

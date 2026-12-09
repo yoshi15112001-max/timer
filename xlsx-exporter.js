@@ -320,7 +320,7 @@
     dash.fillRange(1, 2, 1, 10, 1);
     dash.merge(1, 2, 1, 10);
 
-    dash.setText(2, 2, '  日・週・月 ＋ 試験・資格別 ＆ 参考書別の勉強時間自動集計（STUDY_LOGシートと連動）', 2);
+    dash.setText(2, 2, '  日・週・月 ＋ 科目別 ＆ 参考書別の勉強時間自動集計（STUDY_LOGシートと連動）', 2);
     dash.fillRange(2, 2, 2, 10, 2);
     dash.merge(2, 2, 2, 10);
 
@@ -329,7 +329,7 @@
     // Exam Countdown Control Strip (Rows 4-5) - Zero dummy fallback!
     dash.setRowHeight(4, 24);
     dash.setRowHeight(5, 28);
-    dash.setText(4, 2, '🎯 メイン試験・資格名', 15);
+    dash.setText(4, 2, '🎯 メイン科目名', 15);
     dash.setText(4, 3, '試験日', 15);
     dash.setText(4, 4, '目標総勉強時間(h)', 15);
     dash.setText(4, 5, '試験日までの必要ペース', 15);
@@ -443,10 +443,10 @@
     }
 
     // Right Top Section (Cols G-J, Rows 11-19): By Exam / Qualification
-    dash.setText(11, 7, '  🎓 試験・資格ごとの勉強時間', 3);
+    dash.setText(11, 7, '  🎓 科目ごとの勉強時間', 3);
     dash.fillRange(11, 7, 11, 10, 3); dash.merge(11, 7, 11, 10);
 
-    dash.setText(12, 7, '試験・資格名', 8);
+    dash.setText(12, 7, '科目名', 8);
     dash.setText(12, 8, '合計(分)', 8);
     dash.setText(12, 9, '合計(時間)', 8);
     dash.setText(12, 10, '構成比', 8);
@@ -538,11 +538,11 @@
     log.setText(1, 1, '  timer  —  STUDY SESSION LOG（勉強履歴データ）', 1);
     log.fillRange(1, 1, 1, 9, 1); log.merge(1, 1, 1, 9);
 
-    log.setText(2, 1, '  5行目以降に日付・試験/資格名・参考書名・内容・勉強時間(分)を入力または追記すると DASHBOARD シートが自動更新されます。', 2);
+    log.setText(2, 1, '  5行目以降に日付・科目名・参考書名・内容・勉強時間(分)を入力または追記すると DASHBOARD シートが自動更新されます。', 2);
     log.fillRange(2, 1, 2, 9, 2); log.merge(2, 1, 2, 9);
 
     log.setRowHeight(4, 25);
-    const headers = ['No.', '日付', '試験・資格名', '参考書・教材名', '取り組んだ範囲・メモ', '勉強時間(分)', '勉強時間(時間)', '使用サイクル', '開始時刻'];
+    const headers = ['No.', '日付', '科目名', '参考書・教材名', '取り組んだ範囲・メモ', '勉強時間(分)', '勉強時間(時間)', '使用サイクル', '開始時刻'];
     headers.forEach((h, idx) => log.setText(4, idx + 1, h, 8));
 
     sessions.forEach((s, idx) => {
