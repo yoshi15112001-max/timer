@@ -932,18 +932,19 @@
       // 落ちてくる星をたくさん用意（大きさ・色・速さ・広がりをばらばらに）
       const colors = ['#fff7c2', '#ffd6ea', '#ffffff', '#d6ecff', '#e9d8ff', '#ffe3a8', '#ffc4e1'];
       const NS = 'http://www.w3.org/2000/svg';
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 14; i++) {
         const u = document.createElementNS(NS, 'use');
-        u.setAttribute('href', '#ygStar');
+        u.setAttribute('href', '#ygStarCute');
         u.setAttribute('class', 'yg-fall');
-        const dur = 1.1 + Math.random() * 1.1;
-        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 11}px`);
-        u.style.setProperty('--sx', `${(Math.random() * 2 - 1) * 1.5}px`);
-        u.style.setProperty('--s', (0.55 + Math.random() * 0.75).toFixed(2));
+        const dur = 1.5 + Math.random() * 1.2;
+        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 18}px`);
+        u.style.setProperty('--sx', `${(Math.random() * 2 - 1) * 2}px`);
+        u.style.setProperty('--s', (1.15 + Math.random() * 0.85).toFixed(2));
         u.style.setProperty('--spin', `${Math.round(120 + Math.random() * 260) * (Math.random() < 0.5 ? -1 : 1)}deg`);
         u.style.animationDuration = `${dur.toFixed(2)}s`;
         u.style.animationDelay = `${(-Math.random() * dur).toFixed(2)}s`;
         u.style.fill = colors[i % colors.length];
+        u.style.stroke = colors[i % colors.length];
         stream.appendChild(u);
       }
       stream.dataset.built = '1';

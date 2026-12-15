@@ -404,7 +404,7 @@ input:checked + .slider::before { background: #ffffff !important; }
 
 /* 星の砂がサラサラ落ちる */
 .yg-sand { transition: fill 0.6s ease; }
-.yg-stream .yg-fall { opacity: 0; stroke: #ffffff; stroke-width: 0.7; filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.95)); }
+.yg-stream .yg-fall { opacity: 0; stroke-width: 1.8; stroke-linejoin: round; }
 .yg-stream-line {
   stroke: #ffffff;
   stroke-width: 2;
