@@ -928,6 +928,39 @@
     document.getElementById('ygBottomSand').setAttribute('fill', fill);
 
     const stream = document.getElementById('ygStream');
+    const topField = document.getElementById('ygTopStarField');
+    if (topField && !topField.dataset.built) {
+      // 砂の中の星：大きさ・向き・色・濃さ・位置をばらばらに散らす
+      const NS = 'http://www.w3.org/2000/svg';
+      const starColors = ['#ffffff', '#ffffff', '#fff6c4', '#ffe1f0', '#e3f4ff', '#f3e6ff', '#ffd9a8'];
+      const scatter = (field, y0, y1, count) => {
+        for (let i = 0; i < count; i++) {
+          const x = 62 + Math.random() * 136;
+          const y = y0 + Math.random() * (y1 - y0);
+          const r = Math.random();
+          if (r < 0.22) {
+            const c = document.createElementNS(NS, 'circle');
+            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+            c.setAttribute('r', (0.5 + Math.random() * 1.1).toFixed(2));
+            c.setAttribute('fill', '#ffffff');
+            c.setAttribute('opacity', (0.5 + Math.random() * 0.5).toFixed(2));
+            field.appendChild(c);
+          } else {
+            const u = document.createElementNS(NS, 'use');
+            u.setAttribute('href', '#ygStarCute');
+            const sc = r > 0.93 ? 1.1 + Math.random() * 0.5 : 0.3 + Math.random() * 0.75;
+            u.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${sc.toFixed(2)})`);
+            const col = starColors[Math.floor(Math.random() * starColors.length)];
+            u.setAttribute('fill', col); u.setAttribute('stroke', col); u.setAttribute('stroke-width', '0.8');
+            u.setAttribute('opacity', (0.55 + Math.random() * 0.45).toFixed(2));
+            field.appendChild(u);
+          }
+        }
+      };
+      scatter(topField, 66, 212, 120);
+      scatter(document.getElementById('ygBottomStarField'), 196, 342, 120);
+      topField.dataset.built = '1';
+    }
     if (!stream.dataset.built) {
       // 落ちてくる星をたくさん用意（大きさ・色・速さ・広がりをばらばらに）
       const colors = ['#fff7c2', '#ffd6ea', '#ffffff', '#d6ecff', '#e9d8ff', '#ffe3a8', '#ffc4e1'];
