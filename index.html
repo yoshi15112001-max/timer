@@ -7,20 +7,23 @@
   <meta name="application-name" content="timer" />
   <meta name="apple-mobile-web-app-title" content="timer" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#090a0d" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f3e3f6" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./theme-yume.css" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
+    <div class="yume-bg" id="yumeBg"></div>
+    <div class="yume-sparkles"></div>
     <div class="ambient-orb orb-gold"></div>
     <div class="ambient-orb orb-ice"></div>
   </div>
@@ -74,6 +77,163 @@
               <span class="housing-badge" id="housingModeBadge">FOCUS CYCLE</span>
             </div>
 
+            <!-- Yume-kawaii hourglass (driven by renderHourglass in app.js) -->
+            <div class="yume-stage" id="yumeStage">
+              <div class="yume-subject"><span class="yume-subject-dot"></span><span id="ygSubject">科目を選択</span></div>
+              <div class="hourglass-box">
+                <div class="yume-chara-wrap" id="ygCharaWrap" role="button" aria-label="キキララ（タップするとぴょんと跳ねます）">
+                  <div class="yume-chara-hop" id="ygCharaHop">
+                    <img class="yume-chara" id="ygChara" src="./theme/chara.png" alt="" draggable="false" />
+                  </div>
+                  <span class="yc-spark s1">★</span>
+                  <span class="yc-spark s2">✦</span>
+                  <span class="yc-spark s3">★</span>
+                  <span class="yc-spark s4">♡</span>
+                  <span class="yc-spark s5">✧</span>
+                </div>
+                <svg id="hourglassSvg" class="hourglass-svg" viewBox="0 0 260 400" aria-label="残り時間の砂時計">
+                  <defs>
+                    <path id="ygStar" d="M0.00 -5.00 L1.29 -1.78 L4.76 -1.55 L2.09 0.68 L2.94 4.05 L0.00 2.20 L-2.94 4.05 L-2.09 0.68 L-4.76 -1.55 L-1.29 -1.78Z" />
+                    <path id="ygSparkle" d="M0 -9 Q1.2 -1.2 9 0 Q1.2 1.2 0 9 Q-1.2 1.2 -9 0 Q-1.2 -1.2 0 -9Z" />
+                    <linearGradient id="ygSandFocus" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffc3df" />
+                      <stop offset="55%" stop-color="#dcb4f5" />
+                      <stop offset="100%" stop-color="#b6cdfa" />
+                    </linearGradient>
+                    <linearGradient id="ygSandBreak" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#bfe6ff" />
+                      <stop offset="60%" stop-color="#b9c6fb" />
+                      <stop offset="100%" stop-color="#d4b9f6" />
+                    </linearGradient>
+                    <linearGradient id="ygGlass" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+                      <stop offset="45%" stop-color="#f6ecff" stop-opacity="0.22" />
+                      <stop offset="100%" stop-color="#e3d4ff" stop-opacity="0.42" />
+                    </linearGradient>
+                    <linearGradient id="ygCap" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f4e3ff" />
+                      <stop offset="50%" stop-color="#d8bdf5" />
+                      <stop offset="100%" stop-color="#bfa0ea" />
+                    </linearGradient>
+                    <linearGradient id="ygPost" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#fbe9ff" />
+                      <stop offset="100%" stop-color="#cdb2ef" />
+                    </linearGradient>
+                    <linearGradient id="ygRibbon" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffd3e8" />
+                      <stop offset="100%" stop-color="#f7a6cc" />
+                    </linearGradient>
+                    <radialGradient id="ygPearl" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="60%" stop-color="#fbe8f6" />
+                      <stop offset="100%" stop-color="#d9c2f0" />
+                    </radialGradient>
+                    <pattern id="ygStarPattern" width="26" height="22" patternUnits="userSpaceOnUse">
+                      <use href="#ygStar" transform="translate(5 6) scale(0.55)" fill="#ffffff" opacity="0.95" />
+                      <use href="#ygStar" transform="translate(18 4) scale(0.35)" fill="#fffbd6" opacity="0.95" />
+                      <use href="#ygStar" transform="translate(13 15) scale(0.45)" fill="#ffffff" opacity="0.85" />
+                      <use href="#ygStar" transform="translate(23 17) scale(0.3)" fill="#e6f6ff" opacity="0.9" />
+                      <circle cx="9" cy="18" r="0.9" fill="#ffffff" opacity="0.9" />
+                      <circle cx="21" cy="10" r="0.7" fill="#ffffff" opacity="0.8" />
+                    </pattern>
+                    <clipPath id="ygTopClip"><path d="M74 68 C 72 132, 122 170, 124 203 L 136 203 C 138 170, 188 132, 186 68 Z" /></clipPath>
+                    <clipPath id="ygBottomClip"><path d="M124 203 C 122 236, 72 274, 74 338 L 186 338 C 188 274, 138 236, 136 203 Z" /></clipPath>
+                    <filter id="ygSoftGlow" x="-50%" y="-50%" width="200%" height="200%">
+                      <feGaussianBlur stdDeviation="2.2" result="b" />
+                      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                    </filter>
+                  </defs>
+
+                  <!-- soft aura -->
+                  <radialGradient id="ygAura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" /><stop offset="100%" stop-color="#ffffff" stop-opacity="0" /></radialGradient>
+                  <ellipse cx="130" cy="205" rx="128" ry="182" fill="url(#ygAura)" />
+
+                  <!-- posts -->
+                  <rect x="50" y="62" width="8" height="282" rx="4" fill="url(#ygPost)" />
+                  <rect x="202" y="62" width="8" height="282" rx="4" fill="url(#ygPost)" />
+                  <g fill="url(#ygPearl)">
+                    <circle cx="54" cy="140" r="4.2" /><circle cx="54" cy="203" r="5" /><circle cx="54" cy="266" r="4.2" />
+                    <circle cx="206" cy="140" r="4.2" /><circle cx="206" cy="203" r="5" /><circle cx="206" cy="266" r="4.2" />
+                  </g>
+
+                  <!-- glass back -->
+                  <path d="M74 68 C 72 132, 122 170, 124 203 C 122 236, 72 274, 74 338 L 186 338 C 188 274, 138 236, 136 203 C 138 170, 188 132, 186 68 Z" fill="url(#ygGlass)" />
+
+                  <!-- sand -->
+                  <g clip-path="url(#ygTopClip)">
+                    <path id="ygTopSand" class="yg-sand" d="" fill="url(#ygSandFocus)" />
+                    <path id="ygTopSandStars" d="" fill="url(#ygStarPattern)" />
+                  </g>
+                  <g clip-path="url(#ygBottomClip)">
+                    <path id="ygBottomSand" class="yg-sand" d="" fill="url(#ygSandFocus)" />
+                    <path id="ygBottomSandStars" d="" fill="url(#ygStarPattern)" />
+                  </g>
+
+                  <!-- falling stars -->
+                  <g id="ygStream" class="yg-stream" transform="translate(130 203)">
+                    <line class="yg-stream-line" x1="0" y1="0" x2="0" y2="60" id="ygStreamLine" />
+                    <use href="#ygStar" class="yg-fall f1" />
+                    <use href="#ygStar" class="yg-fall f2" />
+                    <use href="#ygStar" class="yg-fall f3" />
+                    <use href="#ygStar" class="yg-fall f4" />
+                    <use href="#ygStar" class="yg-fall f5" />
+                    <use href="#ygStar" class="yg-fall f6" />
+                  </g>
+
+                  <!-- glass front -->
+                  <path d="M74 68 C 72 132, 122 170, 124 203 C 122 236, 72 274, 74 338 L 186 338 C 188 274, 138 236, 136 203 C 138 170, 188 132, 186 68 Z" fill="none" stroke="#c7b0ec" stroke-width="5" opacity="0.55" />
+                  <path d="M74 68 C 72 132, 122 170, 124 203 C 122 236, 72 274, 74 338 L 186 338 C 188 274, 138 236, 136 203 C 138 170, 188 132, 186 68 Z" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.95" />
+                  <path d="M86 84 C 86 122, 104 150, 117 172" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" opacity="0.75" />
+                  <path d="M88 322 C 88 292, 103 264, 115 245" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+                  <path d="M172 90 C 172 108, 166 122, 160 132" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+
+                  <!-- caps -->
+                  <rect x="36" y="44" width="188" height="22" rx="11" fill="url(#ygCap)" />
+                  <rect x="46" y="62" width="168" height="8" rx="4" fill="#ead9fb" />
+                  <rect x="36" y="342" width="188" height="22" rx="11" fill="url(#ygCap)" />
+                  <rect x="46" y="336" width="168" height="8" rx="4" fill="#ead9fb" />
+                  <path d="M50 50 H 210" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+                  <path d="M50 348 H 210" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+                  <g fill="url(#ygPearl)">
+                    <circle cx="40" cy="55" r="6" /><circle cx="220" cy="55" r="6" />
+                    <circle cx="40" cy="353" r="6" /><circle cx="220" cy="353" r="6" />
+                  </g>
+                  <g fill="#fff7c2" stroke="#ffffff" stroke-width="0.6">
+                    <use href="#ygStar" transform="translate(98 353) scale(0.9)" />
+                    <use href="#ygStar" transform="translate(130 353) scale(1.15)" fill="#ffd6ea" />
+                    <use href="#ygStar" transform="translate(162 353) scale(0.9)" fill="#d6ecff" />
+                  </g>
+
+                  <!-- ribbon bow -->
+                  <g class="yg-bow" filter="url(#ygSoftGlow)">
+                    <path d="M124 50 L 106 92 L 115 86 L 119 97 L 133 53 Z" fill="url(#ygRibbon)" stroke="#ffffff" stroke-width="1.2" />
+                    <path d="M136 50 L 154 92 L 145 86 L 141 97 L 127 53 Z" fill="url(#ygRibbon)" stroke="#ffffff" stroke-width="1.2" />
+                    <path d="M130 46 C 112 20, 80 22, 88 44 C 94 60, 116 56, 130 46 Z" fill="url(#ygRibbon)" stroke="#ffffff" stroke-width="1.4" />
+                    <path d="M130 46 C 148 20, 180 22, 172 44 C 166 60, 144 56, 130 46 Z" fill="url(#ygRibbon)" stroke="#ffffff" stroke-width="1.4" />
+                    <path d="M126 44 C 114 32, 100 32, 98 41" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.9" />
+                    <path d="M134 44 C 146 32, 160 32, 162 41" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 2.5" opacity="0.9" />
+                    <ellipse cx="130" cy="46" rx="9" ry="8" fill="#f9b3d4" stroke="#ffffff" stroke-width="1.4" />
+                    <use href="#ygStar" transform="translate(130 46) scale(0.8)" fill="#fff7c2" />
+                  </g>
+
+                  <!-- twinkles -->
+                  <g class="yg-twinkles" fill="#ffffff">
+                    <use href="#ygSparkle" class="tw t1" transform="translate(24 120)" />
+                    <use href="#ygSparkle" class="tw t2" transform="translate(238 168) scale(0.8)" />
+                    <use href="#ygSparkle" class="tw t3" transform="translate(20 290) scale(0.7)" />
+                    <use href="#ygSparkle" class="tw t4" transform="translate(240 300)" />
+                    <use href="#ygStar" class="tw t5" transform="translate(236 96) scale(1.1)" fill="#ffe9a8" />
+                    <use href="#ygStar" class="tw t6" transform="translate(26 210) scale(0.9)" fill="#ffd0e6" />
+                    <use href="#ygStar" class="tw t7" transform="translate(232 236) scale(0.8)" fill="#cfe8ff" />
+                  </g>
+                </svg>
+              </div>
+              <div class="yume-time" id="ygTime">50:00</div>
+              <div class="yume-meta">
+                <span class="yume-set" id="ygSet">SET 1/3</span>
+                <span class="yume-caption" id="ygCaption"></span>
+              </div>
+            </div>
             <div class="dial-bezel">
               <svg id="dualRingSvg" class="dual-ring-svg" viewBox="0 0 500 500" aria-label="残り時間ビジュアルタイマー">
                 <defs>
@@ -451,7 +611,7 @@
               </div>
               <div class="field-group">
                 <label for="examColorInput">テーマカラー</label>
-                <input type="color" id="examColorInput" class="color-picker full-width" value="#f5c430" />
+                <input type="color" id="examColorInput" class="color-picker full-width" value="#f6a8cf" />
               </div>
               <div class="field-group align-end">
                 <button type="submit" class="btn-gold full-width">科目を追加</button>
@@ -633,6 +793,17 @@
             </div>
 
             <div class="field-group">
+              <label>🎀 きせかえ画像（背景・キャラクター）</label>
+              <p class="card-desc">スマホやPCの写真から選べます。画像はこの端末の中だけに保存されます。</p>
+              <div class="btn-row yume-image-row">
+                <label class="btn-outline yume-file-btn">背景を選ぶ<input type="file" id="yumeBgInput" accept="image/*" hidden /></label>
+                <label class="btn-outline yume-file-btn">キャラクターを選ぶ<input type="file" id="yumeCharaInput" accept="image/*" hidden /></label>
+                <button type="button" id="yumeCharaHideBtn" class="btn-outline">キャラを隠す</button>
+                <button type="button" id="yumeResetBtn" class="btn-outline">元に戻す</button>
+              </div>
+            </div>
+
+            <div class="field-group">
               <label for="bgmTypeSelect">🎧 集中BGM（勉強中に流す音）</label>
               <select id="bgmTypeSelect" class="modern-input">
                 <option value="off">オフ</option>
@@ -705,7 +876,7 @@
           </div>
         </div>
         <div id="quickExamSwatches" class="color-swatches"></div>
-        <input type="hidden" id="qExamColor" value="#f5c430" />
+        <input type="hidden" id="qExamColor" value="#f6a8cf" />
         <button type="submit" class="btn-gold full-width">科目を追加して選択</button>
       </form>
       <div id="quickExamManagerList" class="manager-list" style="margin-top:12px"></div>

@@ -11,8 +11,8 @@
   const BOOK_NONE_ID = '__none__';
 
   const COLOR_PALETTE = [
-    '#f5c430', '#7dd3fc', '#34d399', '#a78bfa',
-    '#fb7185', '#fb923c', '#38bdf8', '#c084fc'
+    '#f6a8cf', '#9fc6f5', '#c4a6f2', '#ffc98f',
+    '#9ddcc0', '#f5a3a3', '#8fd3ee', '#e2a8f0'
   ];
 
   const SEG_DIGITS = {
@@ -93,7 +93,25 @@
   }
 
   // ==================== STATE & CRDT MERGE ====================
-  let state = loadState();
+  // 旧テーマの濃い色 → ゆめかわパステルに置き換え（表示用）
+  const OLD_TO_PASTEL = {
+    '#f5c430': '#f6a8cf', '#7dd3fc': '#9fc6f5', '#34d399': '#9ddcc0', '#a78bfa': '#c4a6f2',
+    '#fb7185': '#f5a3a3', '#fb923c': '#ffc98f', '#38bdf8': '#8fd3ee', '#c084fc': '#e2a8f0'
+  };
+  function pastelizeColor(c) {
+    return (c && OLD_TO_PASTEL[String(c).toLowerCase()]) || c;
+  }
+  function pastelizeState(st) {
+    if (!st) return st;
+    (st.exams || []).forEach((e) => { e.color = pastelizeColor(e.color); });
+    (st.sessions || []).forEach((x) => {
+      if (x.examColor) x.examColor = pastelizeColor(x.examColor);
+      if (x.subjectColor) x.subjectColor = pastelizeColor(x.subjectColor);
+    });
+    return st;
+  }
+
+  let state = pastelizeState(loadState());
   let syncConfig = loadSyncConfig();
   let pendingAutoStartAfterModal = false;
 
@@ -118,7 +136,7 @@
             sessions: Array.isArray(v1.sessions) ? v1.sessions.map((s) => ({
               ...s,
               examName: s.examName || s.subjectName || '未分類',
-              examColor: s.examColor || s.subjectColor || '#f5c430',
+              examColor: s.examColor || s.subjectColor || '#f6a8cf',
               bookName: s.bookName || '参考書なし'
             })) : []
           };
@@ -777,6 +795,156 @@
     return s.length > maxLen ? s.slice(0, maxLen) + '…' : s;
   }
 
+  // ==================== YUME THEME IMAGES (background / character) ====================
+  const YUME_BG_KEY = 'timer_yume_bg';
+  const YUME_CHARA_KEY = 'timer_yume_chara';
+
+  function applyYumeImages() {
+    const bgEl = document.getElementById('yumeBg');
+    const charaEl = document.getElementById('ygChara');
+    let customBg = null, customChara = null;
+    try { customBg = localStorage.getItem(YUME_BG_KEY); customChara = localStorage.getItem(YUME_CHARA_KEY); } catch (_) {}
+
+    if (bgEl) {
+      const src = customBg || './theme/bg.jpg';
+      const probe = new Image();
+      probe.onload = () => {
+        bgEl.style.setProperty('--yume-bg-image', `url("${src}")`);
+        bgEl.classList.add('has-image');
+      };
+      probe.onerror = () => bgEl.classList.remove('has-image');
+      probe.src = src;
+    }
+    if (charaEl) {
+      const wrap = document.getElementById('ygCharaWrap') || charaEl;
+      wrap.classList.remove('hidden');
+      charaEl.onerror = () => wrap.classList.add('hidden');
+      charaEl.src = customChara || './theme/chara.png';
+    }
+  }
+
+  function readImageForTheme(file, maxSide, keepAlpha) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(keepAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.86));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+
+  // キキララをタップすると、ぴょんと跳ねて星がはじける
+  function bindYumeCharaTap() {
+    const wrap = document.getElementById('ygCharaWrap');
+    if (!wrap) return;
+    wrap.addEventListener('click', (e) => {
+      e.stopPropagation();
+      wrap.classList.remove('is-tapped');
+      void wrap.offsetWidth;
+      wrap.classList.add('is-tapped');
+      const burst = ['★', '♡', '✦', '★', '✧', '♡', '★'];
+      burst.forEach((ch, i) => {
+        const b = document.createElement('span');
+        b.className = 'yc-burst';
+        b.textContent = ch;
+        const ang = (-150 + (120 / (burst.length - 1)) * i) * Math.PI / 180;
+        const dist = 46 + Math.random() * 26;
+        b.style.setProperty('--bx', `${Math.cos(ang) * dist}px`);
+        b.style.setProperty('--by', `${Math.sin(ang) * dist}px`);
+        b.style.color = ['#ffd6ea', '#f7a6cc', '#fff3b0', '#cfe6ff', '#e5d2ff'][i % 5];
+        wrap.appendChild(b);
+        setTimeout(() => b.remove(), 1000);
+      });
+      setTimeout(() => wrap.classList.remove('is-tapped'), 900);
+    });
+  }
+
+  function bindYumeImageSettings() {
+    bindYumeCharaTap();
+    const pick = (inputId, key, maxSide, keepAlpha, label) => {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.addEventListener('change', async () => {
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        try {
+          const dataUrl = await readImageForTheme(file, maxSide, keepAlpha);
+          localStorage.setItem(key, dataUrl);
+          applyYumeImages();
+          showToast(`${label}を変更しました`);
+        } catch (_) {
+          showToast('画像を保存できませんでした（もう少し小さい画像を選んでください）');
+        }
+      });
+    };
+    pick('yumeBgInput', YUME_BG_KEY, 1400, false, '背景');
+    pick('yumeCharaInput', YUME_CHARA_KEY, 720, true, 'キャラクター');
+    document.getElementById('yumeResetBtn')?.addEventListener('click', () => {
+      try { localStorage.removeItem(YUME_BG_KEY); localStorage.removeItem(YUME_CHARA_KEY); } catch (_) {}
+      applyYumeImages();
+      showToast('きせかえ画像を元に戻しました');
+    });
+    document.getElementById('yumeCharaHideBtn')?.addEventListener('click', () => {
+      try { localStorage.setItem(YUME_CHARA_KEY, 'data:,'); } catch (_) {}
+      applyYumeImages();
+      showToast('キャラクターを非表示にしました');
+    });
+  }
+
+  // ==================== YUME HOURGLASS ====================
+  function renderHourglass(minStr, secStr, isBreak) {
+    const svg = document.getElementById('hourglassSvg');
+    if (!svg) return;
+    const total = Math.max(1, timer.phaseDurationSec || 1);
+    const r = Math.max(0, Math.min(1, timer.remainingSec / total)); // remaining ratio
+    const f = 1 - r;
+    const fill = isBreak ? 'url(#ygSandBreak)' : 'url(#ygSandFocus)';
+
+    // Top sand: surface drops toward the neck (slightly concave surface)
+    const topY = 203 - 118 * Math.pow(r, 0.62);
+    const dip = r > 0.02 ? Math.min(9, 4 + 10 * f) : 0;
+    const topD = r <= 0.002 ? '' :
+      `M60 ${topY.toFixed(1)} Q 130 ${(topY + dip).toFixed(1)} 200 ${topY.toFixed(1)} L 200 210 L 60 210 Z`;
+
+    // Bottom sand: a mound that grows
+    const edgeY = 338 - 92 * Math.pow(f, 0.82);
+    const peakY = edgeY - (f > 0.003 ? 10 + 16 * Math.min(1, f * 3) : 0);
+    const ctrlY = 2 * peakY - edgeY;
+    const botD = f <= 0.002 ? '' :
+      `M60 ${edgeY.toFixed(1)} Q 130 ${ctrlY.toFixed(1)} 200 ${edgeY.toFixed(1)} L 200 345 L 60 345 Z`;
+
+    ['ygTopSand', 'ygTopSandStars'].forEach((id) => document.getElementById(id).setAttribute('d', topD));
+    ['ygBottomSand', 'ygBottomSandStars'].forEach((id) => document.getElementById(id).setAttribute('d', botD));
+    document.getElementById('ygTopSand').setAttribute('fill', fill);
+    document.getElementById('ygBottomSand').setAttribute('fill', fill);
+
+    const stream = document.getElementById('ygStream');
+    const fallLen = Math.max(12, (f > 0.003 ? peakY : 336) - 203 - 2);
+    stream.style.setProperty('--fall', `${fallLen.toFixed(1)}px`);
+    document.getElementById('ygStreamLine').setAttribute('y2', fallLen.toFixed(1));
+    stream.classList.toggle('is-flowing', !!timer.isRunning && r > 0.002);
+
+    const stage = document.getElementById('yumeStage');
+    stage.classList.toggle('is-break', isBreak);
+    stage.classList.toggle('is-running', !!timer.isRunning);
+
+    document.getElementById('ygTime').textContent = `${minStr}:${secStr}`;
+    const subj = document.getElementById('svgSubjectLabel');
+    document.getElementById('ygSubject').textContent = isBreak ? '休憩タイム' : (subj ? subj.textContent : '');
+    document.getElementById('ygSet').textContent = `${isBreak ? 'BREAK' : 'FOCUS'} · SET ${timer.currentSet}/${timer.totalSets}`;
+    const cap = document.getElementById('svgTaskCaption');
+    document.getElementById('ygCaption').textContent = cap ? cap.textContent : '';
+  }
+
   function updateDialVisuals() {
     syncBgm();
     const rem = Math.max(0, timer.remainingSec);
@@ -789,7 +957,7 @@
 
     renderSevenSegmentClock(minStr, secStr, isBreak);
 
-    const baseOuterColor = isBreak ? '#34d399' : '#f5c430';
+    const baseOuterColor = isBreak ? '#34d399' : '#f6a8cf';
     const lapOuterColor = isBreak ? '#a7f3d0' : '#fff3a8';
     const unlitOuter = '#191d26';
 
@@ -835,6 +1003,7 @@
     document.getElementById('svgTaskCaption').textContent = truncateStr(caption, 18);
 
     document.getElementById('housingModeBadge').textContent = isBreak ? 'BREAK MODE' : 'FOCUS CYCLE';
+    renderHourglass(minStr, secStr, isBreak);
 
     if (timer.isRunning) {
       document.title = `${minStr}:${secStr} · ${isBreak ? '休憩' : (exam ? exam.name : '集中')} | timer`;
@@ -1019,7 +1188,7 @@
     const taskVal = (document.getElementById('taskInput').value || '').trim();
 
     const examName = exam ? exam.name : '未分類';
-    const examColor = exam ? (exam.color || '#f5c430') : '#f5c430';
+    const examColor = exam ? (exam.color || '#f6a8cf') : '#f6a8cf';
     const bookName = (book && book.id !== BOOK_NONE_ID) ? book.name : '参考書なし';
 
     state.sessions.push({
@@ -1237,8 +1406,8 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'subject-chip' + (ex.id === state.selectedExamId ? ' active' : '');
-        btn.style.setProperty('--chip-color', ex.color || '#f5c430');
-        btn.innerHTML = `<span class="dot" style="background:${ex.color || '#f5c430'}"></span><span>${escapeHtml(ex.name)}</span>${dayTag ? `<span class="chip-sub">${dayTag}</span>` : ''}`;
+        btn.style.setProperty('--chip-color', ex.color || '#f6a8cf');
+        btn.innerHTML = `<span class="dot" style="background:${ex.color || '#f6a8cf'}"></span><span>${escapeHtml(ex.name)}</span>${dayTag ? `<span class="chip-sub">${dayTag}</span>` : ''}`;
         btn.addEventListener('click', () => {
           state.selectedExamId = ex.id;
           // Validate book belongs to this exam
@@ -1517,7 +1686,7 @@
         row.className = 'exam-item-card' + (isPrim ? ' is-primary' : '');
         row.innerHTML = `
           <div class="exam-item-left">
-            <span style="width:12px;height:12px;border-radius:50%;background:${ex.color || '#f5c430'};flex-shrink:0"></span>
+            <span style="width:12px;height:12px;border-radius:50%;background:${ex.color || '#f6a8cf'};flex-shrink:0"></span>
             <div>
               <strong>${escapeHtml(ex.name)}</strong>
               <div style="font-size:0.75rem;color:var(--text-sub)">
@@ -1704,7 +1873,7 @@
     container.classList.toggle('is-daily', activeChartPeriod === 'daily');
 
     const exams = getActiveExams();
-    const colorMap = new Map(exams.map((e) => [e.name, e.color || '#f5c430']));
+    const colorMap = new Map(exams.map((e) => [e.name, e.color || '#f6a8cf']));
     const now = new Date();
     const todayStr = formatLocalDate(now);
     const buckets = [];
@@ -1769,7 +1938,7 @@
 
       const segHtml = Object.entries(b.byExam).map(([eName, sec]) => {
         const segPx = Math.max(2, Math.round((sec / b.totalSec) * heightPx));
-        const col = colorMap.get(eName) || '#f5c430';
+        const col = colorMap.get(eName) || '#f6a8cf';
         return `<div class="bar-seg" style="height:${segPx}px;background:${col}" title="${escapeHtml(eName)}: ${formatJapaneseDuration(sec)}"></div>`;
       }).join('');
 
@@ -1847,13 +2016,13 @@
           offset += dash;
           return svgSeg;
         }).join('')
-      : `<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="14"/>`;
+      : `<circle cx="60" cy="60" r="${r}" fill="none" stroke="rgba(190,160,232,0.22)" stroke-width="14"/>`;
 
     donutWrap.innerHTML = `
       <svg viewBox="0 0 120 120" width="136" height="136">
         ${circlesXml}
-        <text x="60" y="58" text-anchor="middle" fill="#ffffff" font-family="Inter, monospace" font-size="14" font-weight="800">${(grandTotal / 3600).toFixed(1)}h</text>
-        <text x="60" y="73" text-anchor="middle" fill="#9ca6ba" font-size="9.5">合計時間</text>
+        <text x="60" y="58" text-anchor="middle" fill="#7a5aa6" font-family="Quicksand, Inter, sans-serif" font-size="15" font-weight="700">${(grandTotal / 3600).toFixed(1)}h</text>
+        <text x="60" y="73" text-anchor="middle" fill="#a593c4" font-size="9.5">合計時間</text>
       </svg>
     `;
 
@@ -2025,7 +2194,7 @@
     filtered.slice(0, 150).forEach((s) => {
       const eName = s.examName || s.subjectName || '未分類';
       const bName = s.bookName || '参考書なし';
-      const col = s.examColor || s.subjectColor || '#f5c430';
+      const col = s.examColor || s.subjectColor || '#f6a8cf';
       const item = document.createElement('div');
       item.className = 'log-item';
       item.innerHTML = `
@@ -2188,7 +2357,7 @@
       if (remote && remote.version) {
         const { merged, changed } = mergeStates(state, remote);
         if (changed) {
-          state = merged;
+          state = pastelizeState(merged);
           persistLocalOnly();
           refreshAllViews();
         }
@@ -2253,7 +2422,7 @@
     if (remote && remote.version) {
       const { merged, changed } = mergeStates(state, remote);
       if (changed) {
-        state = merged;
+        state = pastelizeState(merged);
         persistLocalOnly();
         refreshAllViews();
       }
@@ -2278,7 +2447,7 @@
   function applyIncomingRemoteState(remoteState) {
     const { merged, changed } = mergeStates(state, remoteState);
     if (changed) {
-      state = merged;
+      state = pastelizeState(merged);
       persistLocalOnly();
       refreshAllViews();
     }
@@ -2324,7 +2493,7 @@
     wrap.innerHTML = exams.map((e) => `
       <div class="manager-row">
         <div style="display:flex;align-items:center;gap:8px">
-          <span style="width:10px;height:10px;border-radius:50%;background:${e.color || '#f5c430'}"></span>
+          <span style="width:10px;height:10px;border-radius:50%;background:${e.color || '#f6a8cf'}"></span>
           <strong>${escapeHtml(e.name)}</strong>
           ${e.date ? `<span style="font-size:0.74rem;color:var(--text-muted)">${e.date.replace(/-/g, '/')}</span>` : ''}
         </div>
@@ -2682,6 +2851,8 @@
       saveAndSync();
     });
     document.getElementById('testSoundMiniBtn').addEventListener('click', () => playAlarmSound(true));
+    bindYumeImageSettings();
+    applyYumeImages();
     document.getElementById('bgmQuickSelect')?.addEventListener('change', (e) => setBgmType(e.target.value, true));
     document.getElementById('bgmTypeSelect')?.addEventListener('change', (e) => setBgmType(e.target.value, true));
     document.getElementById('bgmTestBtn')?.addEventListener('click', () => {
@@ -2802,7 +2973,7 @@
         startTime: formatLocalTime(new Date()),
         examId: exam ? exam.id : '',
         examName: exam ? exam.name : '未分類',
-        examColor: exam ? exam.color : '#f5c430',
+        examColor: exam ? exam.color : '#f6a8cf',
         bookId: book ? book.id : BOOK_NONE_ID,
         bookName: book ? book.name : '参考書なし',
         task,
@@ -2888,7 +3059,7 @@
         try {
           const imported = JSON.parse(String(reader.result));
           const { merged } = mergeStates(state, imported);
-          state = merged;
+          state = pastelizeState(merged);
           saveAndSync();
           refreshAllViews();
           showToast('バックアップデータを統合・復元しました！');

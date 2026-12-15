@@ -1,0 +1,593 @@
+/* =====================================================================
+   ゆめかわ テーマ（パステル × 星の砂時計）
+   styles.css の後に読み込み、色・フォント・形を上書きします。
+   ===================================================================== */
+:root {
+  --bg-deep: #f6e9f7;
+  --bg-base: #f8eefa;
+  --bg-card: rgba(255, 255, 255, 0.62);
+  --bg-card-solid: #fdf7ff;
+  --bg-elevated: #f5ebff;
+  --border-subtle: rgba(176, 146, 222, 0.24);
+  --border-strong: rgba(176, 146, 222, 0.42);
+
+  /* 元の「金」「氷」「緑」をパステルに置き換え */
+  --gold: #ec8fc0;
+  --gold-bright: #e27ab3;
+  --gold-dim: rgba(236, 143, 192, 0.16);
+  --ice: #86b8ef;
+  --ice-bright: #a9cdf6;
+  --ice-dim: rgba(134, 184, 239, 0.18);
+  --emerald: #8fa8ef;
+  --emerald-dim: rgba(143, 168, 239, 0.16);
+  --purple: #b18cf0;
+  --danger: #f08aa6;
+
+  --yume-pink: #f6a8cf;
+  --yume-lilac: #c9a9f3;
+  --yume-blue: #a9cbf6;
+  --yume-ink: #6a5390;
+
+  --text-main: #5f4a86;
+  --text-sub: #8d7bb0;
+  --text-muted: #ad9fc9;
+
+  --font-sans: 'Zen Maru Gothic', 'Quicksand', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font-display: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+  --font-num: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+  --font-mono: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+
+  --radius-xl: 30px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 11px;
+}
+
+html, body {
+  background-color: #f3e4f5;
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+::selection { background: rgba(246, 168, 207, 0.45); }
+
+/* ---------- 背景（画像＋きらきら） ---------- */
+.ambient-orb { display: none; }
+.yume-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 10% 20%, rgba(255, 214, 236, 0.9), transparent 60%),
+    radial-gradient(110% 70% at 90% 80%, rgba(206, 214, 255, 0.9), transparent 60%),
+    linear-gradient(160deg, #fbe3f1 0%, #ecdcf8 45%, #dfe4fb 100%);
+  background-size: cover;
+  background-position: center;
+}
+.yume-bg.has-image {
+  background-image: var(--yume-bg-image);
+}
+.yume-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05) 40%, rgba(255, 244, 252, 0.25));
+}
+.yume-sparkles {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, #fff 60%, transparent 61%),
+    radial-gradient(1.6px 1.6px at 78% 12%, #fff 60%, transparent 61%),
+    radial-gradient(2.2px 2.2px at 64% 42%, #fff 60%, transparent 61%),
+    radial-gradient(1.4px 1.4px at 30% 66%, #fff 60%, transparent 61%),
+    radial-gradient(2px 2px at 88% 72%, #fff 60%, transparent 61%),
+    radial-gradient(1.5px 1.5px at 46% 88%, #fff 60%, transparent 61%),
+    radial-gradient(1.8px 1.8px at 6% 84%, #fff 60%, transparent 61%);
+  animation: yumeTwinkleBg 5s ease-in-out infinite alternate;
+  opacity: 0.85;
+}
+@keyframes yumeTwinkleBg { from { opacity: 0.35; } to { opacity: 0.95; } }
+
+/* ---------- ヘッダー・ナビ ---------- */
+.app-header {
+  background: rgba(255, 248, 253, 0.62);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 24px rgba(186, 150, 226, 0.16);
+}
+.brand, .brand * { font-family: var(--font-display); }
+.app-header .brand-name, .app-header .brand-title, .brand > span:not(.brand-icon) {
+  background: linear-gradient(90deg, #ef8fc2, #b18cf0 55%, #86b8ef);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.nav-tab { color: var(--text-sub); }
+.nav-tab.active {
+  background: linear-gradient(135deg, rgba(255, 214, 234, 0.9), rgba(226, 211, 255, 0.9));
+  color: #8a4d9a;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 14px rgba(226, 140, 196, 0.22);
+}
+.exam-pill {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(236, 143, 192, 0.4);
+  color: var(--text-main);
+}
+.mobile-bottom-nav {
+  background: rgba(255, 248, 253, 0.82) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 -6px 24px rgba(186, 150, 226, 0.18);
+}
+.mobile-bottom-nav button { color: var(--text-muted); }
+.mobile-bottom-nav button.active, .mobile-bottom-nav .active { color: #e27ab3 !important; }
+
+/* ---------- カード・入力 ---------- */
+.glass-card {
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 30px rgba(178, 140, 222, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.card-title, h2, h3 { color: var(--yume-ink); }
+.modern-input, .mini-select, .mini-search {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(190, 160, 232, 0.4) !important;
+  color: var(--text-main) !important;
+}
+.modern-input::placeholder, .mini-search::placeholder { color: #b8a9d3; }
+.modern-input:focus {
+  border-color: #ec8fc0 !important;
+  box-shadow: 0 0 0 3px rgba(236, 143, 192, 0.2) !important;
+}
+select.modern-input option, .mini-select option, .bgm-select option {
+  background: #fdf7ff;
+  color: #5f4a86;
+}
+.subject-chip, .add-chip-inline, .preset-card, .flow-step, .mini-action-btn, .text-link-btn {
+  color: var(--text-sub);
+}
+.subject-chip {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(190, 160, 232, 0.35);
+}
+.subject-chip.active, .preset-card.active, .flow-step.current, .exam-item-card.is-primary {
+  background: linear-gradient(135deg, rgba(255, 222, 238, 0.95), rgba(232, 220, 255, 0.95)) !important;
+  border-color: rgba(236, 143, 192, 0.7) !important;
+  color: #8a4d9a !important;
+  box-shadow: 0 6px 18px rgba(236, 143, 192, 0.2);
+}
+.preset-card { background: rgba(255, 255, 255, 0.62); }
+.text-link-btn { color: #c06aa6; }
+.mini-action-btn { border-color: rgba(190, 160, 232, 0.45); background: rgba(255, 255, 255, 0.6); }
+
+.slider { background: #e6dcf3 !important; }
+input:checked + .slider { background: linear-gradient(90deg, #f3a6cd, #c4a2f3) !important; }
+input:checked + .slider::before { background: #ffffff !important; }
+
+.bgm-select {
+  background-color: rgba(255, 255, 255, 0.75);
+  border-color: rgba(190, 160, 232, 0.45);
+  color: var(--text-main);
+}
+
+/* ---------- ボタン ---------- */
+.ctrl-btn {
+  font-family: var(--font-sans);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+.ctrl-btn.primary, .btn-gold {
+  background: linear-gradient(120deg, #f7a9d0 0%, #d3a8f4 55%, #a8c6f7 100%) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(150, 90, 170, 0.35);
+  box-shadow: 0 10px 26px rgba(214, 140, 210, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  letter-spacing: 0.06em;
+}
+.ctrl-btn.primary.is-running {
+  background: rgba(255, 255, 255, 0.78) !important;
+  color: #a466b5 !important;
+  text-shadow: none;
+  border: 1.5px solid rgba(236, 143, 192, 0.55) !important;
+  box-shadow: 0 8px 22px rgba(186, 150, 226, 0.22) !important;
+}
+.ctrl-btn.secondary, .ctrl-btn.icon-only {
+  background: rgba(255, 255, 255, 0.7);
+  color: #8d72b5;
+  box-shadow: 0 4px 14px rgba(186, 150, 226, 0.16);
+}
+.ctrl-btn.secondary:hover, .ctrl-btn.icon-only:hover { background: #ffffff; color: #c06aa6; }
+.ctrl-btn.accent-save {
+  background: rgba(214, 233, 255, 0.85);
+  color: #5d8fd0;
+  border-color: rgba(134, 184, 239, 0.6);
+}
+.bgm-cycle-btn.bgm-on {
+  color: #e27ab3;
+  border-color: rgba(236, 143, 192, 0.6);
+  box-shadow: 0 0 0 1px rgba(236, 143, 192, 0.3) inset, 0 0 16px rgba(246, 168, 207, 0.45);
+}
+
+/* ---------- 分析・その他 ---------- */
+.analytics-hero-bar {
+  background: linear-gradient(120deg, rgba(255, 226, 241, 0.85), rgba(233, 222, 255, 0.85), rgba(220, 234, 255, 0.85)) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+}
+.exam-hero-badge {
+  background: linear-gradient(135deg, #f7a9d0, #c6a5f4) !important;
+  color: #fff !important;
+}
+.streak-pill { background: rgba(214, 233, 255, 0.85); color: #5d8fd0; border-color: rgba(134, 184, 239, 0.5); }
+.segmented-control { background: rgba(255, 255, 255, 0.55) !important; }
+.hm-lv1 { background: rgba(246, 168, 207, 0.35) !important; }
+.hm-lv2 { background: rgba(214, 160, 230, 0.6) !important; }
+.hm-lv3 { background: rgba(177, 140, 240, 0.85) !important; }
+.tod-fill { background: linear-gradient(90deg, #f6a8cf, #b18cf0, #86b8ef) !important; }
+.tod-track { background: rgba(190, 160, 232, 0.2) !important; }
+.sync-box { background: rgba(255, 255, 255, 0.55) !important; }
+.modal-backdrop { background: rgba(216, 196, 236, 0.45) !important; }
+.modal-card {
+  background: rgba(255, 250, 254, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 24px 60px rgba(160, 120, 210, 0.3) !important;
+}
+.toast {
+  background: rgba(255, 250, 254, 0.95) !important;
+  color: var(--text-main) !important;
+  border: 1px solid rgba(236, 143, 192, 0.45) !important;
+  box-shadow: 0 12px 30px rgba(186, 150, 226, 0.3) !important;
+}
+.color-picker { border-color: #ffffff !important; }
+
+/* =====================================================================
+   砂時計ステージ
+   ===================================================================== */
+.hardware-housing {
+  position: relative;
+  aspect-ratio: auto;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.55), rgba(255, 240, 250, 0.35) 50%, rgba(232, 236, 255, 0.45));
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 36px;
+  box-shadow: 0 18px 50px rgba(178, 140, 222, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  overflow: visible;
+}
+.housing-top-bar { display: none; }
+.dial-bezel { display: none !important; }
+
+.yume-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 4px;
+}
+
+.yume-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 82%;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(236, 143, 192, 0.4);
+  color: #a45ea6;
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 14px rgba(236, 143, 192, 0.18);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
+}
+.yume-subject-dot {
+  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 35% 35%, #fff, #f6a8cf 60%);
+  box-shadow: 0 0 8px rgba(246, 168, 207, 0.9);
+}
+.yume-stage.is-break .yume-subject { color: #5d8fd0; border-color: rgba(134, 184, 239, 0.55); }
+.yume-stage.is-break .yume-subject-dot { background: radial-gradient(circle at 35% 35%, #fff, #a9cbf6 60%); box-shadow: 0 0 8px rgba(134, 184, 239, 0.9); }
+
+.hourglass-box {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.hourglass-svg {
+  width: min(64%, 300px);
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 14px 22px rgba(170, 130, 220, 0.28));
+  animation: yumeFloat 6s ease-in-out infinite;
+}
+@keyframes yumeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* キキララ（ふわふわ浮く → ゆらゆら揺れる → ときどき ぴょん） */
+.yume-chara-wrap {
+  position: absolute;
+  right: -9%;
+  bottom: 3%;
+  width: 40%;
+  max-width: 220px;
+  z-index: 3;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  animation: ycFloat 5.5s ease-in-out infinite;
+}
+.yume-chara-hop {
+  transform-origin: 50% 100%;
+  animation: ycHop 7s ease-in-out infinite;
+}
+.yume-chara {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 40% 82%;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 8px 14px rgba(180, 140, 220, 0.28));
+  animation: ycRock 3.4s ease-in-out infinite;
+}
+/* 月のゆりかごがゆらゆら */
+@keyframes ycRock {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(5deg); }
+}
+/* ふわふわ上下 */
+@keyframes ycFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+/* ときどき「ぴょんっ」（しゃがむ → 跳ねる → 着地でぷにっ） */
+@keyframes ycHop {
+  0%, 76%, 100% { transform: translateY(0) scale(1, 1); }
+  80% { transform: translateY(0) scale(1.06, 0.92); }
+  85% { transform: translateY(-16px) scale(0.96, 1.06); }
+  89% { transform: translateY(-20px) scale(1, 1); }
+  93% { transform: translateY(0) scale(1.07, 0.93); }
+  96% { transform: translateY(-4px) scale(0.98, 1.02); }
+}
+/* タップしたとき：大きくぴょん */
+.yume-chara-wrap.is-tapped .yume-chara-hop { animation: ycTapHop 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) 1; }
+@keyframes ycTapHop {
+  0% { transform: translateY(0) scale(1, 1); }
+  14% { transform: translateY(0) scale(1.1, 0.88); }
+  40% { transform: translateY(-34px) scale(0.94, 1.08) rotate(-4deg); }
+  62% { transform: translateY(-30px) scale(1, 1) rotate(3deg); }
+  82% { transform: translateY(0) scale(1.08, 0.92); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* まわりのキラキラ */
+.yc-spark {
+  position: absolute;
+  font-size: 13px;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.95), 0 0 10px rgba(246, 168, 207, 0.7);
+  pointer-events: none;
+  animation: ycSpark 2.6s ease-in-out infinite;
+}
+.yc-spark.s1 { top: 4%; left: 8%; color: #fff6c4; animation-delay: 0s; }
+.yc-spark.s2 { top: -6%; left: 52%; font-size: 15px; animation-delay: 0.7s; }
+.yc-spark.s3 { top: 26%; right: -4%; color: #d9ecff; font-size: 11px; animation-delay: 1.3s; }
+.yc-spark.s4 { bottom: 10%; left: -4%; color: #ffb8d9; font-size: 14px; animation-delay: 1.9s; }
+.yc-spark.s5 { bottom: -4%; right: 18%; font-size: 12px; animation-delay: 0.4s; }
+@keyframes ycSpark {
+  0%, 100% { opacity: 0; transform: translateY(4px) scale(0.5) rotate(0deg); }
+  40%, 60% { opacity: 1; transform: translateY(-3px) scale(1.1) rotate(20deg); }
+}
+.yc-burst {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.95);
+  animation: ycBurst 0.95s ease-out forwards;
+}
+@keyframes ycBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.15) rotate(40deg); }
+}
+/* 休憩中は、ゆっくりおやすみモード */
+.yume-stage.is-break .yume-chara { animation-duration: 5.5s; }
+.yume-stage.is-break .yume-chara-hop { animation: none; }
+
+/* 星の砂がサラサラ落ちる */
+.yg-sand { transition: fill 0.6s ease; }
+.yg-stream .yg-fall { opacity: 0; fill: #fffbe0; stroke: #ffffff; stroke-width: 0.8; filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)); }
+.yg-stream-line {
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 5;
+  opacity: 0;
+}
+.yg-stream.is-flowing .yg-stream-line {
+  opacity: 0.85;
+  animation: ygDash 0.9s linear infinite;
+}
+@keyframes ygDash { to { stroke-dashoffset: -11; } }
+.yg-stream.is-flowing .yg-fall { animation: ygFall 1.5s linear infinite; }
+.yg-stream .f1 { --dx: -1.5px; animation-delay: 0s !important; fill: #fff7c2; }
+.yg-stream .f2 { --dx: 1.5px; animation-delay: 0.25s !important; fill: #ffd6ea; }
+.yg-stream .f3 { --dx: -0.5px; animation-delay: 0.5s !important; fill: #ffffff; }
+.yg-stream .f4 { --dx: 1px; animation-delay: 0.75s !important; fill: #d6ecff; }
+.yg-stream .f5 { --dx: -1px; animation-delay: 1s !important; fill: #fff7c2; }
+.yg-stream .f6 { --dx: 0.5px; animation-delay: 1.25s !important; fill: #e9d8ff; }
+@keyframes ygFall {
+  0% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 0; }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), var(--fall, 60px)) scale(1) rotate(220deg); opacity: 0; }
+}
+
+.yg-twinkles .tw { animation: ygTwinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.yg-twinkles .t2 { animation-delay: 0.6s; }
+.yg-twinkles .t3 { animation-delay: 1.3s; }
+.yg-twinkles .t4 { animation-delay: 2s; }
+.yg-twinkles .t5 { animation-delay: 0.9s; }
+.yg-twinkles .t6 { animation-delay: 1.7s; }
+.yg-twinkles .t7 { animation-delay: 2.4s; }
+@keyframes ygTwinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.yg-bow { transform-box: fill-box; transform-origin: 50% 30%; animation: ygBow 4s ease-in-out infinite; }
+@keyframes ygBow { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+
+/* 残り時間の数字 */
+.yume-time {
+  font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(90deg, #ef8fc2, #b88cf0 55%, #86b8ef);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 6px 12px rgba(200, 140, 220, 0.3));
+  margin-top: 2px;
+}
+.yume-stage.is-break .yume-time {
+  background: linear-gradient(90deg, #86b8ef, #a9a2f3 60%, #d3a3ef);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.yume-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 2.2em;
+}
+.yume-set {
+  font-family: 'Quicksand', sans-serif;
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  color: #b496d8;
+}
+.yume-caption {
+  font-size: 0.78rem;
+  color: var(--text-sub);
+  max-width: 90%;
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .hourglass-svg { width: min(62%, 320px); }
+  .yume-time { font-size: 3.7rem; }
+}
+
+/* ---------- 集中フルスクリーン ---------- */
+body.is-focus-fullscreen {
+  background: #f3e4f5 !important;
+}
+body.is-focus-fullscreen .ambient-bg { display: block !important; }
+body.is-focus-fullscreen .hardware-housing {
+  width: min(94vw, 600px);
+  aspect-ratio: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.is-focus-fullscreen .hourglass-svg {
+  width: auto;
+  height: min(56dvh, 520px);
+  max-width: 78vw;
+}
+body.is-focus-fullscreen .yume-chara-wrap {
+  width: min(34vw, 30dvh, 260px);
+  max-width: none;
+  right: 2%;
+  bottom: 0;
+}
+body.is-focus-fullscreen .yume-time { font-size: clamp(3rem, 9dvh, 5.4rem); }
+body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
+
+
+/* きせかえ画像ボタン */
+.yume-image-row { flex-wrap: wrap; gap: 8px; }
+.yume-file-btn { cursor: pointer; display: inline-flex; align-items: center; }
+
+/* 細部の色をパステルに */
+.brand-logo {
+  background: url("./icon-192.png") center / cover no-repeat;
+  box-shadow: 0 2px 8px rgba(236, 143, 192, 0.35), 0 0 0 1.5px #ffffff;
+  border-radius: 9px;
+}
+.brand-logo .ring-outer, .brand-logo .ring-inner { display: none; }
+.flow-step { background: rgba(255, 255, 255, 0.6); border-color: rgba(190, 160, 232, 0.3); }
+.add-chip-inline {
+  background: rgba(255, 238, 247, 0.85) !important;
+  border-color: rgba(236, 143, 192, 0.45) !important;
+  color: #c06aa6 !important;
+}
+.flow-step.focus-step { color: #e27ab3; }
+.flow-step.break-step { color: #6fa3e0; }
+.flow-step.current { color: #8a4d9a !important; }
+
+/* 白文字だった部分を読みやすく */
+.kpi-value { color: #7a5aa6 !important; font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif; }
+.seg-btn.active { background: linear-gradient(135deg, #f7b8d8, #cdb0f5) !important; color: #ffffff !important; }
+.seg-btn { color: var(--text-sub); }
+.hm-lv0 { background: rgba(190, 160, 232, 0.16) !important; }
+.hm-lv4 { background: #9f7ee8 !important; }
+.sync-box-head { color: var(--yume-ink) !important; }
+.brand-name { color: #c58ad8; }
+.swatch-dot.selected { border-color: #7a5aa6 !important; }
+.slider::before { box-shadow: 0 1px 4px rgba(150, 110, 190, 0.35); }
+:root, html, body { color-scheme: light; }
+.modern-range { accent-color: #e98fc0; }
+.checkbox-row input { accent-color: #e98fc0; }
+.modern-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+}
+.modern-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f7b8d8, #cdb0f5, #a9cbf6);
+  box-shadow: inset 0 1px 2px rgba(150, 110, 190, 0.25);
+}
+.modern-range::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f7b8d8, #cdb0f5, #a9cbf6);
+}
+.modern-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #fde6f3 60%, #f3b4d6);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(214, 140, 200, 0.5);
+}
+.modern-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #fde6f3 60%, #f3b4d6);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(214, 140, 200, 0.5);
+}
+.yume-meta { width: 100%; }
+.yume-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92%; }
