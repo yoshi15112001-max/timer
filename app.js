@@ -910,14 +910,14 @@
     const fill = isBreak ? 'url(#ygSandBreak)' : 'url(#ygSandFocus)';
 
     // Top sand: surface drops toward the neck (slightly concave surface)
-    const topY = 203 - 118 * Math.pow(r, 0.62);
+    const topY = 203 - 84 * Math.pow(r, 0.62);
     const dip = r > 0.02 ? Math.min(9, 4 + 10 * f) : 0;
     const topD = r <= 0.002 ? '' :
       `M60 ${topY.toFixed(1)} Q 130 ${(topY + dip).toFixed(1)} 200 ${topY.toFixed(1)} L 200 210 L 60 210 Z`;
 
     // Bottom sand: a mound that grows
-    const edgeY = 338 - 92 * Math.pow(f, 0.82);
-    const peakY = edgeY - (f > 0.003 ? 10 + 16 * Math.min(1, f * 3) : 0);
+    const edgeY = 338 - 58 * Math.pow(f, 0.82);
+    const peakY = edgeY - (f > 0.003 ? 8 + 12 * Math.min(1, f * 3) : 0);
     const ctrlY = 2 * peakY - edgeY;
     const botD = f <= 0.002 ? '' :
       `M60 ${edgeY.toFixed(1)} Q 130 ${ctrlY.toFixed(1)} 200 ${edgeY.toFixed(1)} L 200 345 L 60 345 Z`;
@@ -928,6 +928,26 @@
     document.getElementById('ygBottomSand').setAttribute('fill', fill);
 
     const stream = document.getElementById('ygStream');
+    if (!stream.dataset.built) {
+      // 落ちてくる星をたくさん用意（大きさ・色・速さ・広がりをばらばらに）
+      const colors = ['#fff7c2', '#ffd6ea', '#ffffff', '#d6ecff', '#e9d8ff', '#ffe3a8', '#ffc4e1'];
+      const NS = 'http://www.w3.org/2000/svg';
+      for (let i = 0; i < 18; i++) {
+        const u = document.createElementNS(NS, 'use');
+        u.setAttribute('href', '#ygStar');
+        u.setAttribute('class', 'yg-fall');
+        const dur = 1.1 + Math.random() * 1.1;
+        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 11}px`);
+        u.style.setProperty('--sx', `${(Math.random() * 2 - 1) * 1.5}px`);
+        u.style.setProperty('--s', (0.55 + Math.random() * 0.75).toFixed(2));
+        u.style.setProperty('--spin', `${Math.round(120 + Math.random() * 260) * (Math.random() < 0.5 ? -1 : 1)}deg`);
+        u.style.animationDuration = `${dur.toFixed(2)}s`;
+        u.style.animationDelay = `${(-Math.random() * dur).toFixed(2)}s`;
+        u.style.fill = colors[i % colors.length];
+        stream.appendChild(u);
+      }
+      stream.dataset.built = '1';
+    }
     const fallLen = Math.max(12, (f > 0.003 ? peakY : 336) - 203 - 2);
     stream.style.setProperty('--fall', `${fallLen.toFixed(1)}px`);
     document.getElementById('ygStreamLine').setAttribute('y2', fallLen.toFixed(1));

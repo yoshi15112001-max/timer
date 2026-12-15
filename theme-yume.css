@@ -404,7 +404,7 @@ input:checked + .slider::before { background: #ffffff !important; }
 
 /* 星の砂がサラサラ落ちる */
 .yg-sand { transition: fill 0.6s ease; }
-.yg-stream .yg-fall { opacity: 0; fill: #fffbe0; stroke: #ffffff; stroke-width: 0.8; filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)); }
+.yg-stream .yg-fall { opacity: 0; stroke: #ffffff; stroke-width: 0.7; filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.95)); }
 .yg-stream-line {
   stroke: #ffffff;
   stroke-width: 2;
@@ -417,18 +417,12 @@ input:checked + .slider::before { background: #ffffff !important; }
   animation: ygDash 0.9s linear infinite;
 }
 @keyframes ygDash { to { stroke-dashoffset: -11; } }
-.yg-stream.is-flowing .yg-fall { animation: ygFall 1.5s linear infinite; }
-.yg-stream .f1 { --dx: -1.5px; animation-delay: 0s !important; fill: #fff7c2; }
-.yg-stream .f2 { --dx: 1.5px; animation-delay: 0.25s !important; fill: #ffd6ea; }
-.yg-stream .f3 { --dx: -0.5px; animation-delay: 0.5s !important; fill: #ffffff; }
-.yg-stream .f4 { --dx: 1px; animation-delay: 0.75s !important; fill: #d6ecff; }
-.yg-stream .f5 { --dx: -1px; animation-delay: 1s !important; fill: #fff7c2; }
-.yg-stream .f6 { --dx: 0.5px; animation-delay: 1.25s !important; fill: #e9d8ff; }
+.yg-stream.is-flowing .yg-fall { animation-name: ygFall; animation-timing-function: cubic-bezier(0.35, 0.05, 0.75, 0.95); animation-iteration-count: infinite; }
 @keyframes ygFall {
-  0% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 0; }
-  12% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translate(var(--dx, 0), var(--fall, 60px)) scale(1) rotate(220deg); opacity: 0; }
+  0% { transform: translate(var(--sx, 0), -4px) scale(calc(var(--s, 1) * 0.5)) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  93% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), var(--fall, 60px)) scale(var(--s, 1)) rotate(var(--spin, 200deg)); opacity: 0; }
 }
 
 .yg-twinkles .tw { animation: ygTwinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
