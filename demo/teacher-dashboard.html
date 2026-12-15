@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勉強タイマー 先生用ダッシュボード（デモ）</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0e13;
+    --card: #141720;
+    --elev: #1c202c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f3f6fc;
+    --text-sub: #9ca6ba;
+    --text-muted: #8a94a8;
+    --gold: #f5c430;
+    --gold-dim: rgba(245, 196, 48, 0.12);
+    /* chart roles (validated on #141720: dark band, >=3:1) */
+    --series: #338ced;
+    --series-hover: #6aabf1;
+    --track: rgba(255, 255, 255, 0.08);
+    --grid: rgba(255, 255, 255, 0.07);
+    --goal: #9ca6ba;
+    /* status (fixed; always paired with icon + label) */
+    --good: #0aac23;
+    --warning: #fbb315;
+    --critical: #dc3c3d;
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+  header h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: 0.02em; }
+  header p { margin: 0; color: var(--text-sub); font-size: 14px; }
+  .demo-banner {
+    margin: 16px 0 20px;
+    padding: 10px 14px;
+    border: 1px solid rgba(245, 196, 48, 0.35);
+    background: var(--gold-dim);
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .demo-banner strong { color: var(--gold); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .label { font-size: 12.5px; color: var(--text-sub); }
+  .kpi .value { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 2px; }
+  .kpi .value small { font-size: 14px; font-weight: 500; color: var(--text-sub); margin-left: 2px; }
+  .kpi .note { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .card h2 { font-size: 16px; margin: 0 0 2px; }
+  .card .sub { font-size: 12.5px; color: var(--text-sub); margin: 0 0 12px; }
+
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.students { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+  table.students th {
+    text-align: left; font-weight: 600; font-size: 12px; color: var(--text-sub);
+    padding: 6px 8px; border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+  }
+  table.students td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+  table.students tbody tr { cursor: pointer; }
+  table.students tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+  table.students tbody tr[aria-selected="true"] td { background: rgba(51, 140, 237, 0.12); }
+  table.students tbody tr:focus-visible { outline: 2px solid var(--series); outline-offset: -2px; }
+  .name { font-weight: 600; }
+  table.students td small { color: var(--text-sub); font-weight: 400; margin-left: 4px; font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .progress { display: flex; align-items: center; gap: 8px; }
+  .progress .bar { position: relative; width: 72px; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; flex: none; }
+  .progress .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series); border-radius: 3px; }
+  .progress .pct { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 38px; }
+
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .status.good .dot { background: var(--good); }
+  .status.warning .dot { background: var(--warning); }
+  .status.critical .dot { background: var(--critical); }
+
+  .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .detail-head h2 { font-size: 18px; }
+  .pill { display: inline-block; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--elev); border: 1px solid var(--border-strong); color: var(--text); }
+  .facts { display: flex; gap: 18px; flex-wrap: wrap; margin: 4px 0 14px; font-size: 13px; color: var(--text-sub); }
+  .facts b { color: var(--text); font-variant-numeric: tabular-nums; font-size: 15px; }
+
+  .section-title { font-size: 13px; font-weight: 600; color: var(--text-sub); margin: 18px 0 8px; }
+  .chart-box { position: relative; width: 100%; }
+  .chart-box svg { display: block; width: 100%; overflow: visible; }
+  .axis-text { fill: var(--text-muted); font-size: 11px; font-family: var(--font); }
+  .goal-text { fill: var(--text-sub); font-size: 11px; font-family: var(--font); }
+  .bar-mark { fill: var(--series); transition: fill 0.12s; }
+  .hit:hover + .bar-mark, .hit:focus + .bar-mark, .bar-mark.active { fill: var(--series-hover); }
+  .hit { fill: transparent; cursor: default; outline: none; }
+
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 10;
+    background: var(--elev); border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 6px 10px; font-size: 12.5px; white-space: nowrap; opacity: 0; transition: opacity 0.1s;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .v { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; display: block; }
+  .tooltip .k { color: var(--text-sub); }
+
+  details.table-view { margin-top: 8px; font-size: 13px; }
+  details.table-view summary { cursor: pointer; color: var(--text-sub); }
+  details.table-view table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+  details.table-view td, details.table-view th { padding: 3px 8px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 400; }
+  details.table-view td.num { text-align: right; }
+
+  .hbars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 13px; }
+  .hbars .track { height: 8px; background: var(--track); border-radius: 4px; position: relative; overflow: hidden; }
+  .hbars .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series); border-radius: 4px; }
+  .hbars .val { font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
+
+  ul.memos { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  ul.memos li { padding: 7px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px; }
+  ul.memos li span.d { color: var(--text-muted); font-variant-numeric: tabular-nums; flex: none; width: 64px; }
+
+  footer { margin-top: 28px; font-size: 12.5px; color: var(--text-muted); text-align: center; }
+
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (forced-colors: active) {
+    .bar-mark, .progress .fill, .hbars .fill { fill: CanvasText; background: CanvasText; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📚 先生用ダッシュボード</h1>
+    <p>生徒がふだん使う勉強タイマーの記録を、先生が教室の外の勉強も含めて一覧で確認できる画面です。</p>
+  </header>
+
+  <div class="demo-banner" role="note">
+    <strong>デモ版：</strong>表示されている生徒名・数値・メモは、すべて架空のサンプルデータです。実際の画面や機能は、教室の先生方のご意見をもとに作ります。
+  </div>
+
+  <section class="kpis" aria-label="教室全体の今週の状況" id="kpis"></section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="listTitle">
+      <h2 id="listTitle">生徒一覧</h2>
+      <p class="sub">直近7日間の勉強時間。行を選ぶと、その生徒の詳しい記録が出ます。</p>
+      <div class="table-scroll">
+        <table class="students" id="studentTable">
+          <thead>
+            <tr>
+              <th scope="col">生徒</th>
+              <th scope="col">状態</th>
+              <th scope="col">今週の勉強</th>
+              <th scope="col">週目標の達成</th>
+              <th scope="col">直近14日</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite" id="detail"></section>
+  </div>
+
+  <footer>デモ版 ・ サンプルデータ（架空） ・ 日付は閲覧した日を基準に表示しています</footer>
+</div>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Sample data (fictional) ----------
+  // minutes per day, oldest -> today (14 days)
+  const STUDENTS = [
+    { id: 'A', name: '生徒A', grade: '中3', goalWeek: 600, exam: '志望校の入試', examInDays: 72,
+      minutes: [90,120,0,75,110,95,130, 100,85,140,0,120,95,110],
+      subjects: { '英語': 0.30, '数学': 0.30, '国語': 0.10, '理科': 0.15, '社会': 0.15 },
+      books: [['英単語帳', 64], ['数学の問題集', 48], ['過去問（5年分）', 20]],
+      memos: [[0, '数学｜問題集 p.48–55（関数）'], [1, '英語｜単語帳 No.601–700'], [2, '理科｜電気の単元まとめ']] },
+    { id: 'B', name: '生徒B', grade: '中3', goalWeek: 600, exam: '志望校の入試', examInDays: 72,
+      minutes: [60,45,80,0,70,90,55, 80,65,0,95,70,60,85],
+      subjects: { '英語': 0.25, '数学': 0.35, '国語': 0.15, '理科': 0.15, '社会': 0.10 },
+      books: [['英単語帳', 52], ['数学の問題集', 61], ['理科の一問一答', 33]],
+      memos: [[0, '数学｜図形の証明 3問'], [1, '国語｜古文の助動詞'], [2, '英語｜長文1題']] },
+    { id: 'C', name: '生徒C', grade: '高2', goalWeek: 720, exam: '定期テスト', examInDays: 38,
+      minutes: [120,0,90,150,60,0,110, 130,0,0,95,140,0,120],
+      subjects: { '英語': 0.35, '数学': 0.40, '国語': 0.10, '化学': 0.15 },
+      books: [['英文法の問題集', 71], ['数学の問題集（数B）', 39]],
+      memos: [[0, '数学｜数列 漸化式'], [2, '英語｜文法 関係詞'], [3, '化学｜モル計算']] },
+    { id: 'D', name: '生徒D', grade: '高3', goalWeek: 1200, exam: '大学入学共通テスト', examInDays: 32,
+      minutes: [180,210,150,240,0,200,190, 220,180,250,160,0,230,210],
+      subjects: { '英語': 0.30, '数学': 0.30, '国語': 0.20, '物理': 0.10, '世界史': 0.10 },
+      books: [['共通テスト対策問題集', 58], ['英単語帳', 92], ['古文単語帳', 80]],
+      memos: [[0, '数学｜共通テスト形式 1回分'], [1, '英語｜リーディング 第4・5問'], [3, '国語｜古文 2題']] },
+    { id: 'E', name: '生徒E', grade: '中2', goalWeek: 420, exam: '定期テスト', examInDays: 45,
+      minutes: [40,0,30,0,0,45,0, 30,0,0,25,0,40,0],
+      subjects: { '英語': 0.40, '数学': 0.40, '理科': 0.20 },
+      books: [['学校のワーク（数学）', 22], ['学校のワーク（英語）', 30]],
+      memos: [[1, '英語｜教科書本文の音読'], [3, '数学｜一次関数 ワーク']] },
+    { id: 'F', name: '生徒F', grade: '高1', goalWeek: 480, exam: '定期テスト', examInDays: 38,
+      minutes: [70,60,0,80,90,0,60, 75,0,85,70,65,0,90],
+      subjects: { '英語': 0.30, '数学': 0.45, '国語': 0.25 },
+      books: [['数学の問題集（数Ⅰ）', 55], ['英単語帳', 41]],
+      memos: [[0, '数学｜二次関数 最大最小'], [2, '英語｜単語 No.201–300'], [3, '国語｜現代文 評論']] },
+    { id: 'G', name: '生徒G', grade: '中3', goalWeek: 600, exam: '志望校の入試', examInDays: 72,
+      minutes: [100,90,120,0,110,80,95, 60,70,0,0,0,0,0],
+      subjects: { '英語': 0.30, '数学': 0.30, '国語': 0.10, '理科': 0.15, '社会': 0.15 },
+      books: [['英単語帳', 45], ['数学の問題集', 37], ['社会の一問一答', 28]],
+      memos: [[5, '英語｜長文1題'], [6, '数学｜確率']] },
+    { id: 'H', name: '生徒H', grade: '高3', goalWeek: 1200, exam: '大学入学共通テスト', examInDays: 32,
+      minutes: [150,0,120,90,0,60,0, 80,0,50,0,70,0,40],
+      subjects: { '英語': 0.35, '数学': 0.25, '国語': 0.25, '日本史': 0.15 },
+      books: [['共通テスト対策問題集', 24], ['英単語帳', 66]],
+      memos: [[0, '英語｜単語の確認のみ'], [2, '国語｜漢字']] }
+  ];
+
+  const DAYS = 14;
+  const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const dates = Array.from({ length: DAYS }, (_, i) => {
+    const d = new Date(today); d.setDate(d.getDate() - (DAYS - 1 - i)); return d;
+  });
+  const fmtDate = d => `${d.getMonth() + 1}/${d.getDate()}`;
+  const fmtDateW = d => `${fmtDate(d)}（${WEEK[d.getDay()]}）`;
+  const fmtHM = min => {
+    const h = Math.floor(min / 60), m = min % 60;
+    return h ? (m ? `${h}時間${m}分` : `${h}時間`) : `${m}分`;
+  };
+  const fmtH = min => (min / 60).toFixed(1);
+
+  // ---------- Derived metrics ----------
+  STUDENTS.forEach(s => {
+    s.week = s.minutes.slice(-7).reduce((a, b) => a + b, 0);
+    s.total14 = s.minutes.reduce((a, b) => a + b, 0);
+    s.pct = Math.round((s.week / s.goalWeek) * 100);
+    let last = -1;
+    s.minutes.forEach((m, i) => { if (m > 0) last = i; });
+    s.daysSince = last < 0 ? DAYS : (DAYS - 1 - last);
+    if (s.daysSince >= 3) s.status = { cls: 'critical', icon: '⛔', label: `${s.daysSince}日 記録なし` };
+    else if (s.pct < 50) s.status = { cls: 'warning', icon: '⚠️', label: '要声かけ' };
+    else s.status = { cls: 'good', icon: '✅', label: '順調' };
+  });
+
+  // ---------- Helpers ----------
+  const el = (tag, attrs, children) => {
+    const n = document.createElement(tag);
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else n.setAttribute(k, v);
+    });
+    (children || []).forEach(c => n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+    return n;
+  };
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const sv = (tag, attrs) => {
+    const n = document.createElementNS(SVGNS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
+    return n;
+  };
+  // bar with 4px rounded top, square bottom anchored on baseline
+  const barPath = (x, y, w, h, r) => {
+    r = Math.min(r, w / 2, h);
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  };
+
+  // ---------- Tooltip ----------
+  const tip = document.getElementById('tooltip');
+  function showTip(evtOrEl, value, key) {
+    tip.replaceChildren(el('span', { class: 'v', text: value }), el('span', { class: 'k', text: key }));
+    let x, y;
+    if (evtOrEl && 'clientX' in evtOrEl) { x = evtOrEl.clientX; y = evtOrEl.clientY; }
+    else { const r = evtOrEl.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+    tip.classList.add('show');
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + window.scrollX - tw / 2;
+    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + document.documentElement.clientWidth - tw - 8));
+    tip.style.left = left + 'px';
+    tip.style.top = (y + window.scrollY - th - 12) + 'px';
+  }
+  function hideTip() { tip.classList.remove('show'); }
+
+  function attachTip(target, value, key, mark) {
+    const on = e => { showTip(e, value, key); if (mark) mark.classList.add('active'); };
+    const off = () => { hideTip(); if (mark) mark.classList.remove('active'); };
+    target.addEventListener('pointermove', on);
+    target.addEventListener('pointerleave', off);
+    target.addEventListener('focus', () => on(target));
+    target.addEventListener('blur', off);
+  }
+
+  // ---------- KPIs ----------
+  function renderKpis() {
+    const box = document.getElementById('kpis');
+    const total = STUDENTS.reduce((a, s) => a + s.week, 0);
+    const achieved = STUDENTS.filter(s => s.pct >= 100).length;
+    const needs = STUDENTS.filter(s => s.status.cls !== 'good').length;
+    const todayCount = STUDENTS.filter(s => s.minutes[DAYS - 1] > 0).length;
+    const tiles = [
+      ['教室の今週の合計', fmtH(total), '時間', `生徒${STUDENTS.length}人・直近7日`],
+      ['週目標を達成', String(achieved), `/ ${STUDENTS.length}人`, '目標は生徒ごとに設定'],
+      ['声かけが必要', String(needs), '人', '目標の半分未満 または 3日以上記録なし'],
+      ['今日記録した生徒', String(todayCount), `/ ${STUDENTS.length}人`, fmtDateW(today)]
+    ];
+    box.replaceChildren(...tiles.map(([label, value, unit, note]) =>
+      el('div', { class: 'kpi' }, [
+        el('div', { class: 'label', text: label }),
+        el('div', { class: 'value' }, [value, el('small', { text: unit })]),
+        el('div', { class: 'note', text: note })
+      ])));
+  }
+
+  // ---------- Student table ----------
+  let selectedId = null;
+
+  function sparkline(s) {
+    const w = 7, gap = 2, h = 24;
+    const max = Math.max(...STUDENTS.flatMap(x => x.minutes));
+    const svg = sv('svg', { width: DAYS * (w + gap), height: h, viewBox: `0 0 ${DAYS * (w + gap)} ${h}`, role: 'img',
+      'aria-label': `直近14日の勉強時間。記録がある日は${s.minutes.filter(m => m > 0).length}日` });
+    s.minutes.forEach((m, i) => {
+      const x = i * (w + gap);
+      if (m > 0) {
+        const bh = Math.max(3, (m / max) * (h - 1));
+        svg.appendChild(sv('path', { d: barPath(x, h - bh, w, bh, 2), class: 'bar-mark' }));
+      } else {
+        svg.appendChild(sv('rect', { x, y: h - 1, width: w, height: 1, fill: 'rgba(255,255,255,0.22)' }));
+      }
+    });
+    return svg;
+  }
+
+  function renderTable() {
+    const tbody = document.querySelector('#studentTable tbody');
+    tbody.replaceChildren(...STUDENTS.map(s => {
+      const tr = el('tr', { tabindex: '0', 'aria-selected': String(s.id === selectedId), 'data-id': s.id });
+      const pctW = Math.min(100, s.pct);
+      tr.append(
+        el('td', {}, [el('span', { class: 'name', text: s.name }), el('small', { text: s.grade })]),
+        el('td', {}, [el('span', { class: `status ${s.status.cls}` }, [
+          el('span', { class: 'dot', 'aria-hidden': 'true' }),
+          `${s.status.icon} ${s.status.label}`
+        ])]),
+        el('td', { class: 'num', text: `${fmtH(s.week)} 時間` }),
+        el('td', {}, [el('div', { class: 'progress' }, [
+          el('div', { class: 'bar' }, [el('div', { class: 'fill', style: `width:${pctW}%` })]),
+          el('span', { class: 'pct', text: `${s.pct}%` })
+        ])]),
+        el('td', {}, [sparkline(s)])
+      );
+      const select = () => { selectedId = s.id; renderTable(); renderDetail(); };
+      tr.addEventListener('click', select);
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(); } });
+      return tr;
+    }));
+  }
+
+  // ---------- Detail ----------
+  function dailyChart(s, box) {
+    const width = Math.max(300, box.clientWidth);
+    const height = 210;
+    const m = { top: 30, right: 8, bottom: 26, left: 34 };
+    const iw = width - m.left - m.right, ih = height - m.top - m.bottom;
+    const dailyGoal = Math.round(s.goalWeek / 7);
+    const maxVal = Math.max(dailyGoal, ...s.minutes);
+    const yMax = Math.ceil(maxVal / 60) * 60 || 60;
+    const y = v => m.top + ih - (v / yMax) * ih;
+    const slot = iw / DAYS, gap = 2, bw = Math.max(4, Math.min(28, slot - gap));
+
+    const svg = sv('svg', { height, viewBox: `0 0 ${width} ${height}`, role: 'img',
+      'aria-label': `${s.name}の14日間の勉強時間の棒グラフ。1日の目標は${dailyGoal}分。` });
+
+    // grid + y labels (hours)
+    const step = yMax <= 120 ? 30 : 60;
+    for (let v = 0; v <= yMax; v += step) {
+      svg.appendChild(sv('line', { x1: m.left, x2: width - m.right, y1: y(v), y2: y(v), stroke: 'var(--grid)', 'stroke-width': 1 }));
+      const t = sv('text', { x: m.left - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis-text' });
+      t.textContent = String(v);
+      svg.appendChild(t);
+    }
+
+    const unit = sv('text', { x: m.left - 6, y: 12, 'text-anchor': 'end', class: 'axis-text' });
+    unit.textContent = '（分）';
+    svg.appendChild(unit);
+
+    // bars
+    const labelEvery = slot < 30 ? 2 : 1;
+    s.minutes.forEach((v, i) => {
+      const cx = m.left + i * slot + slot / 2;
+      const x = cx - bw / 2;
+      const hit = sv('rect', { x: m.left + i * slot, y: m.top, width: slot, height: ih, class: 'hit', tabindex: '0',
+        'aria-label': `${fmtDateW(dates[i])} ${v > 0 ? fmtHM(v) : '記録なし'}` });
+      svg.appendChild(hit);
+      let mark = null;
+      if (v > 0) {
+        const bh = Math.max(2, y(0) - y(v));
+        mark = sv('path', { d: barPath(x, y(0) - bh, bw, bh, 4), class: 'bar-mark' });
+        svg.appendChild(mark);
+      }
+      attachTip(hit, v > 0 ? fmtHM(v) : '記録なし', fmtDateW(dates[i]), mark);
+      if ((DAYS - 1 - i) % labelEvery === 0) {
+        const t = sv('text', { x: cx, y: height - 8, 'text-anchor': 'middle', class: 'axis-text' });
+        t.textContent = i === DAYS - 1 ? '今日' : fmtDate(dates[i]);
+        svg.appendChild(t);
+      }
+    });
+
+    // baseline + goal line (drawn above bars, not interactive)
+    svg.appendChild(sv('line', { x1: m.left, x2: width - m.right, y1: y(0), y2: y(0), stroke: 'rgba(255,255,255,0.25)', 'stroke-width': 1, 'pointer-events': 'none' }));
+    svg.appendChild(sv('line', { x1: m.left, x2: width - m.right, y1: y(dailyGoal), y2: y(dailyGoal), stroke: 'var(--goal)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', 'pointer-events': 'none' }));
+    const gt = sv('text', { x: width - m.right, y: y(dailyGoal) - 5, 'text-anchor': 'end', class: 'goal-text', 'pointer-events': 'none' });
+    gt.textContent = `1日の目標 ${dailyGoal}分`;
+    svg.appendChild(gt);
+
+    box.replaceChildren(svg);
+  }
+
+  function renderDetail() {
+    const s = STUDENTS.find(x => x.id === selectedId) || STUDENTS[0];
+    const d = document.getElementById('detail');
+    const head = el('div', { class: 'detail-head' }, [
+      el('h2', { text: `${s.name}（${s.grade}）` }),
+      el('span', { class: `status ${s.status.cls} pill` }, [el('span', { class: 'dot', 'aria-hidden': 'true' }), `${s.status.icon} ${s.status.label}`])
+    ]);
+    const facts = el('div', { class: 'facts' }, [
+      el('span', {}, ['今週 ', el('b', { text: fmtHM(s.week) })]),
+      el('span', {}, ['週目標 ', el('b', { text: fmtHM(s.goalWeek) })]),
+      el('span', {}, [`${s.exam}まで `, el('b', { text: `${s.examInDays}日` })]),
+      el('span', {}, ['最後の記録 ', el('b', { text: s.daysSince === 0 ? '今日' : `${s.daysSince}日前` })])
+    ]);
+
+    const chartBox = el('div', { class: 'chart-box' });
+
+    const tv = el('details', { class: 'table-view' }, [
+      el('summary', { text: '数字の表で見る' }),
+      el('table', {}, [
+        el('thead', {}, [el('tr', {}, [el('th', { text: '日付' }), el('th', { text: '勉強時間' })])]),
+        el('tbody', {}, s.minutes.map((v, i) => el('tr', {}, [
+          el('td', { text: fmtDateW(dates[i]) }), el('td', { class: 'num', text: v > 0 ? fmtHM(v) : '記録なし' })
+        ])))
+      ])
+    ]);
+
+    // subjects (14 days)
+    const subj = Object.entries(s.subjects).map(([k, w]) => [k, Math.round((s.total14 * w) / 5) * 5]);
+    const maxSubj = Math.max(...subj.map(x => x[1]), 1);
+    const subjBox = el('div', { class: 'hbars' });
+    subj.forEach(([k, v]) => {
+      subjBox.append(
+        el('span', { text: k }),
+        el('div', { class: 'track', role: 'img', 'aria-label': `${k} ${fmtHM(v)}` }, [el('div', { class: 'fill', style: `width:${(v / maxSubj) * 100}%` })]),
+        el('span', { class: 'val', text: fmtHM(v) })
+      );
+    });
+
+    const bookBox = el('div', { class: 'hbars' });
+    s.books.forEach(([k, p]) => {
+      bookBox.append(
+        el('span', { text: k }),
+        el('div', { class: 'track', role: 'img', 'aria-label': `${k} ${p}%` }, [el('div', { class: 'fill', style: `width:${p}%` })]),
+        el('span', { class: 'val', text: `${p}%` })
+      );
+    });
+
+    const memoList = el('ul', { class: 'memos' }, s.memos.map(([ago, text]) => {
+      const dt = dates[DAYS - 1 - ago];
+      return el('li', {}, [el('span', { class: 'd', text: fmtDate(dt) }), el('span', { text })]);
+    }));
+
+    d.replaceChildren(
+      head, facts,
+      el('div', { class: 'section-title', text: '14日間の勉強時間' }), chartBox, tv,
+      el('div', { class: 'section-title', text: '科目ごとの時間（14日間）' }), subjBox,
+      el('div', { class: 'section-title', text: '参考書・教材の進み具合' }), bookBox,
+      el('div', { class: 'section-title', text: '最近の記録メモ（生徒が入力）' }), memoList
+    );
+    dailyChart(s, chartBox);
+  }
+
+  // initial selection: first student who needs attention
+  selectedId = (STUDENTS.find(s => s.status.cls === 'critical') || STUDENTS[0]).id;
+  renderKpis();
+  renderTable();
+  renderDetail();
+
+  let rt, lastW = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      const box = document.querySelector('#detail .chart-box');
+      if (!box || box.clientWidth === lastW) return;
+      lastW = box.clientWidth;
+      dailyChart(STUDENTS.find(x => x.id === selectedId), box);
+    }, 120);
+  });
+})();
+</script>
+</body>
+</html>
