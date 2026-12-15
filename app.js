@@ -949,37 +949,37 @@
             const u = document.createElementNS(NS, 'use');
             u.setAttribute('href', '#glint');
             u.setAttribute('class', 'yg-glint-tw');
-            u.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.35 + Math.random() * 0.4).toFixed(2)})`);
+            u.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.75 + Math.random() * 0.55).toFixed(2)})`);
             u.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
             u.style.animationDuration = `${(2 + Math.random() * 2).toFixed(2)}s`;
             field.appendChild(u);
           } else {
             const u = document.createElementNS(NS, 'use');
             u.setAttribute('href', gems[Math.floor(Math.random() * gems.length)]);
-            const sc = r > 0.92 ? 1.25 + Math.random() * 0.5 : 0.5 + Math.random() * 0.55;
+            const sc = r > 0.9 ? 2.1 + Math.random() * 0.7 : 1.0 + Math.random() * 0.9;
             u.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${sc.toFixed(2)})`);
             u.setAttribute('opacity', (0.7 + Math.random() * 0.3).toFixed(2));
             field.appendChild(u);
           }
         }
       };
-      scatter(topField, 66, 212, 105);
-      scatter(document.getElementById('ygBottomStarField'), 196, 342, 105);
+      scatter(topField, 66, 212, 62);
+      scatter(document.getElementById('ygBottomStarField'), 196, 342, 62);
       topField.dataset.built = '1';
     }
     if (!stream.dataset.built) {
       // 落ちてくる星をたくさん用意（大きさ・色・速さ・広がりをばらばらに）
       const gemsFall = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'];
       const NS = 'http://www.w3.org/2000/svg';
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 16; i++) {
         const isGlint = i % 4 === 3;
         const u = document.createElementNS(NS, 'use');
         u.setAttribute('href', isGlint ? '#glint' : gemsFall[i % gemsFall.length]);
         u.setAttribute('class', 'yg-fall');
         const dur = 1.5 + Math.random() * 1.2;
-        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 18}px`);
+        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 26}px`);
         u.style.setProperty('--sx', `${(Math.random() * 2 - 1) * 2}px`);
-        u.style.setProperty('--s', isGlint ? (0.7 + Math.random() * 0.5).toFixed(2) : (1.2 + Math.random() * 0.9).toFixed(2));
+        u.style.setProperty('--s', isGlint ? (1.4 + Math.random() * 0.7).toFixed(2) : (2.3 + Math.random() * 1.2).toFixed(2));
         u.style.setProperty('--spin', `${Math.round((isGlint ? 45 : 120) + Math.random() * (isGlint ? 90 : 240)) * (Math.random() < 0.5 ? -1 : 1)}deg`);
         u.style.animationDuration = `${dur.toFixed(2)}s`;
         u.style.animationDelay = `${(-Math.random() * dur).toFixed(2)}s`;
