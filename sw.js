@@ -1,4 +1,4 @@
-const CACHE_NAME = 'timer-pwa-v8';
+const CACHE_NAME = 'timer-pwa-20261215191319';
 const ASSETS = [
   './',
   './index.html',
