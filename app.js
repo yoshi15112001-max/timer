@@ -892,14 +892,21 @@
     try { customBg = localStorage.getItem(YUME_BG_KEY); customChara = localStorage.getItem(YUME_CHARA_KEY); } catch (_) {}
 
     if (bgEl) {
-      const src = customBg || './theme/bg.jpg';
-      const probe = new Image();
-      probe.onload = () => {
-        bgEl.style.setProperty('--yume-bg-image', `url("${src}")`);
-        bgEl.classList.add('has-image');
-      };
-      probe.onerror = () => bgEl.classList.remove('has-image');
-      probe.src = src;
+      if (customBg) {
+        const probe = new Image();
+        probe.onload = () => {
+          bgEl.style.setProperty('--yume-bg-image', `url("${customBg}")`);
+          bgEl.classList.add('has-image');
+        };
+        probe.onerror = () => {
+          bgEl.style.removeProperty('--yume-bg-image');
+          bgEl.classList.remove('has-image');
+        };
+        probe.src = customBg;
+      } else {
+        bgEl.style.removeProperty('--yume-bg-image');
+        bgEl.classList.remove('has-image');
+      }
     }
     if (charaEl) {
       const wrap = document.getElementById('ygCharaWrap') || charaEl;
@@ -1058,43 +1065,44 @@
       'rgba(255, 240, 192, 0.56)',
       'rgba(255, 224, 244, 0.60)'
     ];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       const orb = document.createElement('span');
       orb.className = 'yume-bokeh';
-      const size = 14 + ((i * 11) % 29);
+      const size = 16 + ((i * 11) % 32);
       const dur = 11 + ((i * 3.1) % 9);
       orb.style.width = `${size}px`;
       orb.style.height = `${size}px`;
-      orb.style.left = `${4 + ((i * 7.3 + (i % 3) * 5) % 92)}%`;
-      orb.style.top = `${14 + ((i * 13.7) % 78)}%`;
+      orb.style.left = `${3 + ((i * 6.7 + (i % 3) * 5) % 93)}%`;
+      orb.style.top = `${12 + ((i * 12.7) % 80)}%`;
       orb.style.setProperty('--bk-col', bokehColors[i % bokehColors.length]);
       orb.style.setProperty('--dur', `${dur.toFixed(1)}s`);
       orb.style.setProperty('--delay', `${(-((i * 1.9) % dur)).toFixed(1)}s`);
-      orb.style.setProperty('--op', (0.42 + (i % 4) * 0.08).toFixed(2));
-      orb.style.setProperty('--dx', `${((i % 2 === 0 ? 1 : -1) * (10 + (i * 5) % 18))}px`);
+      orb.style.setProperty('--op', (0.58 + (i % 4) * 0.09).toFixed(2));
+      orb.style.setProperty('--dx', `${((i % 2 === 0 ? 1 : -1) * (12 + (i * 5) % 18))}px`);
       frag.appendChild(orb);
     }
 
     const starGlyphs = ['✦', '✧', '★', '♡', '✦', '✧'];
-    const starColors = ['#ffffff', '#ffe0f2', '#e8dbff', '#daf0ff', '#fff4c6'];
-    for (let i = 0; i < 18; i++) {
+    const starColors = ['#ffffff', '#fff6c4', '#ffe0f2', '#e8dbff', '#daf0ff'];
+    for (let i = 0; i < 26; i++) {
       const mote = document.createElement('span');
       mote.className = 'yume-star-mote';
       mote.textContent = starGlyphs[i % starGlyphs.length];
-      const dur = 2.6 + ((i * 0.47) % 2.6);
-      mote.style.left = `${3 + ((i * 5.9 + (i % 4) * 3.2) % 93)}%`;
-      mote.style.top = `${5 + ((i * 9.3 + (i % 3) * 4.5) % 85)}%`;
-      mote.style.fontSize = `${9 + ((i * 3) % 9)}px`;
+      const dur = 2.4 + ((i * 0.43) % 2.4);
+      mote.style.left = `${2 + ((i * 4.3 + (i % 4) * 3.5) % 95)}%`;
+      mote.style.top = `${4 + ((i * 8.1 + (i % 3) * 4.2) % 86)}%`;
+      mote.style.fontSize = `${11 + ((i * 3) % 12)}px`;
       mote.style.setProperty('--sm-col', starColors[i % starColors.length]);
       mote.style.setProperty('--dur', `${dur.toFixed(1)}s`);
-      mote.style.setProperty('--delay', `${(-((i * 0.73) % dur)).toFixed(2)}s`);
+      mote.style.setProperty('--delay', `${(-((i * 0.67) % dur)).toFixed(2)}s`);
       frag.appendChild(mote);
     }
 
     const shooters = [
-      { left: '10%', top: '11%', dur: '11s', delay: '1.8s' },
-      { left: '46%', top: '7%', dur: '14s', delay: '6.5s' },
-      { left: '26%', top: '23%', dur: '17s', delay: '12.2s' }
+      { left: '8%', top: '10%', dur: '9s', delay: '1.2s' },
+      { left: '44%', top: '6%', dur: '11.5s', delay: '4.8s' },
+      { left: '22%', top: '22%', dur: '13.5s', delay: '8.4s' },
+      { left: '58%', top: '16%', dur: '15s', delay: '11.8s' }
     ];
     shooters.forEach((s) => {
       const sh = document.createElement('span');
@@ -1235,15 +1243,6 @@
       container.appendChild(sp);
       setTimeout(() => sp.remove(), 800);
     }
-  }
-
-  function triggerHourglassFlip() {
-    const svg = document.getElementById('hourglassSvg');
-    if (!svg) return;
-    svg.classList.remove('is-flipping');
-    void svg.getBoundingClientRect();
-    svg.classList.add('is-flipping');
-    setTimeout(() => svg.classList.remove('is-flipping'), 960);
   }
 
   function updateSkyProgression(r, isBreak) {
@@ -1691,8 +1690,6 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
-    triggerHourglassFlip();
-    showCharaSpeech(timer.phase === 'break' ? 'ひとやすみしよう☕' : 'さあ集中スタート✦', 2400);
     updateDialVisuals();
   }
 
@@ -1824,7 +1821,6 @@
       const breakMinutes = (isFinalSet && preset.longBreakMin > 0) ? preset.longBreakMin : preset.breakMin;
 
       celebrateStarShower();
-      triggerHourglassFlip();
       showCharaSpeech('やったね！小瓶に星が1つふえたよ★', 3400);
       triggerNotification(
         `勉強セット ${timer.currentSet}/${timer.totalSets} 完了！`,
@@ -1846,7 +1842,6 @@
         timer.focusElapsedSec = 0;
         timer.sessionStartClock = null;
 
-        triggerHourglassFlip();
         showCharaSpeech('つぎのセットもいっしょにがんばろう✦', 3000);
         triggerNotification('休憩終了！', `セット ${timer.currentSet}/${timer.totalSets} の勉強を開始します。`);
         updateDialVisuals();
@@ -1899,7 +1894,6 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
-    triggerHourglassFlip();
     showCharaSpeech(timer.phase === 'break' ? 'ひとやすみしよう☕' : 'さあ集中スタート✦', 2400);
     updateDialVisuals();
   }

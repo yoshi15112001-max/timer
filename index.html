@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261216213531" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261216213531" />
+  <link rel="stylesheet" href="./styles.css?v=20261216215033" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261216215033" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -29,34 +29,97 @@
       <span class="aurora-ribbon r3"></span>
     </div>
     <div class="yume-sky-tint" id="yumeSkyTint"></div>
+    <!-- 幻想的な三日月・土星・星座のきらめき -->
+    <svg class="yume-celestial" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice">
+      <defs>
+        <linearGradient id="yMoonGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="45%" stop-color="#fff4c4" />
+          <stop offset="100%" stop-color="#ffd5ea" />
+        </linearGradient>
+        <linearGradient id="yPlanetGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffe0f4" />
+          <stop offset="55%" stop-color="#d5c4ff" />
+          <stop offset="100%" stop-color="#b4e4ff" />
+        </linearGradient>
+        <filter id="ySoftGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <!-- 淡い光の星座線（左上＆右上） -->
+      <g stroke="#ffffff" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.52" fill="none">
+        <path d="M 190 135 L 275 96 L 360 148 L 435 112" />
+        <path d="M 1030 118 L 1110 156 L 1205 104 L 1290 146" />
+      </g>
+      <g fill="#ffffff" filter="url(#ySoftGlow)" opacity="0.88">
+        <circle cx="190" cy="135" r="3" />
+        <circle cx="275" cy="96" r="3.6" />
+        <circle cx="360" cy="148" r="2.8" />
+        <circle cx="435" cy="112" r="3.2" />
+        <circle cx="1030" cy="118" r="3" />
+        <circle cx="1110" cy="156" r="3.5" />
+        <circle cx="1205" cy="104" r="2.8" />
+        <circle cx="1290" cy="146" r="3.4" />
+      </g>
+      <!-- 輝く三日月（左上） -->
+      <g class="yume-moon-group" transform="translate(116 112)" filter="url(#ySoftGlow)">
+        <circle cx="0" cy="0" r="46" fill="#fff7d6" opacity="0.22" />
+        <path d="M 12 -32 A 34 34 0 1 0 12 32 A 26 26 0 1 1 12 -32 Z" fill="url(#yMoonGrad)" stroke="#ffffff" stroke-width="1.6" />
+        <path d="M 22 -14 Q 23.5 -5 32 -3.5 Q 23.5 -2 22 7 Q 20.5 -2 12 -3.5 Q 20.5 -5 22 -14 Z" fill="#ffffff" />
+        <circle cx="30" cy="18" r="2.8" fill="#ffe6f4" />
+      </g>
+      <!-- パステルリングの小さな星（右上） -->
+      <g class="yume-planet-group" transform="translate(1310 128)" filter="url(#ySoftGlow)">
+        <circle cx="0" cy="0" r="22" fill="url(#yPlanetGrad)" stroke="#ffffff" stroke-width="1.5" />
+        <ellipse cx="0" cy="2" rx="40" ry="11" fill="none" stroke="#ffffff" stroke-width="2.4" transform="rotate(-18)" opacity="0.92" />
+        <ellipse cx="0" cy="2" rx="34" ry="8" fill="none" stroke="#ffe1f2" stroke-width="1.2" transform="rotate(-18)" opacity="0.85" />
+      </g>
+      <!-- 大きめの4芒星きらめき -->
+      <g fill="#ffffff" filter="url(#ySoftGlow)" opacity="0.9">
+        <path d="M 248 210 Q 250 223 263 225 Q 250 227 248 240 Q 246 227 233 225 Q 246 223 248 210 Z" />
+        <path d="M 1188 215 Q 1190 226 1201 228 Q 1190 230 1188 241 Q 1186 230 1175 228 Q 1186 226 1188 215 Z" />
+        <path d="M 720 68 Q 722 79 733 81 Q 722 83 720 94 Q 718 83 707 81 Q 718 79 720 68 Z" fill="#fff7d4" />
+      </g>
+    </svg>
     <div class="yume-sparkles"></div>
     <div class="yume-sky-magic" id="yumeSkyMagic"></div>
-    <!-- ふんわり幻想的なパステル雲 -->
-    <svg class="yume-clouds yume-clouds-top" viewBox="0 0 1440 220" preserveAspectRatio="none">
+    <!-- 立体もくもくパステル雲海（上下） -->
+    <svg class="yume-clouds yume-clouds-top" viewBox="0 0 1440 210" preserveAspectRatio="none">
       <defs>
+        <linearGradient id="cloudTopBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f7dcff" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#f0c8f6" stop-opacity="0" />
+        </linearGradient>
         <linearGradient id="cloudTopG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
-          <stop offset="65%" stop-color="#fff0f9" stop-opacity="0.45" />
-          <stop offset="100%" stop-color="#f3e6ff" stop-opacity="0" />
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+          <stop offset="68%" stop-color="#fff0fa" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#f8e6ff" stop-opacity="0" />
         </linearGradient>
       </defs>
-      <path d="M0,0 L1440,0 L1440,86 C1370,115 1295,62 1210,96 C1130,128 1060,55 965,92 C885,122 810,64 720,98 C630,132 555,58 460,94 C375,126 290,54 200,90 C120,122 55,70 0,94 Z" fill="url(#cloudTopG)" />
+      <path d="M0,0 L1440,0 L1440,124 C1350,156 1265,92 1170,132 C1085,168 1005,84 910,126 C825,162 740,94 645,134 C555,172 475,86 380,128 C295,166 205,86 115,126 C55,152 20,110 0,130 Z" fill="url(#cloudTopBack)" />
+      <path d="M0,0 L1440,0 L1440,86 C1370,120 1295,58 1210,96 C1130,132 1060,52 965,92 C885,126 810,60 720,98 C630,136 555,54 460,94 C375,130 290,50 200,90 C120,126 55,68 0,94 Z" fill="url(#cloudTopG)" />
     </svg>
-    <svg class="yume-clouds yume-clouds-bottom" viewBox="0 0 1440 280" preserveAspectRatio="none">
+    <svg class="yume-clouds yume-clouds-bottom" viewBox="0 0 1440 300" preserveAspectRatio="none">
       <defs>
+        <linearGradient id="cloudBotG0" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f2d6ff" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#d8c6ff" stop-opacity="0.92" />
+        </linearGradient>
         <linearGradient id="cloudBotG1" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
-          <stop offset="55%" stop-color="#ffeaf6" stop-opacity="0.58" />
-          <stop offset="100%" stop-color="#efe3ff" stop-opacity="0.85" />
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+          <stop offset="55%" stop-color="#ffe7f6" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#e8d8ff" stop-opacity="0.95" />
         </linearGradient>
         <linearGradient id="cloudBotG2" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
-          <stop offset="55%" stop-color="#fff4fb" stop-opacity="0.82" />
-          <stop offset="100%" stop-color="#e8ecff" stop-opacity="0.9" />
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98" />
+          <stop offset="55%" stop-color="#fff4fb" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#eef2ff" stop-opacity="0.98" />
         </linearGradient>
       </defs>
-      <path class="cloud-layer-back" d="M0,280 L0,145 C80,95 160,135 245,98 C330,62 415,126 510,88 C610,48 700,118 810,82 C915,48 1005,120 1110,84 C1215,48 1315,112 1440,76 L1440,280 Z" fill="url(#cloudBotG1)" />
-      <path class="cloud-layer-front" d="M0,280 L0,182 C95,128 190,178 295,142 C395,108 485,172 595,136 C710,98 810,168 925,134 C1040,100 1135,168 1250,132 C1340,104 1395,145 1440,126 L1440,280 Z" fill="url(#cloudBotG2)" />
+      <path class="cloud-layer-far" d="M0,300 L0,128 C95,62 190,118 285,72 C380,28 475,108 575,64 C675,20 770,104 875,60 C980,18 1075,104 1185,62 C1285,24 1365,92 1440,58 L1440,300 Z" fill="url(#cloudBotG0)" />
+      <path class="cloud-layer-back" d="M0,300 L0,164 C80,104 160,152 245,112 C330,72 415,144 510,102 C610,58 700,136 810,96 C915,58 1005,138 1110,98 C1215,58 1315,128 1440,90 L1440,300 Z" fill="url(#cloudBotG1)" />
+      <path class="cloud-layer-front" d="M0,300 L0,206 C95,142 190,198 295,158 C395,120 485,192 595,152 C710,110 810,188 925,150 C1040,112 1135,188 1250,148 C1340,118 1395,164 1440,142 L1440,300 Z" fill="url(#cloudBotG2)" />
     </svg>
     <div class="ambient-orb orb-gold"></div>
     <div class="ambient-orb orb-ice"></div>
@@ -113,6 +176,37 @@
 
             <!-- Yume-kawaii hourglass (driven by renderHourglass in app.js) -->
             <div class="yume-stage" id="yumeStage">
+              <!-- アーチ窓のパール＆宝石スター・ガーランド -->
+              <svg class="yume-arch-garland" viewBox="0 0 360 76" aria-hidden="true">
+                <defs>
+                  <linearGradient id="garlandG" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ffc2e4" />
+                    <stop offset="50%" stop-color="#ffffff" />
+                    <stop offset="100%" stop-color="#b8dcff" />
+                  </linearGradient>
+                  <linearGradient id="garlandJewel" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="45%" stop-color="#ffbfe4" />
+                    <stop offset="100%" stop-color="#cbb4ff" />
+                  </linearGradient>
+                </defs>
+                <!-- 垂れ下がるパールガーランド -->
+                <path d="M 38 48 Q 108 12 180 28 Q 252 12 322 48" fill="none" stroke="url(#garlandG)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round" />
+                <path d="M 52 56 Q 116 26 180 34 Q 244 26 308 56" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.72" />
+                <!-- 左右のゆれる星チャーム -->
+                <line x1="78" y1="36" x2="78" y2="54" stroke="#ffffff" stroke-width="1" opacity="0.85" />
+                <path d="M 78 48 Q 79.4 55 86 56 Q 79.4 57 78 64 Q 76.6 57 70 56 Q 76.6 55 78 48 Z" fill="#fff4c4" stroke="#ffffff" stroke-width="0.6" />
+                <line x1="282" y1="36" x2="282" y2="54" stroke="#ffffff" stroke-width="1" opacity="0.85" />
+                <path d="M 282 48 Q 283.4 55 290 56 Q 283.4 57 282 64 Q 280.6 57 274 56 Q 280.6 55 282 48 Z" fill="#d4ecff" stroke="#ffffff" stroke-width="0.6" />
+                <!-- 小粒パール -->
+                <circle cx="122" cy="24" r="3" fill="#ffffff" />
+                <circle cx="150" cy="24" r="2.4" fill="#ffe0f2" />
+                <circle cx="210" cy="24" r="2.4" fill="#e5d9ff" />
+                <circle cx="238" cy="24" r="3" fill="#ffffff" />
+                <!-- 中央の星クラウン宝石 -->
+                <path d="M 180 6 Q 183 18 195 21 Q 183 24 180 36 Q 177 24 165 21 Q 177 18 180 6 Z" fill="url(#garlandJewel)" stroke="#ffffff" stroke-width="1.2" />
+                <circle cx="180" cy="21" r="3.4" fill="#ffffff" />
+              </svg>
               <button type="button" class="yume-subject" id="ygSubjectBtn" title="タップして科目・参考書を選ぶ">
                 <span class="yume-subject-charm" aria-hidden="true">✦</span>
                 <span class="yume-subject-dot" id="ygSubjectDot"></span>
@@ -1391,7 +1485,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261216213531"></script>
-  <script src="./app.js?v=20261216213531"></script>
+  <script src="./xlsx-exporter.js?v=20261216215033"></script>
+  <script src="./app.js?v=20261216215033"></script>
 </body>
 </html>
