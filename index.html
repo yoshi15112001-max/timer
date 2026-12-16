@@ -17,10 +17,94 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261216231734" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261216231734" />
+  <link rel="stylesheet" href="./styles.css?v=20261217012934" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261217012934" />
 </head>
 <body>
+  <!-- サンリオ風水彩パステルSVG共通グラデーション定義（Safari/WebKit対応・非display:none） -->
+  <svg class="sanrio-defs-svg" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="srWhiteFur" cx="42%" cy="32%" r="68%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="68%" stop-color="#fffafe" />
+        <stop offset="100%" stop-color="#f2e6f7" />
+      </radialGradient>
+      <linearGradient id="srCinnEar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="62%" stop-color="#f4f9ff" />
+        <stop offset="100%" stop-color="#dbeeff" />
+      </linearGradient>
+      <linearGradient id="srPinkHood" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#ffd4ea" />
+        <stop offset="48%" stop-color="#ffa3d2" />
+        <stop offset="100%" stop-color="#eb7eb9" />
+      </linearGradient>
+      <linearGradient id="srBowPink" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffcce8" />
+        <stop offset="45%" stop-color="#ff7fc2" />
+        <stop offset="100%" stop-color="#e35ca6" />
+      </linearGradient>
+      <radialGradient id="srPurinBody" cx="44%" cy="34%" r="66%">
+        <stop offset="0%" stop-color="#fff8d6" />
+        <stop offset="58%" stop-color="#ffe694" />
+        <stop offset="100%" stop-color="#f4ca6c" />
+      </radialGradient>
+      <linearGradient id="srPurinBeret" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#b47858" />
+        <stop offset="52%" stop-color="#8c543a" />
+        <stop offset="100%" stop-color="#6b3c27" />
+      </linearGradient>
+      <linearGradient id="srKuromiHood" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#6a5988" />
+        <stop offset="50%" stop-color="#4e3e6a" />
+        <stop offset="100%" stop-color="#382b4f" />
+      </linearGradient>
+      <linearGradient id="srBlueHair" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#e2f5ff" />
+        <stop offset="52%" stop-color="#a2dbff" />
+        <stop offset="100%" stop-color="#7ebcf6" />
+      </linearGradient>
+      <linearGradient id="srPinkHair" x1="0.2" y1="0" x2="0.8" y2="1">
+        <stop offset="0%" stop-color="#ffe6f4" />
+        <stop offset="52%" stop-color="#ffb2dc" />
+        <stop offset="100%" stop-color="#f288c4" />
+      </linearGradient>
+      <linearGradient id="srSkinCream" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fffaf5" />
+        <stop offset="100%" stop-color="#ffebd8" />
+      </linearGradient>
+      <linearGradient id="srMoonPastel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fffbe0" />
+        <stop offset="55%" stop-color="#fff0a6" />
+        <stop offset="100%" stop-color="#ffd0e8" />
+      </linearGradient>
+      <radialGradient id="srBlush" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ff96c8" stop-opacity="0.72" />
+        <stop offset="58%" stop-color="#ffb4d8" stop-opacity="0.34" />
+        <stop offset="100%" stop-color="#ffb4d8" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="srEyeBlue" cx="38%" cy="32%" r="68%">
+        <stop offset="0%" stop-color="#9ad8ff" />
+        <stop offset="55%" stop-color="#5ca9f2" />
+        <stop offset="100%" stop-color="#417ec9" />
+      </radialGradient>
+      <radialGradient id="srEyeDark" cx="38%" cy="32%" r="68%">
+        <stop offset="0%" stop-color="#6e5b88" />
+        <stop offset="60%" stop-color="#4a3a64" />
+        <stop offset="100%" stop-color="#322548" />
+      </radialGradient>
+      <radialGradient id="srConstNebula1" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffb8e6" stop-opacity="0.34" />
+        <stop offset="60%" stop-color="#c69ef8" stop-opacity="0.14" />
+        <stop offset="100%" stop-color="#c69ef8" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="srConstNebula2" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#9ed8ff" stop-opacity="0.32" />
+        <stop offset="60%" stop-color="#a89ef8" stop-opacity="0.12" />
+        <stop offset="100%" stop-color="#a89ef8" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+  </svg>
   <div class="ambient-bg" aria-hidden="true">
     <div class="yume-bg" id="yumeBg"></div>
     <div class="yume-aurora">
@@ -1895,7 +1979,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261216231734"></script>
-  <script src="./app.js?v=20261216231734"></script>
+  <script src="./xlsx-exporter.js?v=20261217012934"></script>
+  <script src="./app.js?v=20261217012934"></script>
 </body>
 </html>

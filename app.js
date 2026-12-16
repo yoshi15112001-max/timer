@@ -1497,119 +1497,198 @@
     document.getElementById('ygCaption').textContent = cap ? cap.textContent : '';
   }
 
-  // ==================== SANRIO-STYLE MINI SVG ICONS & WEEKLY CONSTELLATIONS ====================
+  // ==================== DREAMY WATERCOLOR SANRIO ART & AUTO-IMAGE SUPPORT ====================
   const BOTTLE_CAPACITY = 20;
 
-  const SANRIO_ICONS = {
-    kitty: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
-      + '<path d="M7 13 L6 5 L13 9 Z" fill="#ffffff" stroke="#c89ec8" stroke-width="1.2" stroke-linejoin="round"/>'
-      + '<path d="M25 13 L26 5 L19 9 Z" fill="#ffffff" stroke="#c89ec8" stroke-width="1.2" stroke-linejoin="round"/>'
-      + '<ellipse cx="16" cy="18" rx="11.2" ry="9.2" fill="#ffffff" stroke="#c89ec8" stroke-width="1.2"/>'
-      + '<path d="M21 8.5 C19 6 16.5 6.5 17 9 C17.4 10.5 19.5 10.5 21 9.5 Z" fill="#ff84c2" stroke="#ffffff" stroke-width="0.7"/>'
-      + '<path d="M21 8.5 C23.5 6.8 26.2 7.5 25.5 10 C24.8 11.8 22.4 11 21 9.5 Z" fill="#ff84c2" stroke="#ffffff" stroke-width="0.7"/>'
-      + '<circle cx="21.2" cy="9.2" r="1.8" fill="#ffb8dc" stroke="#ffffff" stroke-width="0.6"/>'
-      + '<circle cx="11.5" cy="18.2" r="1.25" fill="#4f3e6b"/>'
-      + '<circle cx="20.5" cy="18.2" r="1.25" fill="#4f3e6b"/>'
-      + '<ellipse cx="16" cy="20.2" rx="1.6" ry="1.1" fill="#ffd468"/>'
-      + '<path d="M4.2 17 L8.2 17.6 M4.6 20 L8.4 19.8 M27.8 17 L23.8 17.6 M27.4 20 L23.6 19.8" stroke="#b996c4" stroke-width="1" stroke-linecap="round"/>'
-      + '</svg>',
-    mymelody: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
-      + '<path d="M10.5 13 C8.5 5 11.5 2.5 14 4 C15.8 5.2 15.2 9.5 14.5 12 Z" fill="#ffa4d0" stroke="#ffffff" stroke-width="1.1"/>'
-      + '<path d="M18.5 12 C19.8 6 24 4.5 26 7.5 C27 9.2 25.2 12 22.8 11.2 C21.2 10.6 20.5 12.2 19.5 13 Z" fill="#ffa4d0" stroke="#ffffff" stroke-width="1.1"/>'
-      + '<path d="M7.5 19 C7.5 12.5 11.5 9.5 16 9.5 C20.5 9.5 24.5 12.5 24.5 19 C24.5 24.2 21 27 16 27 C11 27 7.5 24.2 7.5 19 Z" fill="#ffa4d0" stroke="#ffffff" stroke-width="1.1"/>'
-      + '<ellipse cx="16" cy="20" rx="6.6" ry="5.4" fill="#ffffff"/>'
-      + '<circle cx="13.2" cy="19.6" r="1.1" fill="#4f3e6b"/>'
-      + '<circle cx="18.8" cy="19.6" r="1.1" fill="#4f3e6b"/>'
-      + '<ellipse cx="16" cy="21.4" rx="1.1" ry="0.8" fill="#ffd978"/>'
-      + '<circle cx="21.5" cy="12.5" r="2.6" fill="#ffffff"/>'
-      + '<circle cx="21.5" cy="12.5" r="1.1" fill="#ffe17d"/>'
-      + '</svg>',
-    cinnamon: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
-      + '<path d="M9.5 15 C4.5 14 1.8 18 3.2 21.8 C4.4 24.5 8.8 23.2 10.6 19.5 Z" fill="#ffffff" stroke="#a6ccf0" stroke-width="1.2"/>'
-      + '<path d="M22.5 15 C27.5 14 30.2 18 28.8 21.8 C27.6 24.5 23.2 23.2 21.4 19.5 Z" fill="#ffffff" stroke="#a6ccf0" stroke-width="1.2"/>'
-      + '<ellipse cx="16" cy="17.5" rx="8.4" ry="7.4" fill="#ffffff" stroke="#a6ccf0" stroke-width="1.2"/>'
-      + '<ellipse cx="12.6" cy="17.8" rx="1.15" ry="1.45" fill="#6ab6f5"/>'
-      + '<ellipse cx="19.4" cy="17.8" rx="1.15" ry="1.45" fill="#6ab6f5"/>'
-      + '<ellipse cx="10.4" cy="19.8" rx="1.7" ry="1" fill="#ffb8da" opacity="0.85"/>'
-      + '<ellipse cx="21.6" cy="19.8" rx="1.7" ry="1" fill="#ffb8da" opacity="0.85"/>'
-      + '<path d="M14.2 19.8 Q15.1 21 16 19.8 Q16.9 21 17.8 19.8" fill="none" stroke="#7c9ac6" stroke-width="1" stroke-linecap="round"/>'
-      + '</svg>',
-    purin: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
-      + '<path d="M8.5 16 C5.2 17 4.4 21.5 6.8 23.2 C8.4 24.2 10 22 10.5 19 Z" fill="#ffe694" stroke="#c89d58" stroke-width="1.1"/>'
-      + '<path d="M23.5 16 C26.8 17 27.6 21.5 25.2 23.2 C23.6 24.2 22 22 21.5 19 Z" fill="#ffe694" stroke="#c89d58" stroke-width="1.1"/>'
-      + '<ellipse cx="16" cy="19" rx="9" ry="7.8" fill="#ffe89c" stroke="#c89d58" stroke-width="1.1"/>'
-      + '<ellipse cx="16" cy="10.8" rx="6.6" ry="3.2" fill="#9a6446" stroke="#7a4c32" stroke-width="1"/>'
-      + '<path d="M16 7.8 L16 5.4" stroke="#7a4c32" stroke-width="1.8" stroke-linecap="round"/>'
-      + '<circle cx="12.5" cy="19" r="1.15" fill="#5e3b28"/>'
-      + '<circle cx="19.5" cy="19" r="1.15" fill="#5e3b28"/>'
-      + '<path d="M14.2 20.6 Q15.1 21.8 16 20.6 Q16.9 21.8 17.8 20.6" fill="none" stroke="#7a4c32" stroke-width="1.05" stroke-linecap="round"/>'
-      + '</svg>',
-    kuromi: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
-      + '<path d="M11 13 L6 4.5 L15 10 Z" fill="#5c4c78" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>'
-      + '<path d="M21 13 L26 4.5 L17 10 Z" fill="#5c4c78" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>'
-      + '<circle cx="5.8" cy="4.8" r="2.2" fill="#ff9ed2" stroke="#ffffff" stroke-width="0.8"/>'
-      + '<circle cx="26.2" cy="4.8" r="2.2" fill="#ff9ed2" stroke="#ffffff" stroke-width="0.8"/>'
-      + '<path d="M7.5 19 C7.5 12.8 11.4 9.8 16 9.8 C20.6 9.8 24.5 12.8 24.5 19 C24.5 24 21 26.8 16 26.8 C11 26.8 7.5 24 7.5 19 Z" fill="#5c4c78" stroke="#ffffff" stroke-width="1.1"/>'
-      + '<ellipse cx="16" cy="20.4" rx="6.8" ry="5.1" fill="#ffffff"/>'
-      + '<circle cx="16" cy="13.2" r="2.1" fill="#ff9ed2"/>'
-      + '<circle cx="13.2" cy="20" r="1.1" fill="#463560"/>'
-      + '<circle cx="18.8" cy="20" r="1.1" fill="#463560"/>'
-      + '<ellipse cx="16" cy="21.6" rx="1" ry="0.7" fill="#ff9ed2"/>'
-      + '</svg>',
-    kikilala: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
-      + '<path d="M17 4.5 A11.5 11.5 0 1 0 23 23.5 A8.8 8.8 0 1 1 17 4.5 Z" fill="#fff0a6" stroke="#ffffff" stroke-width="1.2"/>'
-      + '<circle cx="16.5" cy="13.5" r="4.2" fill="#a8dcff" stroke="#ffffff" stroke-width="1"/>'
-      + '<circle cx="16.5" cy="14.5" r="2.6" fill="#fff5ee"/>'
-      + '<circle cx="22.8" cy="16.5" r="4.2" fill="#ffb8dc" stroke="#ffffff" stroke-width="1"/>'
-      + '<circle cx="22.8" cy="17.5" r="2.6" fill="#fff5ee"/>'
-      + '<path d="M10 6 Q10.6 8.5 13 9 Q10.6 9.5 10 12 Q9.4 9.5 7 9 Q9.4 8.5 10 6 Z" fill="#ffffff"/>'
-      + '</svg>'
+  // 送付いただいた5枚の画像をそのまま使用（すべて theme/ フォルダ内に正方形トリミング済み）
+  const SANRIO_IMG_SRCS = {
+    kuromi:   './theme/kuromi.jpg',
+    mymelody: './theme/mymelody.jpg',
+    kitty:    './theme/kitty.jpg',
+    cinnamon: './theme/cinnamon.jpg',
+    kikilala: './theme/kikilala.jpg'
+  };
+  const SANRIO_IMG_POS = {
+    kuromi:   '50% 50%',
+    mymelody: '50% 50%',
+    kitty:    '50% 50%',
+    cinnamon: '50% 50%',
+    kikilala: '50% 50%'
+  };
+  const sanrioImgReady = { ...SANRIO_IMG_SRCS };
+
+  function probeSanrioCustomImages() {
+    // すでに theme/*.jpg を直接初期登録済み
+  }
+
+  // 100x100 キャンバス：添付5枚の正確な縦横比（横広のもちもち顔・大きな耳・リボン位置・体つき）を忠実再現
+  const SANRIO_ART_PATHS = {
+    // 1. クロミ（添付1枚目：大きく開いたひし形耳＋先端丸玉・横広のM字白顔・大きめピンクどくろ・2本まつげ・ピンク玉3つの襟）
+    kuromi:
+      // 大きく外へ開いた左右のひし形ずきん耳＋先端の濃い丸玉
+      '<path d="M22 49 L9 39 L12 14 L38 34 Z" fill="#4f4944" stroke="#342d28" stroke-width="2.8" stroke-linejoin="round"/>'
+      + '<circle cx="11" cy="13" r="5.3" fill="#4f4944" stroke="#342d28" stroke-width="2.6"/>'
+      + '<path d="M78 49 L91 39 L88 14 L62 34 Z" fill="#4f4944" stroke="#342d28" stroke-width="2.8" stroke-linejoin="round"/>'
+      + '<circle cx="89" cy="13" r="5.3" fill="#4f4944" stroke="#342d28" stroke-width="2.6"/>'
+      // 横広でふっくらしたチャコールずきん
+      + '<ellipse cx="50" cy="57" rx="33" ry="24.5" fill="#4f4944" stroke="#342d28" stroke-width="2.8"/>'
+      // ギザギザ襟＋ピンク丸玉3つ（ずきんの下）
+      + '<path d="M28 77 L34 86 L43 80 L50 88 L57 80 L66 86 L72 77 Z" fill="#4f4944" stroke="#342d28" stroke-width="2.4" stroke-linejoin="round"/>'
+      + '<circle cx="34" cy="86.5" r="3.2" fill="#f7a4c2" stroke="#342d28" stroke-width="1.8"/>'
+      + '<circle cx="50" cy="88.5" r="3.2" fill="#f7a4c2" stroke="#342d28" stroke-width="1.8"/>'
+      + '<circle cx="66" cy="86.5" r="3.2" fill="#f7a4c2" stroke="#342d28" stroke-width="1.8"/>'
+      // 横広で平べったいもちもち白顔（おでこV字カット）
+      + '<path d="M23.5 62.5 C23.5 51.5 31.5 47.5 38.5 50.2 C43 52 47 54.5 50 57.5 C53 54.5 57 52 61.5 50.2 C68.5 47.5 76.5 51.5 76.5 62.5 C76.5 73.5 65 79.5 50 79.5 C35 79.5 23.5 73.5 23.5 62.5 Z" fill="#ffffff" stroke="#342d28" stroke-width="2.5" stroke-linejoin="round"/>'
+      // 大きめピンクどくろ（縦楕円目＆3本歯）
+      + '<g transform="translate(50 43)">'
+      + '<path d="M-9.2 -0.8 C-9.2 -8 9.2 -8 9.2 -0.8 C9.2 3.2 6.8 5.2 4.8 5.8 L4.8 8.4 L2 8.4 L2 6.4 L0 6.4 L0 8.4 L-2 8.4 L-2 6.4 L-4.8 6.4 L-4.8 5.8 C-6.8 5.2 -9.2 3.2 -9.2 -0.8 Z" fill="#f6a2c0"/>'
+      + '<ellipse cx="-3.5" cy="-0.4" rx="1.8" ry="2.7" fill="#4f4944"/>'
+      + '<ellipse cx="3.5" cy="-0.4" rx="1.8" ry="2.7" fill="#4f4944"/>'
+      + '</g>'
+      // 目の下の淡ピンクチーク
+      + '<ellipse cx="29.5" cy="70" rx="5.2" ry="3.2" fill="#ffd2df"/>'
+      + '<ellipse cx="70.5" cy="70" rx="5.2" ry="3.2" fill="#ffd2df"/>'
+      // 広め配置の縦楕円おめめ＋外側の上向き2本まつげ
+      + '<ellipse cx="34.5" cy="63" rx="3.9" ry="5.3" fill="#342d28"/>'
+      + '<path d="M31.6 58.6 L29.2 55.2 M34 57.8 L33.2 54.4" stroke="#342d28" stroke-width="2" stroke-linecap="round"/>'
+      + '<ellipse cx="65.5" cy="63" rx="3.9" ry="5.3" fill="#342d28"/>'
+      + '<path d="M68.4 58.6 L70.8 55.2 M66 57.8 L66.8 54.4" stroke="#342d28" stroke-width="2" stroke-linecap="round"/>'
+      // ピンクの丸鼻＆にっこり口
+      + '<ellipse cx="50" cy="67" rx="2.7" ry="1.9" fill="#f7a4c2" stroke="#342d28" stroke-width="1.8"/>'
+      + '<path d="M45.2 71.5 Q50 75.5 54.8 71.5" fill="none" stroke="#342d28" stroke-width="2.2" stroke-linecap="round"/>',
+
+    // 2. マイメロディ（添付2枚目：太め茶色線・左の太く丸い立ち耳＆左リボン・右のまんまる垂れ耳・横広白顔）
+    mymelody:
+      // 左の太くて丸い立ち耳
+      '<path d="M29 47 C18 27 21 8 33 10 C45 12 49 28 49 41 Z" fill="#ffa8bc" stroke="#5a3826" stroke-width="3" stroke-linejoin="round"/>'
+      // 右のまんまる垂れ耳（1本のきれいなカーブ線）
+      + '<path d="M49 40 C51 20 66 14 78 24 C86 31 84 46 72 48 C63 49.5 56 46 52 43 Z" fill="#ffa8bc" stroke="#5a3826" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M59 31 C60.5 39 67 45 74 46" fill="none" stroke="#5a3826" stroke-width="2.6" stroke-linecap="round"/>'
+      // ふっくら横広のピンクずきん
+      + '<path d="M17 65 C17 44 29 37 50 37 C71 37 83 44 83 65 C83 80 70 86.5 50 86.5 C30 86.5 17 80 17 65 Z" fill="#ffa8bc" stroke="#5a3826" stroke-width="3"/>'
+      // 横広でもちもちの白いお顔
+      + '<ellipse cx="50" cy="68.5" rx="24.5" ry="16" fill="#ffffff" stroke="#5a3826" stroke-width="2.8"/>'
+      // 外側ほっぺの丸いピンクチーク
+      + '<ellipse cx="30.5" cy="74" rx="4.4" ry="3.2" fill="#ffc9d7"/>'
+      + '<ellipse cx="69.5" cy="74" rx="4.4" ry="3.2" fill="#ffc9d7"/>'
+      // 広め配置の茶色い縦楕円おめめ
+      + '<ellipse cx="35.8" cy="67.5" rx="3.5" ry="5.3" fill="#5a3826"/>'
+      + '<ellipse cx="64.2" cy="67.5" rx="3.5" ry="5.3" fill="#5a3826"/>'
+      // 黄色い丸鼻＆ちいさな笑顔
+      + '<ellipse cx="50" cy="71.2" rx="2.9" ry="2.1" fill="#ffe266" stroke="#5a3826" stroke-width="2"/>'
+      + '<path d="M45.8 76 Q50 79.4 54.2 76" fill="none" stroke="#5a3826" stroke-width="2.4" stroke-linecap="round"/>'
+      // 左耳の根元の淡ピンクぷっくりリボン
+      + '<g transform="translate(32 41) rotate(-12)">'
+      + '<path d="M-3 0 C-11 -10 -19 -6 -17 3 C-15 11 -7.5 10 -2.5 2.5 Z" fill="#ffd2df" stroke="#5a3826" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<path d="M3 0 C11 -10 19 -6 17 3 C15 11 7.5 10 2.5 2.5 Z" fill="#ffd2df" stroke="#5a3826" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<path d="M-6.5 0.5 L-9.5 1.5 M6.5 0.5 L9.5 1.5" stroke="#5a3826" stroke-width="2.2" stroke-linecap="round"/>'
+      + '<ellipse cx="0" cy="1.2" rx="4" ry="4.4" fill="#ffd2df" stroke="#5a3826" stroke-width="2.6"/>'
+      + '</g>',
+
+    // 3. キティ（添付3枚目：横広の平べったい白顔・短く丸い耳・右耳の特大ピンク立体リボン・口なし・3本ひげ）
+    kitty:
+      // 横広（幅62×高さ44）のキティ丸顔＋短く丸みのある左右耳
+      '<path d="M21 44 C18.5 26 25 20.5 38 32 Q50 30 62 32 C75 20.5 81.5 26 79 44 C85 50 85.5 60 79 68.5 C72.5 76 62 79 50 79 C38 79 27.5 76 21 68.5 C14.5 60 15 50 21 44 Z" fill="#ffffff" stroke="#221918" stroke-width="3.1" stroke-linejoin="round"/>'
+      // 左右3本ずつのくっきりひげ
+      + '<path d="M6 52 L20 53.5 M7 60 L20.5 59.2 M10 68 L22.5 64.5" fill="none" stroke="#221918" stroke-width="2.7" stroke-linecap="round"/>'
+      + '<path d="M94 52 L80 53.5 M93 60 L79.5 59.2 M90 68 L77.5 64.5" fill="none" stroke="#221918" stroke-width="2.7" stroke-linecap="round"/>'
+      // 低め＆広め配置の黒い縦楕円おめめ
+      + '<ellipse cx="33" cy="58.5" rx="3" ry="4.2" fill="#221918"/>'
+      + '<ellipse cx="67" cy="58.5" rx="3" ry="4.2" fill="#221918"/>'
+      // 真ん中の枠線つき黄色い横楕円お鼻（口なし）
+      + '<ellipse cx="50" cy="64" rx="4.2" ry="2.9" fill="#ffd95e" stroke="#221918" stroke-width="2.4"/>'
+      // 右耳の上の特大ピンク立体リボン（内側くぼみ＆大きめ丸結び目）
+      + '<g transform="translate(67 35) rotate(30)">'
+      + '<path d="M-3.5 0 C-12 -14 -24 -10.5 -22.5 1.8 C-21 13 -10.5 12.5 -3.5 3.5 Z" fill="#ff9ec2" stroke="#221918" stroke-width="2.8" stroke-linejoin="round"/>'
+      + '<path d="M3.5 0 C12 -14 24 -10.5 22.5 1.8 C21 13 10.5 12.5 3.5 3.5 Z" fill="#ff9ec2" stroke="#221918" stroke-width="2.8" stroke-linejoin="round"/>'
+      + '<ellipse cx="-9" cy="1.2" rx="3.8" ry="5" fill="#ff9ec2" stroke="#221918" stroke-width="2.3"/>'
+      + '<ellipse cx="9" cy="1.2" rx="3.8" ry="5" fill="#ff9ec2" stroke="#221918" stroke-width="2.3"/>'
+      + '<circle cx="0" cy="1.2" r="7" fill="#ff9ec2" stroke="#221918" stroke-width="2.8"/>'
+      + '</g>',
+
+    // 4. シナモロール（添付4枚目：超横長のふわふわ耳＋ぺたんこもちもち顔＋ちいさな体＆両手＆くるんしっぽ）
+    cinnamon:
+      // 左下のくるんとしたシナモンロールしっぽ
+      '<path d="M36 62 C25 62 23 76 34 78 C41 79 43 70 37 69 C33.5 68.5 32.5 73 36 73.5" fill="#ffffff" stroke="#a6805c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      // ちいさな白い体＆ちいさな両足
+      + '<path d="M39 59 C34 65 34 76 38 80 C40 82 43 81 44 79 Q50 80.5 56 79 C57 81 60 82 62 80 C66 76 66 65 61 59 Z" fill="#ffffff" stroke="#a6805c" stroke-width="2.6" stroke-linejoin="round"/>'
+      // 横に超大きく伸びる真っ白な垂れ耳＋平べったいもちもち顔（一体シルエット）
+      + '<path d="M37 40 C26 37 6 38 4 47 C2.5 56 14 60 30 53 C31 61 40 63.5 50 63.5 C60 63.5 69 61 70 53 C86 60 97.5 56 96 47 C94 38 74 37 63 40 C58 36 54.5 35 50 35 C45.5 35 42 36 37 40 Z" fill="#ffffff" stroke="#a6805c" stroke-width="2.6" stroke-linejoin="round"/>'
+      // ほっぺの横長ピンクチーク
+      + '<ellipse cx="36.5" cy="56.8" rx="4.4" ry="2.4" fill="#ffc4d9"/>'
+      + '<ellipse cx="63.5" cy="56.8" rx="4.4" ry="2.4" fill="#ffc4d9"/>'
+      // 鮮やかな空色の縦楕円おめめ
+      + '<ellipse cx="39.8" cy="50.5" rx="2.2" ry="3.4" fill="#22b8f6"/>'
+      + '<ellipse cx="60.2" cy="50.5" rx="2.2" ry="3.4" fill="#22b8f6"/>'
+      // ちいさな ω 口
+      + '<path d="M46.2 53.5 Q48.1 56.2 50 53.7 Q51.9 56.2 53.8 53.5" fill="none" stroke="#a6805c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+      // おなか前にちょこんと揃えた両手
+      + '<path d="M42.5 66 C41.5 61 45 59.5 47 63.2 M57.5 66 C58.5 61 55 59.5 53 63.2" fill="#ffffff" stroke="#a6805c" stroke-width="2.3" stroke-linecap="round"/>',
+
+    // 5. キキララ（添付5枚目：左ピンクロングのララ＆右ミント水色ボブのキキ・超横広の丸い赤ちゃん顔・5つ波前髪・青線）
+    kikilala:
+      // 左：ララ（ふんわりピンクロングヘア＋右上の2房ぴょこ毛）
+      '<g>'
+      + '<path d="M12 60 C5 66 8 78 18 76 C26 81 42 79 49 69 C53 60 52 42 47 30 C41 19 22 18 13 30 C6 39 6 52 12 60 Z" fill="#ffb8d6" stroke="#1c5894" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<path d="M33 21 C33 15 39 15 38.5 21 C43 17.5 46 21 40 24.5" fill="#ffb8d6" stroke="#1c5894" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+      // ララの横広ちび顔＋小さな両耳
+      + '<path d="M13 56 C10 56 10 62 13.5 62 C16 68.5 22.5 71.5 29.5 71.5 C36.5 71.5 43 68.5 45.5 62 C49 62 49 56 46 56 C44 47 15 47 13 56 Z" fill="#ffe8d8" stroke="#1c5894" stroke-width="2.4" stroke-linejoin="round"/>'
+      // ララの5つ波前髪
+      + '<path d="M13 55 Q17.5 50.5 21 55 Q25 49.5 29.5 55 Q34 49.5 38 55 Q41.5 50.5 46 55 C46 41 39 32 29.5 32 C20 32 13 41 13 55 Z" fill="#ffb8d6" stroke="#1c5894" stroke-width="2.3" stroke-linejoin="round"/>'
+      + '<circle cx="20.5" cy="60.5" r="2.6" fill="#1c5894"/>'
+      + '<circle cx="38.5" cy="60.5" r="2.6" fill="#1c5894"/>'
+      + '<path d="M26 65 Q29.5 68.2 33 65" fill="none" stroke="#1c5894" stroke-width="2.2" stroke-linecap="round"/>'
+      + '</g>'
+      // 右：キキ（ふんわりミント水色ボブ＋左上の2房ぴょこ毛）
+      + '<g>'
+      + '<path d="M49 53 C47 36 55 22 70 22 C85 22 93 36 90 54 C88 64 80 70 69 70 C58 70 50 63 49 53 Z" fill="#98dce0" stroke="#1c5894" stroke-width="2.6" stroke-linejoin="round"/>'
+      + '<path d="M55 27 C51 21 56 17.5 59.5 23 C59 18.5 65 18.5 62.5 24.5" fill="#98dce0" stroke="#1c5894" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
+      // キキの横広ちび顔＋小さな両耳
+      + '<path d="M53 56 C50 56 50 62 53.5 62 C56 68.5 62.5 71.5 69.5 71.5 C76.5 71.5 83 68.5 85.5 62 C89 62 89 56 86 56 C84 47 55 47 53 56 Z" fill="#ffe8d8" stroke="#1c5894" stroke-width="2.4" stroke-linejoin="round"/>'
+      // キキの5つ波前髪
+      + '<path d="M53 55 Q57.5 50.5 61 55 Q65 49.5 69.5 55 Q74 49.5 78 55 Q81.5 50.5 86 55 C86 41 79 32 69.5 32 C60 32 53 41 53 55 Z" fill="#98dce0" stroke="#1c5894" stroke-width="2.3" stroke-linejoin="round"/>'
+      + '<circle cx="60.5" cy="60.5" r="2.6" fill="#1c5894"/>'
+      + '<circle cx="78.5" cy="60.5" r="2.6" fill="#1c5894"/>'
+      + '<path d="M66 65 Q69.5 68.2 73 65" fill="none" stroke="#1c5894" stroke-width="2.2" stroke-linecap="round"/>'
+      + '</g>'
   };
 
   function sanrioIconHtml(key) {
-    return SANRIO_ICONS[key] || '';
+    if (sanrioImgReady[key]) {
+      const pos = SANRIO_IMG_POS[key] || '50% 50%';
+      return `<img class="sanrio-mini-icon is-photo" src="${sanrioImgReady[key]}" alt="" style="object-position:${pos}" draggable="false" />`;
+    }
+    const inner = SANRIO_ART_PATHS[key];
+    if (!inner) return '';
+    return `<svg class="sanrio-mini-icon" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
   }
 
+  // 星座座標は中央の 100x100 キャラ星図（translate(86, 12) scale(1.88)）の輪郭に精密一致
   const YUME_CONSTELLATIONS = [
     {
       id: 'kitty', icon: 'kitty', name: 'キティ座', sub: 'リボンキャット',
-      stars: [[126, 46], [110, 108], [138, 160], [222, 160], [250, 108], [234, 46], [180, 68]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]],
-      guide: '<path d="M126 46 L112 96 C106 130 124 162 180 162 C236 162 254 130 248 96 L234 46 L204 68 Q180 62 156 68 Z" fill="rgba(255,232,248,0.12)" stroke="rgba(255,236,252,0.3)" stroke-width="1.4"/>'
-        + '<path d="M226 56 C216 42 200 46 204 58 C207 65 218 63 226 58 Z M226 56 C238 44 254 48 250 60 C247 68 235 64 226 58 Z" fill="rgba(255,176,222,0.28)" stroke="rgba(255,224,244,0.45)" stroke-width="1.1"/>'
-        + '<path d="M84 114 L106 118 M86 130 L108 128 M276 114 L254 118 M274 130 L252 128" stroke="rgba(255,236,252,0.34)" stroke-width="1.2" stroke-linecap="round"/>'
+      stars: [[131, 57], [180, 78], [214, 78], [236, 119], [212, 155], [148, 155], [124, 119]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]
     },
     {
       id: 'mymelody', icon: 'mymelody', name: 'マイメロ座', sub: 'ピンクずきん',
-      stars: [[138, 30], [150, 82], [208, 44], [250, 68], [212, 92], [228, 154], [132, 154]],
-      edges: [[0, 1], [1, 6], [6, 5], [5, 4], [4, 2], [2, 3], [1, 4]],
-      guide: '<path d="M148 82 C130 48 134 24 148 28 C162 32 162 64 160 82 Z" fill="rgba(255,190,228,0.16)" stroke="rgba(255,224,244,0.32)" stroke-width="1.3"/>'
-        + '<path d="M204 82 C206 46 226 36 250 66 C256 74 240 86 218 82 Z" fill="rgba(255,190,228,0.16)" stroke="rgba(255,224,244,0.32)" stroke-width="1.3"/>'
-        + '<ellipse cx="180" cy="124" rx="54" ry="44" fill="rgba(255,212,238,0.13)" stroke="rgba(255,232,248,0.3)" stroke-width="1.3"/>'
+      stars: [[141, 29], [144, 89], [210, 48], [238, 78], [240, 132], [180, 172], [120, 132]],
+      edges: [[0, 1], [1, 6], [6, 5], [5, 4], [4, 3], [3, 2], [2, 1]]
     },
     {
       id: 'cinnamon', icon: 'cinnamon', name: 'シナモン座', sub: 'ふわふわ雲耳',
-      stars: [[54, 134], [104, 88], [146, 72], [214, 72], [256, 88], [306, 134], [180, 154]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [1, 6], [4, 6]],
-      guide: '<path d="M126 98 C86 86 44 108 54 138 C64 160 102 146 124 126 Z" fill="rgba(216,240,255,0.16)" stroke="rgba(232,246,255,0.34)" stroke-width="1.3"/>'
-        + '<path d="M234 98 C274 86 316 108 306 138 C296 160 258 146 236 126 Z" fill="rgba(216,240,255,0.16)" stroke="rgba(232,246,255,0.34)" stroke-width="1.3"/>'
-        + '<ellipse cx="180" cy="112" rx="56" ry="44" fill="rgba(255,255,255,0.13)" stroke="rgba(232,246,255,0.34)" stroke-width="1.3"/>'
+      stars: [[97, 102], [150, 89], [180, 83], [210, 89], [263, 108], [203, 129], [157, 129]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [1, 6], [6, 5], [5, 3]]
     },
     {
       id: 'kuromi', icon: 'kuromi', name: 'クロミ座', sub: '小悪魔ずきん',
-      stars: [[104, 34], [144, 78], [180, 74], [216, 78], [256, 34], [238, 154], [122, 154]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0], [1, 6], [3, 5]],
-      guide: '<path d="M142 80 L104 34 L124 114 Z M218 80 L256 34 L236 114 Z" fill="rgba(218,188,255,0.16)" stroke="rgba(238,214,255,0.34)" stroke-width="1.3"/>'
-        + '<ellipse cx="180" cy="122" rx="56" ry="42" fill="rgba(212,184,255,0.13)" stroke="rgba(238,214,255,0.32)" stroke-width="1.3"/>'
-        + '<circle cx="104" cy="34" r="8" fill="rgba(255,176,222,0.28)"/><circle cx="256" cy="34" r="8" fill="rgba(255,176,222,0.28)"/>'
+      stars: [[107, 35], [152, 70], [180, 93], [208, 70], [253, 35], [238, 127], [122, 127]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0], [1, 6], [3, 5]]
     },
     {
       id: 'kikilala', icon: 'kikilala', name: 'キキララ座', sub: 'ゆめ双子星',
-      stars: [[130, 44], [98, 102], [126, 156], [192, 168], [254, 136], [168, 92], [212, 102]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [0, 5], [4, 6]],
-      guide: '<path d="M132 42 A72 72 0 1 0 256 136 A56 56 0 1 1 132 42 Z" fill="rgba(255,244,186,0.16)" stroke="rgba(255,246,204,0.34)" stroke-width="1.3"/>'
-        + '<circle cx="168" cy="92" r="18" fill="rgba(176,226,255,0.16)" stroke="rgba(216,242,255,0.32)" stroke-width="1.1"/>'
-        + '<circle cx="212" cy="102" r="18" fill="rgba(255,192,230,0.16)" stroke="rgba(255,224,244,0.32)" stroke-width="1.1"/>'
+      stars: [[150, 51], [109, 119], [141, 145], [180, 102], [210, 55], [251, 119], [218, 145]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6], [6, 3]]
     }
   ];
 
@@ -1646,12 +1725,31 @@
       root.setAttribute('transform', 'translate(540 16) scale(1.02)');
     }
 
-    // 分析カード内は背景の微細な星空＆うっすら可愛いサンリオキャラのシルエットガイドを表示
+    const total = constellation.stars.length;
+    const clampedLit = Math.min(total, Math.max(0, litCount));
+
+    // 分析カード内は天の川ネビュラ＋繊細レース枠＋高精細キャラのホログラム星図イラストを描画
     if (!isSkyBg) {
+      const decor = document.createElementNS(NS, 'g');
+      decor.innerHTML =
+        // 淡い天の川ネビュラ光
+        '<ellipse cx="120" cy="78" rx="115" ry="62" fill="url(#srConstNebula1)" transform="rotate(-14 120 78)"/>'
+        + '<ellipse cx="246" cy="136" rx="118" ry="64" fill="url(#srConstNebula2)" transform="rotate(-14 246 136)"/>'
+        // 天球の点線レースリング
+        + '<circle cx="180" cy="105" r="88" fill="none" stroke="rgba(255,234,252,0.22)" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round"/>'
+        + '<circle cx="180" cy="105" r="78" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9"/>'
+        // 四隅のゴールドパール装飾コーナー
+        + '<path d="M14 28 L14 14 L28 14 M346 28 L346 14 L332 14 M14 182 L14 196 L28 196 M346 182 L346 196 L332 196" fill="none" stroke="rgba(255,238,252,0.45)" stroke-width="1.3" stroke-linecap="round"/>'
+        + '<circle cx="14" cy="14" r="2.2" fill="#fff4c4" opacity="0.85"/><circle cx="346" cy="14" r="2.2" fill="#ffd8f0" opacity="0.85"/>'
+        + '<circle cx="14" cy="196" r="2.2" fill="#cce8ff" opacity="0.85"/><circle cx="346" cy="196" r="2.2" fill="#fff4c4" opacity="0.85"/>';
+      root.appendChild(decor);
+
+      // 背景の大小きらめく星くず（22個）
       const bgPts = [
-        [26, 28, 1.3], [64, 54, 1.0], [312, 34, 1.4], [334, 88, 1.1], [42, 168, 1.2],
-        [324, 172, 1.3], [218, 26, 1.0], [150, 188, 1.1], [286, 184, 1.0], [52, 112, 1.2],
-        [308, 128, 1.1], [126, 22, 1.2], [244, 44, 1.1], [86, 186, 1.0]
+        [34, 34, 1.5], [64, 52, 1.0], [312, 34, 1.5], [332, 86, 1.1], [42, 168, 1.4],
+        [324, 172, 1.4], [224, 24, 1.1], [148, 190, 1.1], [286, 184, 1.0], [52, 112, 1.2],
+        [308, 128, 1.1], [126, 20, 1.2], [254, 42, 1.1], [86, 184, 1.0], [74, 86, 0.9],
+        [286, 72, 1.0], [66, 146, 0.9], [294, 152, 1.0]
       ];
       bgPts.forEach(([x, y, r], idx) => {
         const dot = document.createElementNS(NS, 'circle');
@@ -1659,25 +1757,80 @@
         dot.setAttribute('cy', String(y));
         dot.setAttribute('r', String(r));
         dot.setAttribute('fill', idx % 3 === 0 ? '#ffe0f4' : (idx % 3 === 1 ? '#ffffff' : '#d8ecff'));
-        dot.setAttribute('opacity', '0.55');
+        dot.setAttribute('opacity', '0.68');
         root.appendChild(dot);
       });
-      if (constellation.guide) {
-        const guideG = document.createElementNS(NS, 'g');
-        guideG.setAttribute('class', 'constellation-guide');
-        guideG.innerHTML = constellation.guide;
-        root.appendChild(guideG);
+      // 背景の小さな4芒星きらめき
+      [[48, 66, 5], [316, 62, 4.5], [304, 160, 4], [58, 154, 4]].forEach(([x, y, s]) => {
+        const sp = document.createElementNS(NS, 'path');
+        sp.setAttribute('d', `M ${x} ${y - s} Q ${x + 0.8} ${y - 0.8} ${x + s} ${y} Q ${x + 0.8} ${y + 0.8} ${x} ${y + s} Q ${x - 0.8} ${y + 0.8} ${x - s} ${y} Q ${x - 0.8} ${y - 0.8} ${x} ${y - s} Z`);
+        sp.setAttribute('fill', '#ffffff');
+        sp.setAttribute('opacity', '0.78');
+        root.appendChild(sp);
+      });
+
+      // 中央にサンリオキャラの実物画像をクリスタル円メダリオンで投影（完成するとキラキラ全開！）
+      const photoSrc = sanrioImgReady[constellation.icon];
+      const art = SANRIO_ART_PATHS[constellation.icon];
+      const portOp = clampedLit >= total ? '0.96' : (0.64 + (clampedLit / total) * 0.30).toFixed(2);
+      if (photoSrc) {
+        const cpId = `constClip_${constellation.id}`;
+        const defs = document.createElementNS(NS, 'defs');
+        defs.innerHTML = `<clipPath id="${cpId}"><circle cx="180" cy="105" r="70"/></clipPath>`;
+        root.appendChild(defs);
+        const outerHalo = document.createElementNS(NS, 'circle');
+        outerHalo.setAttribute('cx', '180');
+        outerHalo.setAttribute('cy', '105');
+        outerHalo.setAttribute('r', '76');
+        outerHalo.setAttribute('fill', 'rgba(255, 232, 250, 0.22)');
+        root.appendChild(outerHalo);
+        const imgEl = document.createElementNS(NS, 'image');
+        imgEl.setAttribute('href', photoSrc);
+        imgEl.setAttribute('x', '110');
+        imgEl.setAttribute('y', '35');
+        imgEl.setAttribute('width', '140');
+        imgEl.setAttribute('height', '140');
+        imgEl.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+        imgEl.setAttribute('clip-path', `url(#${cpId})`);
+        imgEl.setAttribute('opacity', portOp);
+        imgEl.setAttribute('class', 'constellation-portrait');
+        root.appendChild(imgEl);
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', '180');
+        ring.setAttribute('cy', '105');
+        ring.setAttribute('r', '70.5');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', 'rgba(255, 244, 255, 0.85)');
+        ring.setAttribute('stroke-width', '2.2');
+        root.appendChild(ring);
+      } else if (art) {
+        const portraitG = document.createElementNS(NS, 'g');
+        portraitG.setAttribute('class', 'constellation-portrait');
+        portraitG.setAttribute('transform', 'translate(86 12) scale(1.88)');
+        portraitG.setAttribute('opacity', portOp);
+        portraitG.innerHTML = art;
+        root.appendChild(portraitG);
       }
     }
 
-    const total = constellation.stars.length;
-    const clampedLit = Math.min(total, Math.max(0, litCount));
-
-    // 星座のライン（未点灯は淡い点線、両方点灯したら光る線）
+    // 星座のライン（未点灯は淡い点線、両方点灯したら二重の光線ビーム）
     constellation.edges.forEach(([a, b]) => {
       const [x1, y1] = constellation.stars[a];
       const [x2, y2] = constellation.stars[b];
       const bothLit = a < clampedLit && b < clampedLit;
+
+      if (bothLit) {
+        const glow = document.createElementNS(NS, 'line');
+        glow.setAttribute('x1', String(x1));
+        glow.setAttribute('y1', String(y1));
+        glow.setAttribute('x2', String(x2));
+        glow.setAttribute('y2', String(y2));
+        glow.setAttribute('stroke', '#ffe2f6');
+        glow.setAttribute('stroke-width', isSkyBg ? '5' : '5.5');
+        glow.setAttribute('stroke-linecap', 'round');
+        glow.setAttribute('opacity', '0.35');
+        root.appendChild(glow);
+      }
 
       const line = document.createElementNS(NS, 'line');
       line.setAttribute('x1', String(x1));
@@ -1687,20 +1840,20 @@
       line.setAttribute('stroke-linecap', 'round');
 
       if (bothLit) {
-        line.setAttribute('stroke', isSkyBg ? '#fff7d4' : '#ffe8f8');
-        line.setAttribute('stroke-width', isSkyBg ? '2.2' : '2.4');
-        line.setAttribute('opacity', isSkyBg ? '0.92' : '0.95');
+        line.setAttribute('stroke', '#fff9dc');
+        line.setAttribute('stroke-width', isSkyBg ? '2.2' : '2.3');
+        line.setAttribute('opacity', '0.96');
         if (isSkyBg) line.setAttribute('filter', 'url(#ySoftGlow)');
       } else {
         line.setAttribute('stroke', '#ffffff');
         line.setAttribute('stroke-width', '1.2');
         line.setAttribute('stroke-dasharray', '3 5');
-        line.setAttribute('opacity', isSkyBg ? '0.26' : '0.3');
+        line.setAttribute('opacity', isSkyBg ? '0.28' : '0.42');
       }
       root.appendChild(line);
     });
 
-    // 星（点灯済みは輝く4芒星＋ハロー、次の星は脈動リング、未点灯は淡い点）
+    // 星（点灯済みは二重ハロー＋輝く4芒星、次の星は脈動クリスタルリング、未点灯は上品な星粒）
     const starColors = ['#fff7c4', '#ffd8f0', '#ffffff', '#d8f0ff', '#ffe2f2', '#fff4c2', '#e4d6ff'];
     constellation.stars.forEach(([x, y], i) => {
       const isLit = i < clampedLit;
@@ -1710,13 +1863,13 @@
         const halo = document.createElementNS(NS, 'circle');
         halo.setAttribute('cx', String(x));
         halo.setAttribute('cy', String(y));
-        halo.setAttribute('r', isSkyBg ? '11' : '12');
+        halo.setAttribute('r', isSkyBg ? '12' : '13');
         halo.setAttribute('fill', starColors[i % starColors.length]);
-        halo.setAttribute('opacity', isSkyBg ? '0.28' : '0.32');
+        halo.setAttribute('opacity', '0.36');
         root.appendChild(halo);
 
         const flare = document.createElementNS(NS, 'path');
-        const sz = isSkyBg ? 9.5 : 10.5;
+        const sz = isSkyBg ? 9.5 : 11;
         flare.setAttribute('d', `M ${x} ${y - sz} Q ${x + 1.6} ${y - 1.6} ${x + sz} ${y} Q ${x + 1.6} ${y + 1.6} ${x} ${y + sz} Q ${x - 1.6} ${y + 1.6} ${x - sz} ${y} Q ${x - 1.6} ${y - 1.6} ${x} ${y - sz} Z`);
         flare.setAttribute('fill', '#ffffff');
         flare.setAttribute('stroke', starColors[i % starColors.length]);
@@ -1729,28 +1882,28 @@
         const ring = document.createElementNS(NS, 'circle');
         ring.setAttribute('cx', String(x));
         ring.setAttribute('cy', String(y));
-        ring.setAttribute('r', isSkyBg ? '7' : '8');
-        ring.setAttribute('fill', 'none');
+        ring.setAttribute('r', isSkyBg ? '7.5' : '9');
+        ring.setAttribute('fill', 'rgba(255,232,248,0.16)');
         ring.setAttribute('stroke', '#ffe2f6');
-        ring.setAttribute('stroke-width', '1.4');
-        ring.setAttribute('stroke-dasharray', '2 3');
+        ring.setAttribute('stroke-width', '1.5');
+        ring.setAttribute('stroke-dasharray', '2.5 3');
         ring.setAttribute('class', 'constellation-star-next');
         root.appendChild(ring);
 
         const dot = document.createElementNS(NS, 'circle');
         dot.setAttribute('cx', String(x));
         dot.setAttribute('cy', String(y));
-        dot.setAttribute('r', '3.2');
+        dot.setAttribute('r', '3.4');
         dot.setAttribute('fill', '#ffffff');
-        dot.setAttribute('opacity', '0.82');
+        dot.setAttribute('opacity', '0.94');
         root.appendChild(dot);
       } else {
         const dot = document.createElementNS(NS, 'circle');
         dot.setAttribute('cx', String(x));
         dot.setAttribute('cy', String(y));
-        dot.setAttribute('r', '2.5');
+        dot.setAttribute('r', '2.8');
         dot.setAttribute('fill', '#ffffff');
-        dot.setAttribute('opacity', isSkyBg ? '0.32' : '0.36');
+        dot.setAttribute('opacity', isSkyBg ? '0.35' : '0.55');
         root.appendChild(dot);
       }
     });
@@ -3208,7 +3361,7 @@
     const container = document.getElementById('timeOfDayChart');
     const slots = [
       { icon: 'cinnamon', label: '朝 (5-11時)', sec: 0 },
-      { icon: 'purin',    label: '昼 (12-16時)', sec: 0 },
+      { icon: 'kikilala', label: '昼 (12-16時)', sec: 0 },
       { icon: 'mymelody', label: '夕方 (17-20時)', sec: 0 },
       { icon: 'kuromi',   label: '夜 (21-4時)', sec: 0 }
     ];
@@ -4162,6 +4315,7 @@
   function init() {
     initYumeSkyMagic();
     bindYumeTapStardust();
+    probeSanrioCustomImages();
     initDualRingDial();
     bindEvents();
     loadPresetIntoTimer(true);
