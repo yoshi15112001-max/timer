@@ -934,6 +934,29 @@
     });
   }
 
+  // iPhone のホーム画面アプリで、連打・ピンチによる拡大を防ぐ
+  (function preventIosZoom() {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
+      document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+    document.addEventListener('touchmove', (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 320) {
+        const t = e.target;
+        const tappable = t && t.closest && t.closest('button, a, input, select, textarea, label, [role="button"], #ygCharaWrap, .yume-mini-bottle, .star-bottle-stage');
+        if (tappable) {
+          // ボタンなどは2回目のタップも効くようにしつつ、ズームだけ止める
+          e.preventDefault();
+          if (!/^(INPUT|SELECT|TEXTAREA)$/.test(tappable.tagName)) tappable.click();
+        } else {
+          e.preventDefault();
+        }
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+  })();
+
   // 勉強が終わったときのお祝い：星のシャワー＋キキララが跳ねる
   function celebrateStarShower() {
     const old = document.querySelector('.star-shower');

@@ -1812,3 +1812,11 @@ body.yume-night .fullscreen-hint { color: rgba(240, 232, 255, 0.88); }
   80% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
 }
+
+/* ---------- iPhone：連打やピンチで画面が拡大されないようにする ---------- */
+html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, label, input, select, textarea, [role="button"], svg { touch-action: manipulation; }
+/* 入力欄をタップしたときの自動ズーム防止（iPhoneは16px未満で拡大する） */
+@media (max-width: 900px) {
+  input, select, textarea { font-size: 16px !important; }
+}
