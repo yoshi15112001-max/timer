@@ -918,14 +918,14 @@
     const GEMS = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'];
     const pickGem = () => GEMS[Math.floor(Math.random() * GEMS.length)];
     if (!topField.dataset.built) {
-      const TOP_D = 'M96 70 C 70 74, 66 112, 72 138 C 80 170, 118 182, 124 203 L 136 203 C 142 182, 180 170, 188 138 C 194 112, 190 74, 164 70 Z';
+      const TOP_D = 'M 89.2 70 C 58 74 53.2 112 60.4 138 C 70 170 115.6 182 122.8 203 L 137.2 203 C 144.4 182 190 170 199.6 138 C 206.8 112 202 74 170.8 70 Z';
       const ctx = document.createElement('canvas').getContext('2d');
       const bulb = new Path2D(TOP_D);
       const inside = (x, y, m) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([dx, dy]) => ctx.isPointInPath(bulb, x + dx, y + dy));
       const pts = [];
       const step = 13;
       for (let row = 0, y = 198; y >= 82; row++, y -= step * 0.86) {
-        for (let x = 66 + (row % 2) * step / 2; x <= 194; x += step) {
+        for (let x = 54 + (row % 2) * step / 2; x <= 206; x += step) {
           const jx = x + (Math.random() - 0.5) * 4;
           const jy = y + (Math.random() - 0.5) * 4;
           const m = jy > 185 ? 2.5 : 5.5;
