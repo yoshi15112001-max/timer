@@ -901,6 +901,7 @@
   }
 
   // ==================== YUME HOURGLASS ====================
+  const hourglassStars = { top: [], bottom: [], bottomPos: [], lastTop: -1 };
   function renderHourglass(minStr, secStr, isBreak) {
     const svg = document.getElementById('hourglassSvg');
     if (!svg) return;
@@ -909,88 +910,91 @@
     const f = 1 - r;
     const fill = isBreak ? 'url(#ygSandBreak)' : 'url(#ygSandFocus)';
 
-    // Top sand: surface drops toward the neck (slightly concave surface)
-    const topY = 203 - 84 * Math.pow(r, 0.62);
-    const dip = r > 0.02 ? Math.min(9, 4 + 10 * f) : 0;
-    const topD = r <= 0.002 ? '' :
-      `M60 ${topY.toFixed(1)} Q 130 ${(topY + dip).toFixed(1)} 200 ${topY.toFixed(1)} L 200 210 L 60 210 Z`;
-
-    // Bottom sand: a mound that grows
-    const edgeY = 338 - 58 * Math.pow(f, 0.82);
-    const peakY = edgeY - (f > 0.003 ? 8 + 12 * Math.min(1, f * 3) : 0);
-    const ctrlY = 2 * peakY - edgeY;
-    const botD = f <= 0.002 ? '' :
-      `M60 ${edgeY.toFixed(1)} Q 130 ${ctrlY.toFixed(1)} 200 ${edgeY.toFixed(1)} L 200 345 L 60 345 Z`;
-
-    ['ygTopSand', 'ygTopSandStars'].forEach((id) => document.getElementById(id).setAttribute('d', topD));
-    ['ygBottomSand', 'ygBottomSandStars'].forEach((id) => document.getElementById(id).setAttribute('d', botD));
-    document.getElementById('ygTopSand').setAttribute('fill', fill);
-    document.getElementById('ygBottomSand').setAttribute('fill', fill);
-
-    const stream = document.getElementById('ygStream');
+    // 中身は星だけ：上のふくらみに星をぎっしり詰め、残り時間に合わせて下へ移す
+    const NS = 'http://www.w3.org/2000/svg';
     const topField = document.getElementById('ygTopStarField');
-    if (topField && !topField.dataset.built) {
-      // 砂の中の星：大きさ・向き・色・濃さ・位置をばらばらに散らす
-      const NS = 'http://www.w3.org/2000/svg';
-      const gems = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose', '#gemPink', '#gemLav'];
-      const scatter = (field, y0, y1, count) => {
-        for (let i = 0; i < count; i++) {
-          const x = 62 + Math.random() * 136;
-          const y = y0 + Math.random() * (y1 - y0);
-          const r = Math.random();
-          if (r < 0.2) {
-            const c = document.createElementNS(NS, 'circle');
-            c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
-            c.setAttribute('r', (0.45 + Math.random() * 0.9).toFixed(2));
-            c.setAttribute('fill', Math.random() < 0.7 ? '#ffffff' : '#fff1b8');
-            c.setAttribute('opacity', (0.55 + Math.random() * 0.45).toFixed(2));
-            field.appendChild(c);
-          } else if (r < 0.3) {
-            const u = document.createElementNS(NS, 'use');
-            u.setAttribute('href', '#glint');
-            u.setAttribute('class', 'yg-glint-tw');
-            u.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(0.75 + Math.random() * 0.55).toFixed(2)})`);
-            u.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
-            u.style.animationDuration = `${(2 + Math.random() * 2).toFixed(2)}s`;
-            field.appendChild(u);
-          } else {
-            const u = document.createElementNS(NS, 'use');
-            u.setAttribute('href', gems[Math.floor(Math.random() * gems.length)]);
-            const sc = r > 0.9 ? 2.1 + Math.random() * 0.7 : 1.0 + Math.random() * 0.9;
-            u.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${sc.toFixed(2)})`);
-            u.setAttribute('opacity', (0.7 + Math.random() * 0.3).toFixed(2));
-            field.appendChild(u);
-          }
+    const botField = document.getElementById('ygBottomStarField');
+    const stream = document.getElementById('ygStream');
+    const GEMS = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'];
+    const pickGem = () => GEMS[Math.floor(Math.random() * GEMS.length)];
+    if (!topField.dataset.built) {
+      const TOP_D = 'M96 70 C 70 74, 66 112, 72 138 C 80 170, 118 182, 124 203 L 136 203 C 142 182, 180 170, 188 138 C 194 112, 190 74, 164 70 Z';
+      const ctx = document.createElement('canvas').getContext('2d');
+      const bulb = new Path2D(TOP_D);
+      const inside = (x, y, m) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([dx, dy]) => ctx.isPointInPath(bulb, x + dx, y + dy));
+      const pts = [];
+      const step = 13;
+      for (let row = 0, y = 198; y >= 82; row++, y -= step * 0.86) {
+        for (let x = 66 + (row % 2) * step / 2; x <= 194; x += step) {
+          const jx = x + (Math.random() - 0.5) * 4;
+          const jy = y + (Math.random() - 0.5) * 4;
+          const m = jy > 185 ? 2.5 : 5.5;
+          if (inside(jx, jy, m)) pts.push({ x: jx, y: jy });
         }
+      }
+      // 上：中央から先に減る（すり鉢状）→ 残す順 = 下ほど・端ほど後まで残る
+      const topOrder = pts.slice().sort((p, q) => (q.y + 0.32 * Math.abs(q.x - 130)) - (p.y + 0.32 * Math.abs(p.x - 130)));
+      // 下：上下を反転した位置に、底から・中央が高い山になるように積もる
+      const botPts = pts.map((p) => ({ x: p.x + (Math.random() - 0.5) * 2, y: 406 - p.y }));
+      const botOrder = botPts.sort((p, q) => (q.y - 0.32 * Math.abs(q.x - 130)) - (p.y - 0.32 * Math.abs(p.x - 130)));
+      const mk = (field, p) => {
+        const u = document.createElementNS(NS, 'use');
+        u.setAttribute('href', pickGem());
+        u.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${(1.55 + Math.random() * 0.55).toFixed(2)})`);
+        field.appendChild(u);
+        return u;
       };
-      scatter(topField, 66, 212, 62);
-      scatter(document.getElementById('ygBottomStarField'), 196, 342, 62);
+      hourglassStars.top = topOrder.map((p) => mk(topField, p));
+      hourglassStars.bottom = botOrder.map((p) => mk(botField, p));
+      hourglassStars.bottomPos = botOrder;
+      hourglassStars.lastTop = -1;
+      // ときどき瞬くキラキラを少しだけ重ねる
+      for (let i = 0; i < 7; i++) {
+        const g = document.createElementNS(NS, 'use');
+        g.setAttribute('href', '#glint');
+        g.setAttribute('class', 'yg-glint-tw yg-glint-top');
+        g.dataset.idx = String(Math.floor(Math.random() * topOrder.length));
+        const p = topOrder[Number(g.dataset.idx)];
+        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y - 2).toFixed(1)}) scale(1.4)`);
+        g.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
+        topField.appendChild(g);
+      }
       topField.dataset.built = '1';
     }
+    const starTotal = hourglassStars.top.length;
+    const nTop = Math.round(starTotal * r);
+    const nBot = starTotal - nTop;
+    if (nTop !== hourglassStars.lastTop) {
+      hourglassStars.top.forEach((u, i) => { u.style.display = i < nTop ? '' : 'none'; });
+      hourglassStars.bottom.forEach((u, i) => { u.style.display = i < nBot ? '' : 'none'; });
+      topField.querySelectorAll('.yg-glint-top').forEach((g) => { g.style.display = Number(g.dataset.idx) < nTop ? '' : 'none'; });
+      hourglassStars.lastTop = nTop;
+    }
+
+    // ひとつずつ落ちてくる星（3つを時間差で順番に）
     if (!stream.dataset.built) {
-      // 落ちてくる星をたくさん用意（大きさ・色・速さ・広がりをばらばらに）
-      const gemsFall = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'];
-      const NS = 'http://www.w3.org/2000/svg';
-      for (let i = 0; i < 16; i++) {
-        const isGlint = i % 4 === 3;
+      for (let i = 0; i < 3; i++) {
         const u = document.createElementNS(NS, 'use');
-        u.setAttribute('href', isGlint ? '#glint' : gemsFall[i % gemsFall.length]);
-        u.setAttribute('class', 'yg-fall');
-        const dur = 1.5 + Math.random() * 1.2;
-        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 26}px`);
-        u.style.setProperty('--sx', `${(Math.random() * 2 - 1) * 2}px`);
-        u.style.setProperty('--s', isGlint ? (1.4 + Math.random() * 0.7).toFixed(2) : (2.3 + Math.random() * 1.2).toFixed(2));
-        u.style.setProperty('--spin', `${Math.round((isGlint ? 45 : 120) + Math.random() * (isGlint ? 90 : 240)) * (Math.random() < 0.5 ? -1 : 1)}deg`);
-        u.style.animationDuration = `${dur.toFixed(2)}s`;
-        u.style.animationDelay = `${(-Math.random() * dur).toFixed(2)}s`;
+        u.setAttribute('href', pickGem());
+        u.setAttribute('class', 'yg-fall yg-fall-one');
+        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 6}px`);
+        u.style.setProperty('--sx', '0px');
+        u.style.setProperty('--s', '2.4');
+        u.style.setProperty('--spin', `${(i % 2 ? -1 : 1) * 200}deg`);
+        u.style.animationDuration = '2.7s';
+        u.style.animationDelay = `${(-i * 0.9).toFixed(2)}s`;
+        u.addEventListener('animationiteration', () => {
+          u.setAttribute('href', pickGem());
+          u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 6}px`);
+        });
         stream.appendChild(u);
       }
       stream.dataset.built = '1';
     }
-    const fallLen = Math.max(12, (f > 0.003 ? peakY : 336) - 203 - 2);
+    const landing = hourglassStars.bottomPos[Math.min(nBot, starTotal - 1)];
+    const fallLen = Math.max(14, (landing ? landing.y : 330) - 203 - 4);
     stream.style.setProperty('--fall', `${fallLen.toFixed(1)}px`);
-    document.getElementById('ygStreamLine').setAttribute('y2', fallLen.toFixed(1));
-    stream.classList.toggle('is-flowing', !!timer.isRunning && r > 0.002);
+    stream.classList.toggle('is-flowing', !!timer.isRunning && nTop > 0);
 
     const stage = document.getElementById('yumeStage');
     stage.classList.toggle('is-break', isBreak);

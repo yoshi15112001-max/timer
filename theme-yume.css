@@ -587,3 +587,6 @@ body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
 }
 .yume-meta { width: 100%; }
 .yume-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 92%; }
+
+/* 中身は星だけ：砂と点線は表示しない */
+.hourglass-svg .yg-sand, .hourglass-svg .yg-stream-line { display: none; }
