@@ -866,10 +866,6 @@
       svg.style.animationDelay = `${(Math.random() * 1.6).toFixed(2)}s`;
       layer.appendChild(svg);
     }
-    const msg = document.createElement('div');
-    msg.className = 'shower-msg';
-    msg.textContent = 'がんばったね ✨';
-    layer.appendChild(msg);
     document.body.appendChild(layer);
     const wrap = document.getElementById('ygCharaWrap');
     if (wrap) [0, 950, 1900].forEach((t) => setTimeout(() => wrap.click(), t));
