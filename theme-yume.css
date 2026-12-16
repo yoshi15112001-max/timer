@@ -865,6 +865,43 @@ input:checked + .slider::before { background: #ffffff !important; box-shadow: 0 
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.98)) drop-shadow(0 4px 10px rgba(214, 148, 224, 0.35));
 }
 
+/* 左右に揺れるパール＆月・ハート・リボンのドロップチャーム */
+.yume-side-charm {
+  position: absolute;
+  top: 26px;
+  width: clamp(32px, 9%, 44px);
+  height: auto;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: 50% 0%;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.96)) drop-shadow(0 5px 12px rgba(196, 142, 224, 0.34));
+  animation: yumeCharmSway 5.2s ease-in-out infinite;
+}
+.yume-side-charm-left  { left: 2%; }
+.yume-side-charm-right { right: 2%; animation-delay: -2.6s; }
+@keyframes yumeCharmSway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50%      { transform: rotate(2.4deg); }
+}
+
+/* 数字の上の繊細なレース星ディバイダー＆アーチ下部の小リボン飾り */
+.yume-time-ornament {
+  width: min(74%, 230px);
+  height: auto;
+  display: block;
+  margin-top: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.96));
+}
+.yume-arch-footer-bow {
+  width: min(60%, 176px);
+  height: auto;
+  display: block;
+  margin-top: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.95)) drop-shadow(0 3px 8px rgba(212, 146, 220, 0.32));
+}
+
 /* ピンクゴールド二重縁取り＋星チャーム付き科目バッジ */
 .yume-subject {
   display: inline-flex;
@@ -1109,15 +1146,42 @@ input:checked + .slider::before { background: #ffffff !important; box-shadow: 0 
 .hourglass-svg {
   position: relative;
   z-index: 2;
-  width: min(64%, 300px);
+  width: min(76%, 342px);
   height: auto;
   display: block;
   overflow: visible;
-  transform-origin: 50% 52%;
+  transform-origin: 50% 54%;
+  will-change: transform;
+  backface-visibility: hidden;
   filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.88)) drop-shadow(0 15px 26px rgba(176, 126, 222, 0.36));
   animation: yumeFloat 6s ease-in-out infinite;
 }
-@keyframes yumeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes yumeFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+
+/* 宝石王冠・チェーン・月星の上品なきらめき */
+.yg-crown,
+.yg-hero-chain {
+  filter: drop-shadow(0 0 5px rgba(255, 246, 220, 0.85)) drop-shadow(0 3px 6px rgba(186, 124, 198, 0.25));
+}
+.yg-side-clouds {
+  filter: drop-shadow(0 4px 10px rgba(196, 152, 232, 0.26));
+}
+
+/* タイマー完了時だけ発動する、カクつかないGPUなめらか1回転 */
+.hourglass-svg.is-finish-flip {
+  filter: drop-shadow(0 10px 20px rgba(186, 134, 226, 0.32));
+  animation: ygSmoothFinishFlip 1.05s cubic-bezier(0.42, 0, 0.22, 1) 1 forwards !important;
+}
+.hourglass-svg.is-finish-flip .yg-fall,
+.hourglass-svg.is-finish-flip .tw,
+.hourglass-svg.is-finish-flip .yg-glint-tw,
+.hourglass-svg.is-finish-flip .yg-bow {
+  animation-play-state: paused !important;
+}
+@keyframes ygSmoothFinishFlip {
+  0%   { transform: rotate(0deg) translateZ(0); }
+  100% { transform: rotate(360deg) translateZ(0); }
+}
 
 .hourglass-svg.is-flavor-shift {
   filter: drop-shadow(0 0 24px rgba(255, 228, 250, 0.98)) drop-shadow(0 15px 26px rgba(188, 136, 236, 0.45));
@@ -1410,7 +1474,7 @@ body.yume-twilight .yume-chara {
 }
 
 @media (min-width: 640px) {
-  .hourglass-svg { width: min(62%, 320px); }
+  .hourglass-svg { width: min(72%, 364px); }
   .yume-time { font-size: 3.75rem; }
 }
 
@@ -1434,7 +1498,9 @@ body.is-focus-fullscreen .hardware-housing {
 }
 body.is-focus-fullscreen .hardware-housing::before,
 body.is-focus-fullscreen .hardware-housing::after,
-body.is-focus-fullscreen .yume-arch-garland { display: none; }
+body.is-focus-fullscreen .yume-arch-garland,
+body.is-focus-fullscreen .yume-side-charm,
+body.is-focus-fullscreen .yume-arch-footer-bow { display: none; }
 body.is-focus-fullscreen .hourglass-svg {
   width: auto;
   height: min(56dvh, 520px);

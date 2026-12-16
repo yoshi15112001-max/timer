@@ -1082,21 +1082,27 @@
       frag.appendChild(orb);
     }
 
-    const starGlyphs = ['✦', '✧', '★', '♡', '✦', '✧'];
+    // 大・中・小・極小の星くずをバランスよく配置
+    const starGlyphsBig = ['✦', '✧', '★', '✦', '♡'];
+    const starGlyphsSmall = ['✦', '✧', '⋆', '★', '♡', '·'];
     const starColors = ['#ffffff', '#fff6c4', '#ffe0f2', '#e8dbff', '#daf0ff'];
-    for (let i = 0; i < 26; i++) {
+    const addSkyStar = (idx, total, minPx, maxPx, glyphs, offsetSeed) => {
       const mote = document.createElement('span');
       mote.className = 'yume-star-mote';
-      mote.textContent = starGlyphs[i % starGlyphs.length];
-      const dur = 2.4 + ((i * 0.43) % 2.4);
-      mote.style.left = `${2 + ((i * 4.3 + (i % 4) * 3.5) % 95)}%`;
-      mote.style.top = `${4 + ((i * 8.1 + (i % 3) * 4.2) % 86)}%`;
-      mote.style.fontSize = `${11 + ((i * 3) % 12)}px`;
-      mote.style.setProperty('--sm-col', starColors[i % starColors.length]);
+      mote.textContent = glyphs[idx % glyphs.length];
+      const dur = 2.2 + (((idx + offsetSeed) * 0.43) % 2.6);
+      mote.style.left = `${2 + (((idx * 7.3 + offsetSeed * 13.1 + (idx % 4) * 3.7)) % 95)}%`;
+      mote.style.top = `${3 + (((idx * 9.7 + offsetSeed * 5.3 + (idx % 3) * 4.1)) % 88)}%`;
+      const span = Math.max(1, maxPx - minPx + 1);
+      mote.style.fontSize = `${minPx + ((idx * 3 + offsetSeed) % span)}px`;
+      mote.style.setProperty('--sm-col', starColors[(idx + offsetSeed) % starColors.length]);
       mote.style.setProperty('--dur', `${dur.toFixed(1)}s`);
-      mote.style.setProperty('--delay', `${(-((i * 0.67) % dur)).toFixed(2)}s`);
+      mote.style.setProperty('--delay', `${(-(((idx + offsetSeed) * 0.67) % dur)).toFixed(2)}s`);
       frag.appendChild(mote);
-    }
+    };
+    for (let i = 0; i < 7; i++) addSkyStar(i, 7, 18, 24, starGlyphsBig, 1);
+    for (let i = 0; i < 14; i++) addSkyStar(i, 14, 11, 15, starGlyphsBig, 4);
+    for (let i = 0; i < 28; i++) addSkyStar(i, 28, 5, 9, starGlyphsSmall, 9);
 
     const shooters = [
       { left: '8%', top: '10%', dur: '9s', delay: '1.2s' },
@@ -1283,31 +1289,40 @@
       const bulb = new Path2D(TOP_D);
       const inside = (x, y, m) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([dx, dy]) => ctx.isPointInPath(bulb, x + dx, y + dy));
       const pts = [];
-      const step = 13;
-      for (let row = 0, y = 198; y >= 82; row++, y -= step * 0.86) {
-        for (let x = 54 + (row % 2) * step / 2; x <= 206; x += step) {
-          const jx = x + (Math.random() - 0.5) * 4;
-          const jy = y + (Math.random() - 0.5) * 4;
-          const m = jy > 185 ? 2.5 : 5.5;
+      const step = 11.4;
+      for (let row = 0, y = 199; y >= 81; row++, y -= step * 0.86) {
+        for (let x = 53 + (row % 2) * step / 2; x <= 207; x += step) {
+          const jx = x + (Math.random() - 0.5) * 4.4;
+          const jy = y + (Math.random() - 0.5) * 4.4;
+          const m = jy > 184 ? 2.2 : 4.8;
           if (inside(jx, jy, m)) pts.push({ x: jx, y: jy });
         }
       }
       const topOrder = pts.slice().sort((p, q) => (q.y + 0.32 * Math.abs(q.x - 130)) - (p.y + 0.32 * Math.abs(p.x - 130)));
-      const botPts = pts.map((p) => ({ x: p.x + (Math.random() - 0.5) * 2, y: 406 - p.y }));
+      const botPts = pts.map((p) => ({ x: p.x + (Math.random() - 0.5) * 2.2, y: 406 - p.y }));
       const botOrder = botPts.sort((p, q) => (q.y - 0.32 * Math.abs(q.x - 130)) - (p.y - 0.32 * Math.abs(p.x - 130)));
+
+      // 大きい星・中くらいの星・小さい星・ちび星を自然にミックス
+      const pickStarScale = (idx) => {
+        const mod = (idx * 7 + (idx % 3)) % 10;
+        if (mod < 2) return 1.82 + Math.random() * 0.32;       // 大きい星
+        if (mod < 5) return 1.24 + Math.random() * 0.34;       // 中くらいの星
+        if (mod < 8) return 0.78 + Math.random() * 0.30;       // 小さい星
+        return 0.50 + Math.random() * 0.22;                    // 極小こんぺいとう星
+      };
 
       const mkTop = (p, idx) => {
         const u = document.createElementNS(NS, 'use');
         u.dataset.slot = String(idx % 5);
         u.setAttribute('href', flavor.gems[idx % 5]);
-        u.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${(1.55 + Math.random() * 0.55).toFixed(2)})`);
+        u.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${pickStarScale(idx).toFixed(2)})`);
         topField.appendChild(u);
         return u;
       };
       // 下の星は<g>で位置固定し、中の<use>がぷるんとバウンドできるようにする
       const mkBot = (p, idx) => {
         const g = document.createElementNS(NS, 'g');
-        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${(1.55 + Math.random() * 0.55).toFixed(2)})`);
+        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${pickStarScale(idx + 3).toFixed(2)})`);
         const u = document.createElementNS(NS, 'use');
         u.dataset.slot = String((idx * 3 + 1) % 5);
         u.setAttribute('href', flavor.gems[(idx * 3 + 1) % 5]);
@@ -1323,13 +1338,14 @@
       hourglassStars.lastBot = 0;
       hourglassStars.flavorKey = flavor.key;
 
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 10; i++) {
         const g = document.createElementNS(NS, 'use');
         g.setAttribute('href', '#glint');
         g.setAttribute('class', 'yg-glint-tw yg-glint-top');
         g.dataset.idx = String(Math.floor(Math.random() * topOrder.length));
         const p = topOrder[Number(g.dataset.idx)];
-        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y - 2).toFixed(1)}) scale(1.4)`);
+        const gs = [0.65, 0.95, 1.35][i % 3];
+        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y - 2).toFixed(1)}) scale(${gs})`);
         g.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
         topField.appendChild(g);
       }
@@ -1375,22 +1391,23 @@
       hourglassStars.lastBot = nBot;
     }
 
-    // ひとつずつ落ちてくる星＋くびれでの星屑きらめき＆着地バウンド
+    // 大小さまざまな星が落ちてくる＋くびれでの星屑きらめき＆着地バウンド
     if (!stream.dataset.built) {
-      for (let i = 0; i < 3; i++) {
+      const fallSizes = [2.15, 1.38, 0.88, 1.72, 0.68];
+      for (let i = 0; i < fallSizes.length; i++) {
         const u = document.createElementNS(NS, 'use');
         u.setAttribute('href', pickGem());
         u.setAttribute('class', 'yg-fall yg-fall-one');
-        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 7}px`);
-        u.style.setProperty('--sx', '0px');
-        u.style.setProperty('--s', '2.35');
-        u.style.setProperty('--spin', `${(i % 2 ? -1 : 1) * 210}deg`);
-        u.style.animationDuration = '2.7s';
-        u.style.animationDelay = `${(-i * 0.9).toFixed(2)}s`;
+        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 8}px`);
+        u.style.setProperty('--sx', `${((i % 3) - 1) * 1.4}px`);
+        u.style.setProperty('--s', String(fallSizes[i]));
+        u.style.setProperty('--spin', `${(i % 2 ? -1 : 1) * (170 + i * 24)}deg`);
+        u.style.animationDuration = `${(2.45 + (i % 3) * 0.25).toFixed(2)}s`;
+        u.style.animationDelay = `${(-i * 0.56).toFixed(2)}s`;
         u.addEventListener('animationiteration', () => {
           u.setAttribute('href', pickGem());
-          u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 7}px`);
-          if (timer.isRunning && hourglassStars.lastTop > 0) {
+          u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 8}px`);
+          if (i < 3 && timer.isRunning && hourglassStars.lastTop > 0) {
             emitWaistSparkles();
             const curBotIdx = Math.min(Math.max(0, hourglassStars.lastBot), hourglassStars.bottomPos.length - 1);
             const lp = hourglassStars.bottomPos[curBotIdx];
@@ -1689,6 +1706,7 @@
       groupEl.appendChild(sp);
     });
 
+    const sizeFactors = [1.15, 0.72, 0.94, 0.58, 1.08, 0.78, 0.54, 0.96];
     const list = sessionsList.slice(-BOTTLE_CAPACITY);
     list.forEach((sess, i) => {
       const row = Math.floor(i / layout.cols);
@@ -1699,10 +1717,11 @@
       const x = layout.startX + col * layout.dx + offsetX + jitterX;
       const y = layout.bottomY - row * layout.dy + jitterY;
       const rot = ((i * 47) % 60) - 30;
+      const sc = layout.scale * sizeFactors[i % sizeFactors.length];
       const colFill = pastelizeColor(sess.examColor || sess.subjectColor) || FALLBACK_COLORS[i % FALLBACK_COLORS.length];
 
       const g = document.createElementNS(NS, 'g');
-      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${layout.scale})`);
+      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${sc.toFixed(2)})`);
 
       const star = document.createElementNS(NS, 'path');
       star.setAttribute('d', STAR_D);
@@ -1724,13 +1743,22 @@
       g.appendChild(hi);
       groupEl.appendChild(g);
 
-      // 3個ごとに小さなキラキラ4芒星を添える
+      // 隙間にちいさなこんぺいとうミニ星＆キラキラを添える
+      if (i % 2 === 0) {
+        const mini = document.createElementNS(NS, 'path');
+        mini.setAttribute('d', STAR_D);
+        mini.setAttribute('fill', FALLBACK_COLORS[(i + 2) % FALLBACK_COLORS.length]);
+        mini.setAttribute('stroke', '#ffffff');
+        mini.setAttribute('stroke-width', '0.9');
+        mini.setAttribute('transform', `translate(${(x + layout.dx * 0.34).toFixed(1)} ${(y - layout.dy * 0.24).toFixed(1)}) rotate(${rot + 25}) scale(${(layout.scale * 0.42).toFixed(2)})`);
+        groupEl.appendChild(mini);
+      }
       if (i % 3 === 1) {
         const sp = document.createElementNS(NS, 'path');
         sp.setAttribute('d', SPARK_D);
         sp.setAttribute('fill', '#ffffff');
         sp.setAttribute('opacity', '0.92');
-        sp.setAttribute('transform', `translate(${(x + layout.dx * 0.28).toFixed(1)} ${(y - layout.dy * 0.25).toFixed(1)}) scale(${(layout.scale * 0.45).toFixed(2)})`);
+        sp.setAttribute('transform', `translate(${(x - layout.dx * 0.24).toFixed(1)} ${(y - layout.dy * 0.28).toFixed(1)}) scale(${(layout.scale * 0.45).toFixed(2)})`);
         groupEl.appendChild(sp);
       }
     });
@@ -2069,9 +2097,20 @@
     jingleStarBottles();
   }
 
+  function triggerSmoothFinishFlip() {
+    const svg = document.getElementById('hourglassSvg');
+    if (!svg) return;
+    svg.classList.remove('is-finish-flip');
+    requestAnimationFrame(() => {
+      svg.classList.add('is-finish-flip');
+      setTimeout(() => svg.classList.remove('is-finish-flip'), 1100);
+    });
+  }
+
   function handlePhaseTimeUp() {
     stopTimerLoop();
     playAlarmSound(false);
+    triggerSmoothFinishFlip();
     const preset = getCurrentPreset();
 
     if (timer.phase === 'focus') {
