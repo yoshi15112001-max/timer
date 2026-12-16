@@ -841,6 +841,42 @@
     });
   }
 
+  // 勉強が終わったときのお祝い：星のシャワー＋キキララが跳ねる
+  function celebrateStarShower() {
+    const old = document.querySelector('.star-shower');
+    if (old) old.remove();
+    const layer = document.createElement('div');
+    layer.className = 'star-shower';
+    const gems = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose', '#glint'];
+    const NS = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 46; i++) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '-7 -7 14 14');
+      svg.setAttribute('class', 'shower-star');
+      const u = document.createElementNS(NS, 'use');
+      u.setAttribute('href', gems[i % gems.length]);
+      svg.appendChild(u);
+      const size = 16 + Math.random() * 22;
+      svg.style.width = `${size}px`;
+      svg.style.height = `${size}px`;
+      svg.style.left = `${Math.random() * 100}%`;
+      svg.style.setProperty('--drift', `${(Math.random() * 2 - 1) * 60}px`);
+      svg.style.setProperty('--spin', `${Math.round((Math.random() * 2 - 1) * 540)}deg`);
+      svg.style.animationDuration = `${(2.4 + Math.random() * 1.8).toFixed(2)}s`;
+      svg.style.animationDelay = `${(Math.random() * 1.6).toFixed(2)}s`;
+      layer.appendChild(svg);
+    }
+    const msg = document.createElement('div');
+    msg.className = 'shower-msg';
+    msg.textContent = 'がんばったね ✨';
+    layer.appendChild(msg);
+    document.body.appendChild(layer);
+    const wrap = document.getElementById('ygCharaWrap');
+    if (wrap) [0, 950, 1900].forEach((t) => setTimeout(() => wrap.click(), t));
+    setTimeout(() => layer.remove(), 6500);
+  }
+  window.celebrateStarShower = celebrateStarShower;
+
   // キキララをタップすると、ぴょんと跳ねて星がはじける
   function bindYumeCharaTap() {
     const wrap = document.getElementById('ygCharaWrap');
@@ -901,7 +937,7 @@
   }
 
   // ==================== YUME HOURGLASS ====================
-  const hourglassStars = { top: [], bottom: [], bottomPos: [], lastTop: -1 };
+  const hourglassStars = { top: [], bottom: [], bottomPos: [], lastTop: -1, night: false };
   function renderHourglass(minStr, secStr, isBreak) {
     const svg = document.getElementById('hourglassSvg');
     if (!svg) return;
@@ -916,7 +952,8 @@
     const botField = document.getElementById('ygBottomStarField');
     const stream = document.getElementById('ygStream');
     const GEMS = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'];
-    const pickGem = () => GEMS[Math.floor(Math.random() * GEMS.length)];
+    const NIGHT_GEMS = ['#gemAqua', '#gemLav', '#gemGold', '#gemAqua', '#gemLav'];
+    const pickGem = () => { const g = isBreak ? NIGHT_GEMS : GEMS; return g[Math.floor(Math.random() * g.length)]; };
     if (!topField.dataset.built) {
       const TOP_D = 'M 89.2 70 C 58 74 53.2 112 60.4 138 C 70 170 115.6 182 122.8 203 L 137.2 203 C 144.4 182 190 170 199.6 138 C 206.8 112 202 74 170.8 70 Z';
       const ctx = document.createElement('canvas').getContext('2d');
@@ -939,7 +976,10 @@
       const botOrder = botPts.sort((p, q) => (q.y - 0.32 * Math.abs(q.x - 130)) - (p.y - 0.32 * Math.abs(p.x - 130)));
       const mk = (field, p) => {
         const u = document.createElementNS(NS, 'use');
-        u.setAttribute('href', pickGem());
+        const day = GEMS[Math.floor(Math.random() * GEMS.length)];
+        u.dataset.day = day;
+        u.dataset.night = NIGHT_GEMS[Math.floor(Math.random() * NIGHT_GEMS.length)];
+        u.setAttribute('href', day);
         u.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${(1.55 + Math.random() * 0.55).toFixed(2)})`);
         field.appendChild(u);
         return u;
@@ -964,6 +1004,12 @@
     const starTotal = hourglassStars.top.length;
     const nTop = Math.round(starTotal * r);
     const nBot = starTotal - nTop;
+    if (hourglassStars.night !== isBreak) {
+      // 休憩中は夜の色（水色・ラベンダー・月の金色）に着がえる
+      hourglassStars.top.concat(hourglassStars.bottom).forEach((u) => u.setAttribute('href', isBreak ? u.dataset.night : u.dataset.day));
+      document.body.classList.toggle('yume-night', isBreak);
+      hourglassStars.night = isBreak;
+    }
     if (nTop !== hourglassStars.lastTop) {
       hourglassStars.top.forEach((u, i) => { u.style.display = i < nTop ? '' : 'none'; });
       hourglassStars.bottom.forEach((u, i) => { u.style.display = i < nBot ? '' : 'none'; });
@@ -1287,6 +1333,7 @@
       const isFinalSet = timer.currentSet >= timer.totalSets;
       const breakMinutes = (isFinalSet && preset.longBreakMin > 0) ? preset.longBreakMin : preset.breakMin;
 
+      celebrateStarShower();
       triggerNotification(
         `勉強セット ${timer.currentSet}/${timer.totalSets} 完了！`,
         `${preset.focusMin}分の勉強を記録しました。${breakMinutes}分間の休憩に入ります。`
