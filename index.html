@@ -17,12 +17,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261216204937" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261216204937" />
+  <link rel="stylesheet" href="./styles.css?v=20261216212653" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261216212653" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
     <div class="yume-bg" id="yumeBg"></div>
+    <div class="yume-sky-tint" id="yumeSkyTint"></div>
     <div class="yume-sparkles"></div>
     <div class="ambient-orb orb-gold"></div>
     <div class="ambient-orb orb-ice"></div>
@@ -79,9 +80,57 @@
 
             <!-- Yume-kawaii hourglass (driven by renderHourglass in app.js) -->
             <div class="yume-stage" id="yumeStage">
-              <div class="yume-subject"><span class="yume-subject-dot"></span><span id="ygSubject">科目を選択</span></div>
+              <button type="button" class="yume-subject" id="ygSubjectBtn" title="タップして科目・参考書を選ぶ">
+                <span class="yume-subject-charm" aria-hidden="true">✦</span>
+                <span class="yume-subject-dot" id="ygSubjectDot"></span>
+                <span id="ygSubject">科目を選択</span>
+                <span class="yume-subject-charm" aria-hidden="true">✦</span>
+              </button>
               <div class="hourglass-box">
+                <!-- 今週の星の小瓶（左下ミニコレクション） -->
+                <button type="button" class="yume-mini-bottle" id="ygMiniBottle" title="今週あつめた星の小瓶（タップで詳細を見る）" aria-label="今週あつめた星の小瓶">
+                  <svg class="mini-bottle-svg" viewBox="0 0 76 104" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="mbCork" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#f3d6c8" />
+                        <stop offset="45%" stop-color="#ffeadd" />
+                        <stop offset="100%" stop-color="#d8ad9c" />
+                      </linearGradient>
+                      <linearGradient id="mbGlass" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+                        <stop offset="50%" stop-color="#f8ebff" stop-opacity="0.34" />
+                        <stop offset="100%" stop-color="#e3d2ff" stop-opacity="0.56" />
+                      </linearGradient>
+                      <clipPath id="mbClip">
+                        <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" />
+                      </clipPath>
+                    </defs>
+                    <ellipse cx="38" cy="99" rx="22" ry="3.5" fill="#b48bc6" opacity="0.24" />
+                    <!-- コルク栓 -->
+                    <rect x="29" y="13" width="18" height="14" rx="4" fill="url(#mbCork)" stroke="#ffffff" stroke-width="1.2" />
+                    <path d="M 26 26 H 50 C 52 26 52 32 49 32 H 27 C 24 32 24 26 26 26 Z" fill="#fff3f9" stroke="#e4b3d4" stroke-width="1.3" />
+                    <!-- 小瓶のガラス背景 -->
+                    <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" fill="url(#mbGlass)" />
+                    <!-- 貯まった星たち -->
+                    <g id="ygMiniBottleStars" clip-path="url(#mbClip)"></g>
+                    <!-- 小瓶の輪郭とハイライト -->
+                    <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" fill="none" stroke="#ffffff" stroke-width="2" />
+                    <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" fill="none" stroke="#dcb9e8" stroke-width="1" opacity="0.8" />
+                    <path d="M 18 56 C 15 64 16 76 22 85" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.78" />
+                    <!-- ネックのリボン -->
+                    <path d="M 26 35 Q 38 39 50 35" fill="none" stroke="#f5a3cc" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="38" cy="37.5" r="2.6" fill="#ffd9ec" stroke="#ffffff" stroke-width="0.9" />
+                  </svg>
+                  <span class="mini-bottle-count" id="ygMiniBottleCount">★ 0</span>
+                </button>
+
                 <div class="yume-chara-wrap" id="ygCharaWrap" role="button" aria-label="キキララ（タップするとぴょんと跳ねます）">
+                  <div class="yc-speech" id="ygCharaSpeech" aria-live="polite"></div>
+                  <div class="yc-mood-float" aria-hidden="true">
+                    <span class="yc-mood-dot m1">z</span>
+                    <span class="yc-mood-dot m2">🌙</span>
+                    <span class="yc-mood-dot m3">✦</span>
+                  </div>
                   <div class="yume-chara-hop" id="ygCharaHop">
                     <img class="yume-chara" id="ygChara" src="./theme/chara.png" alt="" draggable="false" />
                   </div>
@@ -172,6 +221,27 @@
                       <path d="M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z" fill="url(#gemGRose)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round" />
                       <path d="M0 0 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05Z" fill="#f7a3b8" opacity="0.28" />
                       <path d="M0 0 L0.00 -5.00 M0 0 L4.76 -1.55 M0 0 L2.94 4.05 M0 0 L-2.94 4.05 M0 0 L-4.76 -1.55 " stroke="#ffffff" stroke-width="0.35" opacity="0.7" fill="none" />
+                      <ellipse cx="-1.2" cy="-1.9" rx="0.95" ry="0.6" fill="#ffffff" opacity="0.95" transform="rotate(-30 -1.2 -1.9)" />
+                    </g>
+                    <linearGradient id="gemGMint" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="45%" stop-color="#c9f7e6" /><stop offset="100%" stop-color="#7cd6b8" /></linearGradient>
+                    <g id="gemMint">
+                      <path d="M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z" fill="url(#gemGMint)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round" />
+                      <path d="M0 0 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05Z" fill="#7cd6b8" opacity="0.28" />
+                      <path d="M0 0 L0.00 -5.00 M0 0 L4.76 -1.55 M0 0 L2.94 4.05 M0 0 L-2.94 4.05 M0 0 L-4.76 -1.55 " stroke="#ffffff" stroke-width="0.35" opacity="0.7" fill="none" />
+                      <ellipse cx="-1.2" cy="-1.9" rx="0.95" ry="0.6" fill="#ffffff" opacity="0.95" transform="rotate(-30 -1.2 -1.9)" />
+                    </g>
+                    <linearGradient id="gemGPeach" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#fffdf8" /><stop offset="45%" stop-color="#ffdfb8" /><stop offset="100%" stop-color="#f7ad79" /></linearGradient>
+                    <g id="gemPeach">
+                      <path d="M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z" fill="url(#gemGPeach)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round" />
+                      <path d="M0 0 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05Z" fill="#f7ad79" opacity="0.28" />
+                      <path d="M0 0 L0.00 -5.00 M0 0 L4.76 -1.55 M0 0 L2.94 4.05 M0 0 L-2.94 4.05 M0 0 L-4.76 -1.55 " stroke="#ffffff" stroke-width="0.35" opacity="0.7" fill="none" />
+                      <ellipse cx="-1.2" cy="-1.9" rx="0.95" ry="0.6" fill="#ffffff" opacity="0.95" transform="rotate(-30 -1.2 -1.9)" />
+                    </g>
+                    <linearGradient id="gemGCream" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="50%" stop-color="#fff4fa" /><stop offset="100%" stop-color="#e8d4f5" /></linearGradient>
+                    <g id="gemCream">
+                      <path d="M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z" fill="url(#gemGCream)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round" />
+                      <path d="M0 0 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05Z" fill="#e8d4f5" opacity="0.26" />
+                      <path d="M0 0 L0.00 -5.00 M0 0 L4.76 -1.55 M0 0 L2.94 4.05 M0 0 L-2.94 4.05 M0 0 L-4.76 -1.55 " stroke="#ffffff" stroke-width="0.35" opacity="0.75" fill="none" />
                       <ellipse cx="-1.2" cy="-1.9" rx="0.95" ry="0.6" fill="#ffffff" opacity="0.95" transform="rotate(-30 -1.2 -1.9)" />
                     </g>
                     <radialGradient id="glintG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" /><stop offset="70%" stop-color="#fff4fb" /><stop offset="100%" stop-color="#ffd6ee" /></radialGradient>
@@ -315,10 +385,12 @@
                     <g id="ygBottomStarField"></g>
                   </g>
 
-                  <!-- falling stars -->
+                  <!-- falling stars & magic waist stardust -->
                   <g id="ygStream" class="yg-stream" transform="translate(130 203)" filter="url(#ygStarGlow)">
                     <line class="yg-stream-line" x1="0" y1="0" x2="0" y2="60" id="ygStreamLine" />
                   </g>
+                  <g id="ygNeckSparkles" class="yg-neck-sparkles" transform="translate(130 203)"></g>
+                  <g id="ygLandSparkles" class="yg-land-sparkles"></g>
 
                   <!-- glass front -->
                   <path d="M 89.2 70 C 58 74 53.2 112 60.4 138 C 70 170 115.6 182 122.8 203 C 115.6 224 70 236 60.4 268 C 53.2 294 58 332 89.2 336 L 170.8 336 C 202 332 206.8 294 199.6 268 C 190 236 144.4 224 137.2 203 C 144.4 182 190 170 199.6 138 C 206.8 112 202 74 170.8 70 Z" fill="none" stroke="#d7c3f2" stroke-width="4.5" opacity="0.5" />
@@ -399,7 +471,9 @@
                   </g>
                 </svg>
               </div>
-              <div class="yume-time" id="ygTime">50:00</div>
+              <div class="yume-time" id="ygTime" aria-label="残り時間">
+                <span class="yume-time-num" id="ygMin">50</span><span class="yume-time-star" id="ygColon" aria-hidden="true">✦</span><span class="yume-time-num" id="ygSec">00</span>
+              </div>
               <div class="yume-meta">
                 <span class="yume-set" id="ygSet">SET 1/3</span>
                 <span class="yume-caption" id="ygCaption"></span>
@@ -700,7 +774,78 @@
           </div>
         </div>
 
-        <!-- Insights Row: Heatmap + Time of Day -->
+        <!-- Insights Row: Star Bottle Collection + Heatmap + Time of Day -->
+        <div class="glass-card star-bottle-card" id="starBottleCard">
+          <div class="card-header-row wrap-gap">
+            <h3 class="card-title">
+              <span class="title-accent gold"></span>
+              🍬 今週の星の小瓶コレクション
+            </h3>
+            <span class="today-mini-stat" id="bottleWeekBadge">今週 0 / 20 ★</span>
+          </div>
+          <div class="star-bottle-body">
+            <div class="star-bottle-stage" id="analyticsBottleWrap" role="button" title="タップすると星がきらめきます">
+              <svg class="big-bottle-svg" viewBox="0 0 180 215" aria-label="今週あつめた星の小瓶">
+                <defs>
+                  <linearGradient id="bbCork" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#edd0c2" />
+                    <stop offset="45%" stop-color="#ffefe4" />
+                    <stop offset="100%" stop-color="#d4a693" />
+                  </linearGradient>
+                  <linearGradient id="bbGlass" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+                    <stop offset="45%" stop-color="#f9efff" stop-opacity="0.32" />
+                    <stop offset="100%" stop-color="#e3d5ff" stop-opacity="0.55" />
+                  </linearGradient>
+                  <linearGradient id="bbRainbow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffb3dc" />
+                    <stop offset="33%" stop-color="#c9b0ff" />
+                    <stop offset="66%" stop-color="#9fe6ff" />
+                    <stop offset="100%" stop-color="#fff0a8" />
+                  </linearGradient>
+                  <clipPath id="bbClip">
+                    <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" />
+                  </clipPath>
+                </defs>
+                <ellipse cx="90" cy="206" rx="54" ry="7" fill="#b48bc6" opacity="0.22" />
+                <rect x="69" y="20" width="42" height="32" rx="8" fill="url(#bbCork)" stroke="#ffffff" stroke-width="2" />
+                <path d="M 61 50 H 119 C 123 50 123 62 117 62 H 63 C 57 62 57 50 61 50 Z" fill="#fff5fb" stroke="#e4b3d4" stroke-width="2.2" />
+                <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" fill="url(#bbGlass)" />
+                <g id="analyticsBottleStars" clip-path="url(#bbClip)"></g>
+                <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" fill="none" stroke="#ffffff" stroke-width="3.5" />
+                <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" fill="none" stroke="#d8b3e8" stroke-width="1.5" opacity="0.85" />
+                <path d="M 42 114 C 35 134 38 160 52 178" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.75" />
+                <path d="M 139 118 C 144 138 141 158 130 174" fill="none" stroke="url(#bbRainbow)" stroke-width="4" stroke-linecap="round" opacity="0.52" />
+                <!-- 小瓶のリボン -->
+                <path d="M 62 71 Q 90 79 118 71" fill="none" stroke="#f5a3cc" stroke-width="5" stroke-linecap="round" />
+                <path d="M 90 75 L 77 91 M 90 75 L 103 91" fill="none" stroke="#f5a3cc" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="90" cy="75" r="5.5" fill="#ffe0f0" stroke="#ffffff" stroke-width="1.6" />
+              </svg>
+            </div>
+            <div class="star-bottle-info">
+              <div class="bottle-headline" id="bottleHeadline">1セット完了するたびに、科目の色の星がチャリンと貯まります</div>
+              <div class="bottle-progress-track">
+                <div class="bottle-progress-fill" id="bottleProgressBar" style="width: 0%"></div>
+              </div>
+              <div class="bottle-stats-row">
+                <div class="bottle-stat-chip">
+                  <span class="bs-label">今週の星</span>
+                  <strong class="bs-val" id="bottleWeekCount">0 ★</strong>
+                </div>
+                <div class="bottle-stat-chip">
+                  <span class="bs-label">これまでの累計</span>
+                  <strong class="bs-val" id="bottleTotalCount">0 ★</strong>
+                </div>
+                <div class="bottle-stat-chip">
+                  <span class="bs-label">満タンにした瓶</span>
+                  <strong class="bs-val" id="bottleFullCount">0 本</strong>
+                </div>
+              </div>
+              <p class="bottle-tip">※ 1週間で20セット完了すると小瓶がいっぱいになります（小瓶をタップすると星がきらめきます♪）</p>
+            </div>
+          </div>
+        </div>
+
         <div class="insights-grid">
           <div class="glass-card">
             <div class="card-header-row">
@@ -949,9 +1094,11 @@
                 <label for="alarmToneSelect">タイムアップ音色</label>
                 <div class="btn-row">
                   <select id="alarmToneSelect" class="modern-input">
-                    <option value="digital">デジタル電子音 (ピピピッ)</option>
+                    <option value="musicbox">🎀 オルゴール（きらきらメロディ）</option>
+                    <option value="harp">✨ 魔法のハープ＆ガラス風鈴</option>
                     <option value="crystal">クリスタル・チャイム</option>
                     <option value="bell">ソフト・シンギングベル</option>
+                    <option value="digital">デジタル電子音 (ピピピッ)</option>
                   </select>
                   <button type="button" id="testAlarmBtn" class="btn-outline">試聴</button>
                 </div>
@@ -1184,7 +1331,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261216204937"></script>
-  <script src="./app.js?v=20261216204937"></script>
+  <script src="./xlsx-exporter.js?v=20261216212653"></script>
+  <script src="./app.js?v=20261216212653"></script>
 </body>
 </html>

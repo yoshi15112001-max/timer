@@ -72,6 +72,40 @@ html, body {
   inset: 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05) 40%, rgba(255, 244, 252, 0.25));
 }
+/* 残り時間に合わせて移ろう空のグラデーション層 */
+.yume-sky-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2.2s ease, background 2.2s ease;
+  background: linear-gradient(165deg, rgba(255, 206, 232, 0.16), rgba(220, 198, 255, 0.18));
+}
+body.yume-sky-mid .yume-sky-tint {
+  opacity: 0.72;
+  background:
+    radial-gradient(90% 60% at 20% 20%, rgba(212, 186, 255, 0.34), transparent 65%),
+    linear-gradient(170deg, rgba(216, 190, 252, 0.28) 0%, rgba(196, 194, 252, 0.26) 100%);
+}
+body.yume-twilight .yume-sky-tint {
+  opacity: 1;
+  background:
+    radial-gradient(95% 65% at 80% 18%, rgba(162, 186, 255, 0.42), transparent 62%),
+    radial-gradient(85% 55% at 15% 85%, rgba(210, 174, 248, 0.36), transparent 65%),
+    linear-gradient(175deg, rgba(138, 152, 236, 0.38) 0%, rgba(176, 154, 238, 0.34) 55%, rgba(214, 176, 242, 0.28) 100%);
+}
+body.yume-twilight .yume-sparkles {
+  opacity: 1;
+  filter: brightness(1.25) drop-shadow(0 0 4px rgba(255, 255, 255, 0.95));
+}
+body.yume-twilight .yg-twinkles .tw {
+  animation-duration: 1.9s;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.95));
+}
+body.yume-night .yume-sky-tint {
+  opacity: 0.65;
+  background: radial-gradient(90% 70% at 50% 10%, rgba(124, 140, 224, 0.35), rgba(84, 72, 158, 0.25));
+}
 .yume-sparkles {
   position: absolute;
   inset: 0;
@@ -264,32 +298,121 @@ input:checked + .slider::before { background: #ffffff !important; }
   padding: 6px 4px 4px;
 }
 
+/* ピンクゴールド二重縁取り＋星チャーム付き科目バッジ */
 .yume-subject {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: 82%;
-  padding: 5px 16px;
+  max-width: 86%;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(236, 143, 192, 0.4);
-  color: #a45ea6;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 246, 252, 0.86) 100%);
+  border: 1.5px solid rgba(235, 185, 196, 0.88);
+  color: #9e56a3;
+  font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   letter-spacing: 0.04em;
-  box-shadow: 0 4px 14px rgba(236, 143, 192, 0.18);
+  box-shadow:
+    0 0 0 2.5px rgba(255, 255, 255, 0.88),
+    0 0 0 4px rgba(233, 188, 173, 0.52),
+    0 7px 18px rgba(214, 146, 198, 0.24);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  z-index: 2;
+  z-index: 4;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.yume-subject:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 2.5px rgba(255, 255, 255, 0.95),
+    0 0 0 4.2px rgba(238, 174, 198, 0.72),
+    0 9px 22px rgba(214, 146, 198, 0.34);
+}
+.yume-subject-charm {
+  font-size: 0.72rem;
+  color: #e4a988;
+  text-shadow: 0 0 6px rgba(255, 232, 196, 0.95);
+  flex-shrink: 0;
+  animation: ygCharmTwinkle 2.8s ease-in-out infinite;
+}
+.yume-subject-charm:last-child { animation-delay: 1.4s; }
+@keyframes ygCharmTwinkle {
+  0%, 100% { opacity: 0.55; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.14); }
 }
 .yume-subject-dot {
   width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
-  background: radial-gradient(circle at 35% 35%, #fff, #f6a8cf 60%);
-  box-shadow: 0 0 8px rgba(246, 168, 207, 0.9);
+  background: radial-gradient(circle at 35% 35%, #fff, var(--subject-dot-color, #f6a8cf) 62%);
+  box-shadow: 0 0 8px var(--subject-dot-color, rgba(246, 168, 207, 0.9));
 }
-.yume-stage.is-break .yume-subject { color: #5d8fd0; border-color: rgba(134, 184, 239, 0.55); }
+.yume-stage.is-break .yume-subject {
+  color: #5d8fd0;
+  border-color: rgba(154, 192, 240, 0.85);
+  box-shadow:
+    0 0 0 2.5px rgba(255, 255, 255, 0.88),
+    0 0 0 4px rgba(176, 204, 245, 0.55),
+    0 7px 18px rgba(140, 175, 230, 0.26);
+}
+.yume-stage.is-break .yume-subject-charm { color: #8cbef2; }
 .yume-stage.is-break .yume-subject-dot { background: radial-gradient(circle at 35% 35%, #fff, #a9cbf6 60%); box-shadow: 0 0 8px rgba(134, 184, 239, 0.9); }
+
+/* 左下のミニ星の小瓶ウィジェット */
+.yume-mini-bottle {
+  position: absolute;
+  left: 1%;
+  bottom: 4%;
+  width: 21%;
+  max-width: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 3;
+  animation: yumeFloat 5.4s ease-in-out -1.5s infinite;
+  transition: transform 0.2s ease;
+}
+.yume-mini-bottle:hover { transform: scale(1.06); }
+.mini-bottle-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(182, 138, 218, 0.3));
+}
+.mini-bottle-count {
+  font-family: var(--font-num);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #9e56a3;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(236, 175, 210, 0.6);
+  padding: 1px 8px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(206, 152, 224, 0.22);
+  white-space: nowrap;
+}
+.yume-mini-bottle.is-jingle .mini-bottle-svg,
+.star-bottle-stage.is-jingle .big-bottle-svg {
+  animation: bottleJingle 0.65s ease-in-out 1;
+}
+@keyframes bottleJingle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-9deg) scale(1.08); }
+  45% { transform: rotate(8deg) scale(1.06); }
+  70% { transform: rotate(-5deg) scale(1.03); }
+  88% { transform: rotate(3deg) scale(1); }
+}
+.yume-mini-bottle.is-full .mini-bottle-svg,
+.star-bottle-stage.is-full .big-bottle-svg {
+  filter: drop-shadow(0 0 12px rgba(255, 220, 242, 0.95)) drop-shadow(0 6px 16px rgba(196, 146, 236, 0.45));
+}
 
 .hourglass-box {
   position: relative;
@@ -302,10 +425,36 @@ input:checked + .slider::before { background: #ffffff !important; }
   height: auto;
   display: block;
   overflow: visible;
+  transform-origin: 50% 52%;
   filter: drop-shadow(0 14px 22px rgba(170, 130, 220, 0.28));
   animation: yumeFloat 6s ease-in-out infinite;
 }
 @keyframes yumeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* セット切り替え時の「くるんっ」砂時計回転アニメーション */
+.hourglass-svg.is-flipping {
+  animation: ygHourglassFlip 0.92s cubic-bezier(0.34, 1.24, 0.64, 1) 1 !important;
+}
+@keyframes ygHourglassFlip {
+  0%   { transform: translateY(0) rotate(0deg) scale(1); }
+  22%  { transform: translateY(-14px) rotate(110deg) scale(1.06); }
+  52%  { transform: translateY(-18px) rotate(235deg) scale(1.07); }
+  80%  { transform: translateY(2px) rotate(368deg) scale(1.03, 0.96); }
+  92%  { transform: translateY(-3px) rotate(358deg) scale(0.99, 1.02); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+.hourglass-svg.is-flipping .yg-bow {
+  animation: ygBowFlutter 0.92s ease-in-out 1 !important;
+}
+@keyframes ygBowFlutter {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  35% { transform: rotate(-10deg) scale(1.12); }
+  65% { transform: rotate(9deg) scale(1.08); }
+  85% { transform: rotate(-4deg) scale(1.02); }
+}
+.hourglass-svg.is-flavor-shift {
+  filter: drop-shadow(0 0 18px rgba(255, 226, 248, 0.95)) drop-shadow(0 14px 24px rgba(186, 136, 232, 0.36));
+}
 
 /* キキララ（ふわふわ浮く → ゆらゆら揺れる → ときどき ぴょん） */
 .yume-chara-wrap {
@@ -398,9 +547,80 @@ input:checked + .slider::before { background: #ffffff !important; }
   20% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.15) rotate(40deg); }
 }
+/* キャラクター応援吹き出し＆おやすみムード */
+.yc-speech {
+  position: absolute;
+  bottom: 92%;
+  left: 50%;
+  transform: translate(-50%, 6px) scale(0.82);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 252, 255, 0.94);
+  border: 1.5px solid rgba(242, 178, 214, 0.72);
+  color: #9e56a3;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(186, 140, 222, 0.26);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 6;
+}
+.yc-speech::after {
+  content: '';
+  position: absolute;
+  left: 52%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 252, 255, 0.94);
+  border-right: 1.5px solid rgba(242, 178, 214, 0.72);
+  border-bottom: 1.5px solid rgba(242, 178, 214, 0.72);
+  transform: translateX(-50%) rotate(45deg);
+}
+.yc-speech.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -4px) scale(1);
+}
+.yume-stage.is-break .yc-speech {
+  color: #5b89cc;
+  border-color: rgba(154, 194, 244, 0.8);
+}
+.yc-mood-float {
+  position: absolute;
+  top: -10%;
+  right: 14%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.yume-stage.is-break .yc-mood-float { opacity: 1; }
+.yc-mood-dot {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cfe6ff;
+  text-shadow: 0 0 6px rgba(164, 198, 255, 0.95);
+  animation: ycMoodRise 3.6s ease-in-out infinite;
+}
+.yc-mood-dot.m1 { left: 0; animation-delay: 0s; font-style: italic; }
+.yc-mood-dot.m2 { left: 12px; font-size: 13px; animation-delay: 1.2s; }
+.yc-mood-dot.m3 { left: -8px; font-size: 11px; color: #fff4b8; animation-delay: 2.3s; }
+@keyframes ycMoodRise {
+  0%   { opacity: 0; transform: translate(0, 8px) scale(0.6); }
+  25%  { opacity: 0.95; }
+  80%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(8px, -28px) scale(1.15); }
+}
+
 /* 休憩中は、ゆっくりおやすみモード */
 .yume-stage.is-break .yume-chara { animation-duration: 5.5s; }
 .yume-stage.is-break .yume-chara-hop { animation: none; }
+/* 残り5分以下のトワイライト応援モード */
+body.yume-twilight .yume-chara {
+  filter: drop-shadow(0 0 14px rgba(255, 246, 210, 0.95)) drop-shadow(0 8px 16px rgba(164, 138, 224, 0.4));
+}
 
 /* 星の砂がサラサラ落ちる */
 .yg-sand { transition: fill 0.6s ease; }
@@ -419,12 +639,47 @@ input:checked + .slider::before { background: #ffffff !important; }
   animation: ygDash 0.9s linear infinite;
 }
 @keyframes ygDash { to { stroke-dashoffset: -11; } }
-.yg-stream.is-flowing .yg-fall { animation-name: ygFall; animation-timing-function: cubic-bezier(0.35, 0.05, 0.75, 0.95); animation-iteration-count: infinite; }
+.yg-stream.is-flowing .yg-fall { animation-name: ygFall; animation-timing-function: cubic-bezier(0.35, 0.05, 0.72, 0.95); animation-iteration-count: infinite; }
 @keyframes ygFall {
-  0% { transform: translate(var(--sx, 0), -4px) scale(calc(var(--s, 1) * 0.5)) rotate(0deg); opacity: 0; }
-  8% { opacity: 1; }
-  93% { opacity: 1; }
-  100% { transform: translate(var(--dx, 0), var(--fall, 60px)) scale(var(--s, 1)) rotate(var(--spin, 200deg)); opacity: 0; }
+  0%   { transform: translate(var(--sx, 0), -4px) scale(calc(var(--s, 1) * 0.45)) rotate(0deg); opacity: 0; }
+  8%   { opacity: 1; }
+  79%  { transform: translate(var(--dx, 0), var(--fall, 60px)) scale(calc(var(--s, 1) * 1.08), calc(var(--s, 1) * 0.84)) rotate(var(--spin, 200deg)); opacity: 1; }
+  87%  { transform: translate(calc(var(--dx, 0) * 1.18), calc(var(--fall, 60px) - 8px)) scale(calc(var(--s, 1) * 0.94), calc(var(--s, 1) * 1.07)) rotate(calc(var(--spin, 200deg) + 22deg)); opacity: 0.95; }
+  94%  { transform: translate(calc(var(--dx, 0) * 1.25), var(--fall, 60px)) scale(var(--s, 1)) rotate(calc(var(--spin, 200deg) + 32deg)); opacity: 0.7; }
+  100% { transform: translate(calc(var(--dx, 0) * 1.25), calc(var(--fall, 60px) + 2px)) scale(calc(var(--s, 1) * 0.9)) rotate(calc(var(--spin, 200deg) + 36deg)); opacity: 0; }
+}
+
+/* くびれで弾ける星屑パーティクル */
+.yg-neck-spark {
+  pointer-events: none;
+  animation: ygNeckBurst 0.95s ease-out forwards;
+}
+@keyframes ygNeckBurst {
+  0%   { transform: translate(0px, 0px) scale(0.3) rotate(0deg); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { transform: translate(var(--nx, 14px), var(--ny, -12px)) scale(1.15) rotate(75deg); opacity: 0; }
+}
+
+/* 下の山に着地した瞬間のぷるん弾み＆光の粒 */
+.yg-star-pop {
+  animation: ygStarPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes ygStarPop {
+  0%   { opacity: 0; transform: translateY(-10px) scale(0.5); }
+  45%  { opacity: 1; transform: translateY(1.5px) scale(1.2, 0.82); }
+  75%  { transform: translateY(-3px) scale(0.94, 1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1, 1); }
+}
+.yg-land-spark {
+  pointer-events: none;
+  animation: ygLandBurst 0.72s ease-out forwards;
+}
+@keyframes ygLandBurst {
+  0%   { transform: translate(var(--lx, 130px), var(--ly, 300px)) scale(0.35); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translate(calc(var(--lx, 130px) + var(--ldx, 12px)), calc(var(--ly, 300px) + var(--ldy, -14px))) scale(1.15) rotate(60deg); opacity: 0; }
 }
 
 .yg-twinkles .tw { animation: ygTwinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -441,25 +696,51 @@ input:checked + .slider::before { background: #ffffff !important; }
 .yg-bow { transform-box: fill-box; transform-origin: 50% 30%; animation: ygBow 4s ease-in-out infinite; }
 @keyframes ygBow { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
 
-/* 残り時間の数字 */
+/* 残り時間の数字（真ん中のコロンはきらめく星 ✦） */
 .yume-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.07em;
   font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif;
   font-weight: 700;
   font-size: clamp(2.6rem, 11vw, 3.6rem);
   line-height: 1.05;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 6px 12px rgba(200, 140, 220, 0.3));
+  margin-top: 2px;
+}
+.yume-time-num {
   background: linear-gradient(90deg, #ef8fc2, #b88cf0 55%, #86b8ef);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 6px 12px rgba(200, 140, 220, 0.3));
-  margin-top: 2px;
 }
-.yume-stage.is-break .yume-time {
+.yume-time-star {
+  display: inline-block;
+  font-size: 0.54em;
+  line-height: 1;
+  color: #f499c8;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(246, 168, 207, 0.75);
+  transform: translateY(-0.04em);
+  transition: color 0.5s ease;
+}
+.yume-stage.is-running .yume-time-star {
+  animation: ygStarColonPulse 1s ease-in-out infinite;
+}
+@keyframes ygStarColonPulse {
+  0%, 100% { opacity: 0.45; transform: translateY(-0.04em) scale(0.84) rotate(0deg); }
+  50%      { opacity: 1; transform: translateY(-0.04em) scale(1.18) rotate(14deg); }
+}
+.yume-stage.is-break .yume-time-num {
   background: linear-gradient(90deg, #86b8ef, #a9a2f3 60%, #d3a3ef);
   -webkit-background-clip: text;
   background-clip: text;
+}
+.yume-stage.is-break .yume-time-star {
+  color: #9ec7f8;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(158, 199, 248, 0.85);
 }
 .yume-meta {
   display: flex;
@@ -512,8 +793,93 @@ body.is-focus-fullscreen .yume-chara-wrap {
   right: 2%;
   bottom: 0;
 }
+body.is-focus-fullscreen .yume-mini-bottle { display: none; }
 body.is-focus-fullscreen .yume-time { font-size: clamp(3rem, 9dvh, 5.4rem); }
 body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
+
+/* ---------- 今週の星の小瓶コレクション（記録・分析タブ） ---------- */
+.star-bottle-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .star-bottle-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+}
+.star-bottle-stage {
+  width: 148px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.big-bottle-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 10px 20px rgba(182, 140, 222, 0.25));
+}
+.star-bottle-info {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bottle-headline {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--yume-ink);
+}
+.bottle-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(190, 160, 232, 0.2);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(150, 110, 190, 0.16);
+}
+.bottle-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f7a9d0, #d3a8f4 55%, #9cc8f7);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bottle-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.bottle-stat-chip {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(226, 190, 240, 0.55);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.bottle-stat-chip .bs-label {
+  font-size: 0.7rem;
+  color: var(--text-sub);
+}
+.bottle-stat-chip .bs-val {
+  font-family: var(--font-num);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #8c55a8;
+}
+.bottle-tip {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
 
 
 /* きせかえ画像ボタン */

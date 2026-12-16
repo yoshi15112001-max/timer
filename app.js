@@ -74,7 +74,7 @@
         autoFullscreen: true,
         autoStartNext: true,
         dailyGoalMinutes: 180,
-        alarmTone: 'digital',
+        alarmTone: 'musicbox',
         alarmVolume: 80,
         bgmType: 'off',
         bgmVolume: 60,
@@ -306,10 +306,73 @@
     if (!ctx) return;
 
     const vol = Math.max(0.05, Math.min(1, (state.settings.alarmVolume || 80) / 100));
-    const tone = state.settings.alarmTone || 'digital';
+    const tone = state.settings.alarmTone || 'musicbox';
     const now = ctx.currentTime;
 
-    if (tone === 'digital') {
+    if (tone === 'musicbox') {
+      // 🎀 オルゴール・きらきらメロディ（金属の櫛歯らしい透明な倍音）
+      const melody = [
+        [783.99, 0.00, 0.95], // G5
+        [1046.50, 0.22, 1.05], // C6
+        [1318.51, 0.44, 1.05], // E6
+        [1567.98, 0.66, 1.25], // G6
+        [1396.91, 0.96, 0.95], // F6
+        [1318.51, 1.18, 1.05], // E6
+        [1174.66, 1.40, 1.05], // D6
+        [1046.50, 1.64, 1.75]  // C6
+      ];
+      melody.forEach(([freq, offset, dur]) => {
+        const t0 = now + offset;
+        [[1, 1.0], [2.756, 0.22], [5.404, 0.06]].forEach(([mult, amp]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * mult, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(vol * 0.28 * amp, t0 + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / Math.sqrt(mult));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.05);
+        });
+      });
+    } else if (tone === 'harp') {
+      // ✨ 魔法のハープ＆ガラス風鈴（シャラララ〜ン♪ メジャー9thグリッサンド）
+      const gliss = [523.25, 587.33, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98, 2093.00];
+      gliss.forEach((freq, idx) => {
+        const t0 = now + idx * 0.065;
+        const dur = 1.65 + idx * 0.08;
+        [[1, 1.0], [2, 0.3], [3, 0.1]].forEach(([mult, amp]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = mult === 1 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq * mult, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(vol * 0.22 * amp, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / mult);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.06);
+        });
+      });
+      // ガラス風鈴のきらめき余韻
+      [2637.02, 3135.96].forEach((freq, i) => {
+        const t0 = now + 0.62 + i * 0.18;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.09, t0 + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 1.55);
+      });
+    } else if (tone === 'digital') {
       const pattern = [0, 0.11, 0.22, 0.33, 0.72, 0.83, 0.94, 1.05];
       pattern.forEach((offset) => {
         const osc = ctx.createOscillator();
@@ -358,6 +421,29 @@
     if (navigator.vibrate) {
       try { navigator.vibrate([180, 90, 180, 90, 260]); } catch (_) {}
     }
+  }
+
+  // タップ時・小瓶チャリン時のささやかな星のチャイム音
+  function playTinyStarChime() {
+    if (!state.settings.soundEnabled) return;
+    const ctx = ensureAudioUnlocked();
+    if (!ctx) return;
+    const vol = Math.max(0.04, Math.min(1, (state.settings.alarmVolume || 80) / 100)) * 0.14;
+    const now = ctx.currentTime;
+    [1318.51, 1975.53].forEach((f, idx) => {
+      const t0 = now + idx * 0.07;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.48);
+    });
   }
 
   // ==================== FOCUS BGM (generated in-app, no audio files) ====================
@@ -873,15 +959,41 @@
   }
   window.celebrateStarShower = celebrateStarShower;
 
-  // キキララをタップすると、ぴょんと跳ねて星がはじける
+  // キャラクターの応援吹き出しを表示
+  let charaSpeechTimer = null;
+  function showCharaSpeech(text, durationMs = 2400) {
+    const el = document.getElementById('ygCharaSpeech');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add('is-visible');
+    clearTimeout(charaSpeechTimer);
+    charaSpeechTimer = setTimeout(() => {
+      el.classList.remove('is-visible');
+    }, durationMs);
+  }
+
+  // キキララをタップすると、ぴょんと跳ねて星がはじける＋応援メッセージ
   function bindYumeCharaTap() {
     const wrap = document.getElementById('ygCharaWrap');
     if (!wrap) return;
+    const focusMsgs = ['いっしょにがんばろう★', 'いい調子だよ♪', 'えらいね♡', '星があつまってきたよ✦', 'ファイト〜！✧'];
+    const twilightMsgs = ['もうすぐゴールだよ★', 'あと少し！がんばって♡', '星空がきれいだよ✦'];
+    const breakMsgs = ['ひとやすみしよう☕', 'おつかれさま♡', 'めをやすめてね🌙', 'ゆっくり深呼吸しよう✦'];
+
     wrap.addEventListener('click', (e) => {
       e.stopPropagation();
       wrap.classList.remove('is-tapped');
       void wrap.offsetWidth;
       wrap.classList.add('is-tapped');
+      playTinyStarChime();
+
+      if (e.isTrusted) {
+        const pool = timer.phase === 'break'
+          ? breakMsgs
+          : (document.body.classList.contains('yume-twilight') ? twilightMsgs : focusMsgs);
+        showCharaSpeech(pool[Math.floor(Math.random() * pool.length)], 2200);
+      }
+
       const burst = ['★', '♡', '✦', '★', '✧', '♡', '★'];
       burst.forEach((ch, i) => {
         const b = document.createElement('span');
@@ -932,24 +1044,143 @@
     });
   }
 
-  // ==================== YUME HOURGLASS ====================
-  const hourglassStars = { top: [], bottom: [], bottomPos: [], lastTop: -1, night: false };
+  // ==================== YUME HOURGLASS & MAGIC STAR PHYSICS ====================
+  const hourglassStars = {
+    top: [],
+    bottom: [],
+    bottomPos: [],
+    lastTop: -1,
+    lastBot: -1,
+    flavorKey: '',
+    currentPalette: ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose']
+  };
+
+  function hexToHue(hex) {
+    if (!hex || typeof hex !== 'string') return null;
+    const clean = hex.replace('#', '');
+    if (clean.length !== 6) return null;
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    if (d < 0.04) return null;
+    let h = 0;
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    return ((h * 60) + 360) % 360;
+  }
+
+  function getFlavorPaletteForColor(hexColor, isBreak) {
+    if (isBreak) {
+      return { key: 'night', gems: ['#gemAqua', '#gemLav', '#gemGold', '#gemCream', '#gemAqua'] };
+    }
+    const h = hexToHue(hexColor);
+    if (h === null) {
+      return { key: 'rainbow', gems: ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'] };
+    }
+    if (h >= 315 || h < 20) {
+      return { key: 'berry', gems: ['#gemPink', '#gemRose', '#gemCream', '#gemPink', '#gemGold'] };
+    }
+    if (h >= 20 && h < 75) {
+      return { key: 'peach', gems: ['#gemPeach', '#gemGold', '#gemCream', '#gemRose', '#gemPeach'] };
+    }
+    if (h >= 75 && h < 175) {
+      return { key: 'mint', gems: ['#gemMint', '#gemAqua', '#gemCream', '#gemMint', '#gemGold'] };
+    }
+    if (h >= 175 && h < 245) {
+      return { key: 'soda', gems: ['#gemAqua', '#gemMint', '#gemCream', '#gemAqua', '#gemLav'] };
+    }
+    return { key: 'lavender', gems: ['#gemLav', '#gemPink', '#gemCream', '#gemLav', '#gemAqua'] };
+  }
+
+  function getPrimaryGemForColor(hexColor) {
+    const pal = getFlavorPaletteForColor(hexColor, false);
+    return pal.gems[0] || '#gemPink';
+  }
+
+  function emitWaistSparkles() {
+    const container = document.getElementById('ygNeckSparkles');
+    if (!container || container.childElementCount > 10) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const count = 2 + (Math.random() < 0.5 ? 1 : 0);
+    for (let i = 0; i < count; i++) {
+      const g = document.createElementNS(NS, 'use');
+      g.setAttribute('href', i === 0 ? '#glint' : '#ygStar');
+      g.setAttribute('class', 'yg-neck-spark');
+      g.setAttribute('fill', ['#ffffff', '#fff3c4', '#ffd8ee', '#d6efff'][Math.floor(Math.random() * 4)]);
+      const side = (Math.random() < 0.5 ? -1 : 1);
+      const nx = side * (8 + Math.random() * 14);
+      const ny = (Math.random() * 2 - 1.2) * 12;
+      g.style.setProperty('--nx', `${nx.toFixed(1)}px`);
+      g.style.setProperty('--ny', `${ny.toFixed(1)}px`);
+      g.style.animationDelay = `${(i * 0.08).toFixed(2)}s`;
+      container.appendChild(g);
+      setTimeout(() => g.remove(), 1050);
+    }
+  }
+
+  function emitLandingSparkle(x, y) {
+    const container = document.getElementById('ygLandSparkles');
+    if (!container || container.childElementCount > 10) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 2; i++) {
+      const sp = document.createElementNS(NS, 'use');
+      sp.setAttribute('href', '#glint');
+      sp.setAttribute('class', 'yg-land-spark');
+      const ldx = (i === 0 ? -1 : 1) * (8 + Math.random() * 10);
+      const ldy = -(6 + Math.random() * 10);
+      sp.style.setProperty('--lx', `${x.toFixed(1)}px`);
+      sp.style.setProperty('--ly', `${y.toFixed(1)}px`);
+      sp.style.setProperty('--ldx', `${ldx.toFixed(1)}px`);
+      sp.style.setProperty('--ldy', `${ldy.toFixed(1)}px`);
+      container.appendChild(sp);
+      setTimeout(() => sp.remove(), 800);
+    }
+  }
+
+  function triggerHourglassFlip() {
+    const svg = document.getElementById('hourglassSvg');
+    if (!svg) return;
+    svg.classList.remove('is-flipping');
+    void svg.getBoundingClientRect();
+    svg.classList.add('is-flipping');
+    setTimeout(() => svg.classList.remove('is-flipping'), 960);
+  }
+
+  function updateSkyProgression(r, isBreak) {
+    if (isBreak) {
+      document.body.classList.add('yume-night');
+      document.body.classList.remove('yume-sky-mid', 'yume-twilight');
+      return;
+    }
+    document.body.classList.remove('yume-night');
+    const started = timer.isRunning || timer.remainingSec < timer.phaseDurationSec;
+    const isTwilight = started && (timer.remainingSec <= 300 || r <= 0.15);
+    const isMid = started && !isTwilight && r <= 0.55;
+    document.body.classList.toggle('yume-twilight', isTwilight);
+    document.body.classList.toggle('yume-sky-mid', isMid);
+  }
+
   function renderHourglass(minStr, secStr, isBreak) {
     const svg = document.getElementById('hourglassSvg');
     if (!svg) return;
     const total = Math.max(1, timer.phaseDurationSec || 1);
     const r = Math.max(0, Math.min(1, timer.remainingSec / total)); // remaining ratio
-    const f = 1 - r;
-    const fill = isBreak ? 'url(#ygSandBreak)' : 'url(#ygSandFocus)';
-
-    // 中身は星だけ：上のふくらみに星をぎっしり詰め、残り時間に合わせて下へ移す
     const NS = 'http://www.w3.org/2000/svg';
     const topField = document.getElementById('ygTopStarField');
     const botField = document.getElementById('ygBottomStarField');
     const stream = document.getElementById('ygStream');
-    const GEMS = ['#gemPink', '#gemGold', '#gemLav', '#gemAqua', '#gemRose'];
-    const NIGHT_GEMS = ['#gemAqua', '#gemLav', '#gemGold', '#gemAqua', '#gemLav'];
-    const pickGem = () => { const g = isBreak ? NIGHT_GEMS : GEMS; return g[Math.floor(Math.random() * g.length)]; };
+
+    const selectedExam = getSelectedExam();
+    const flavor = getFlavorPaletteForColor(selectedExam ? selectedExam.color : null, isBreak);
+    hourglassStars.currentPalette = flavor.gems;
+    const pickGem = () => {
+      const g = hourglassStars.currentPalette;
+      return g[Math.floor(Math.random() * g.length)];
+    };
+
     if (!topField.dataset.built) {
       const TOP_D = 'M 89.2 70 C 58 74 53.2 112 60.4 138 C 70 170 115.6 182 122.8 203 L 137.2 203 C 144.4 182 190 170 199.6 138 C 206.8 112 202 74 170.8 70 Z';
       const ctx = document.createElement('canvas').getContext('2d');
@@ -965,26 +1196,37 @@
           if (inside(jx, jy, m)) pts.push({ x: jx, y: jy });
         }
       }
-      // 上：中央から先に減る（すり鉢状）→ 残す順 = 下ほど・端ほど後まで残る
       const topOrder = pts.slice().sort((p, q) => (q.y + 0.32 * Math.abs(q.x - 130)) - (p.y + 0.32 * Math.abs(p.x - 130)));
-      // 下：上下を反転した位置に、底から・中央が高い山になるように積もる
       const botPts = pts.map((p) => ({ x: p.x + (Math.random() - 0.5) * 2, y: 406 - p.y }));
       const botOrder = botPts.sort((p, q) => (q.y - 0.32 * Math.abs(q.x - 130)) - (p.y - 0.32 * Math.abs(p.x - 130)));
-      const mk = (field, p) => {
+
+      const mkTop = (p, idx) => {
         const u = document.createElementNS(NS, 'use');
-        const day = GEMS[Math.floor(Math.random() * GEMS.length)];
-        u.dataset.day = day;
-        u.dataset.night = NIGHT_GEMS[Math.floor(Math.random() * NIGHT_GEMS.length)];
-        u.setAttribute('href', day);
+        u.dataset.slot = String(idx % 5);
+        u.setAttribute('href', flavor.gems[idx % 5]);
         u.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${(1.55 + Math.random() * 0.55).toFixed(2)})`);
-        field.appendChild(u);
+        topField.appendChild(u);
         return u;
       };
-      hourglassStars.top = topOrder.map((p) => mk(topField, p));
-      hourglassStars.bottom = botOrder.map((p) => mk(botField, p));
+      // 下の星は<g>で位置固定し、中の<use>がぷるんとバウンドできるようにする
+      const mkBot = (p, idx) => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${Math.round(Math.random() * 72 - 36)}) scale(${(1.55 + Math.random() * 0.55).toFixed(2)})`);
+        const u = document.createElementNS(NS, 'use');
+        u.dataset.slot = String((idx * 3 + 1) % 5);
+        u.setAttribute('href', flavor.gems[(idx * 3 + 1) % 5]);
+        g.appendChild(u);
+        botField.appendChild(g);
+        return { wrap: g, star: u };
+      };
+
+      hourglassStars.top = topOrder.map((p, idx) => mkTop(p, idx));
+      hourglassStars.bottom = botOrder.map((p, idx) => mkBot(p, idx));
       hourglassStars.bottomPos = botOrder;
       hourglassStars.lastTop = -1;
-      // ときどき瞬くキラキラを少しだけ重ねる
+      hourglassStars.lastBot = 0;
+      hourglassStars.flavorKey = flavor.key;
+
       for (let i = 0; i < 7; i++) {
         const g = document.createElementNS(NS, 'use');
         g.setAttribute('href', '#glint');
@@ -997,37 +1239,67 @@
       }
       topField.dataset.built = '1';
     }
+
     const starTotal = hourglassStars.top.length;
     const nTop = Math.round(starTotal * r);
     const nBot = starTotal - nTop;
-    if (hourglassStars.night !== isBreak) {
-      // 休憩中は夜の色（水色・ラベンダー・月の金色）に着がえる
-      hourglassStars.top.concat(hourglassStars.bottom).forEach((u) => u.setAttribute('href', isBreak ? u.dataset.night : u.dataset.day));
-      document.body.classList.toggle('yume-night', isBreak);
-      hourglassStars.night = isBreak;
-    }
-    if (nTop !== hourglassStars.lastTop) {
-      hourglassStars.top.forEach((u, i) => { u.style.display = i < nTop ? '' : 'none'; });
-      hourglassStars.bottom.forEach((u, i) => { u.style.display = i < nBot ? '' : 'none'; });
-      topField.querySelectorAll('.yg-glint-top').forEach((g) => { g.style.display = Number(g.dataset.idx) < nTop ? '' : 'none'; });
-      hourglassStars.lastTop = nTop;
+
+    // 科目変更・休憩切替で星のフレーバー配色をチェンジ
+    if (hourglassStars.flavorKey !== flavor.key) {
+      hourglassStars.top.forEach((u) => {
+        u.setAttribute('href', flavor.gems[Number(u.dataset.slot) % flavor.gems.length]);
+      });
+      hourglassStars.bottom.forEach(({ star }) => {
+        star.setAttribute('href', flavor.gems[Number(star.dataset.slot) % flavor.gems.length]);
+      });
+      svg.classList.add('is-flavor-shift');
+      setTimeout(() => svg.classList.remove('is-flavor-shift'), 680);
+      hourglassStars.flavorKey = flavor.key;
     }
 
-    // ひとつずつ落ちてくる星（3つを時間差で順番に）
+    // 残り時間に応じた空の移ろい（朝焼けピンク→ラベンダー→トワイライト→夜空）
+    updateSkyProgression(r, isBreak);
+
+    if (nTop !== hourglassStars.lastTop) {
+      const prevBot = hourglassStars.lastBot >= 0 ? hourglassStars.lastBot : 0;
+      hourglassStars.top.forEach((u, i) => { u.style.display = i < nTop ? '' : 'none'; });
+      hourglassStars.bottom.forEach(({ wrap, star }, i) => {
+        const visible = i < nBot;
+        wrap.style.display = visible ? '' : 'none';
+        if (visible && i >= prevBot && timer.isRunning && (nBot - prevBot) <= 4) {
+          star.classList.remove('yg-star-pop');
+          void star.getBoundingClientRect();
+          star.classList.add('yg-star-pop');
+          const pos = hourglassStars.bottomPos[i];
+          if (pos) emitLandingSparkle(pos.x, pos.y);
+        }
+      });
+      topField.querySelectorAll('.yg-glint-top').forEach((g) => { g.style.display = Number(g.dataset.idx) < nTop ? '' : 'none'; });
+      hourglassStars.lastTop = nTop;
+      hourglassStars.lastBot = nBot;
+    }
+
+    // ひとつずつ落ちてくる星＋くびれでの星屑きらめき＆着地バウンド
     if (!stream.dataset.built) {
       for (let i = 0; i < 3; i++) {
         const u = document.createElementNS(NS, 'use');
         u.setAttribute('href', pickGem());
         u.setAttribute('class', 'yg-fall yg-fall-one');
-        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 6}px`);
+        u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 7}px`);
         u.style.setProperty('--sx', '0px');
-        u.style.setProperty('--s', '2.4');
-        u.style.setProperty('--spin', `${(i % 2 ? -1 : 1) * 200}deg`);
+        u.style.setProperty('--s', '2.35');
+        u.style.setProperty('--spin', `${(i % 2 ? -1 : 1) * 210}deg`);
         u.style.animationDuration = '2.7s';
         u.style.animationDelay = `${(-i * 0.9).toFixed(2)}s`;
         u.addEventListener('animationiteration', () => {
           u.setAttribute('href', pickGem());
-          u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 6}px`);
+          u.style.setProperty('--dx', `${(Math.random() * 2 - 1) * 7}px`);
+          if (timer.isRunning && hourglassStars.lastTop > 0) {
+            emitWaistSparkles();
+            const curBotIdx = Math.min(Math.max(0, hourglassStars.lastBot), hourglassStars.bottomPos.length - 1);
+            const lp = hourglassStars.bottomPos[curBotIdx];
+            if (lp) emitLandingSparkle(lp.x, lp.y);
+          }
         });
         stream.appendChild(u);
       }
@@ -1042,12 +1314,134 @@
     stage.classList.toggle('is-break', isBreak);
     stage.classList.toggle('is-running', !!timer.isRunning);
 
-    document.getElementById('ygTime').textContent = `${minStr}:${secStr}`;
+    const minEl = document.getElementById('ygMin');
+    const secEl = document.getElementById('ygSec');
+    if (minEl && secEl) {
+      minEl.textContent = minStr;
+      secEl.textContent = secStr;
+    } else {
+      document.getElementById('ygTime').textContent = `${minStr}:${secStr}`;
+    }
+
+    const subjDot = document.getElementById('ygSubjectDot');
+    if (subjDot && selectedExam && selectedExam.color && !isBreak) {
+      subjDot.style.setProperty('--subject-dot-color', selectedExam.color);
+    }
     const subj = document.getElementById('svgSubjectLabel');
     document.getElementById('ygSubject').textContent = isBreak ? '休憩タイム' : (subj ? subj.textContent : '');
     document.getElementById('ygSet').textContent = `${isBreak ? 'BREAK' : 'FOCUS'} · SET ${timer.currentSet}/${timer.totalSets}`;
     const cap = document.getElementById('svgTaskCaption');
     document.getElementById('ygCaption').textContent = cap ? cap.textContent : '';
+  }
+
+  // ==================== STAR BOTTLE COLLECTION ====================
+  const BOTTLE_CAPACITY = 20;
+
+  function populateBottleSvg(groupEl, sessionsList, layout) {
+    if (!groupEl) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const STAR_D = 'M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z';
+    const FALLBACK_COLORS = ['#ffb8dc', '#ffe39a', '#d7c2ff', '#b2e4ff', '#a8ebd2'];
+    groupEl.innerHTML = '';
+    const list = sessionsList.slice(-BOTTLE_CAPACITY);
+    list.forEach((sess, i) => {
+      const row = Math.floor(i / layout.cols);
+      const col = i % layout.cols;
+      const offsetX = (row % 2 === 1) ? layout.dx * 0.48 : 0;
+      const jitterX = (((i * 37) % 7) - 3) * layout.jitter;
+      const jitterY = (((i * 53) % 5) - 2) * layout.jitter;
+      const x = layout.startX + col * layout.dx + offsetX + jitterX;
+      const y = layout.bottomY - row * layout.dy + jitterY;
+      const rot = ((i * 47) % 60) - 30;
+      const colFill = pastelizeColor(sess.examColor || sess.subjectColor) || FALLBACK_COLORS[i % FALLBACK_COLORS.length];
+
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${layout.scale})`);
+
+      const star = document.createElementNS(NS, 'path');
+      star.setAttribute('d', STAR_D);
+      star.setAttribute('fill', colFill);
+      star.setAttribute('stroke', '#ffffff');
+      star.setAttribute('stroke-width', '0.75');
+      star.setAttribute('stroke-linejoin', 'round');
+
+      const hi = document.createElementNS(NS, 'ellipse');
+      hi.setAttribute('cx', '-1.1');
+      hi.setAttribute('cy', '-1.7');
+      hi.setAttribute('rx', '1.0');
+      hi.setAttribute('ry', '0.6');
+      hi.setAttribute('fill', '#ffffff');
+      hi.setAttribute('opacity', '0.92');
+      hi.setAttribute('transform', 'rotate(-30 -1.1 -1.7)');
+
+      g.appendChild(star);
+      g.appendChild(hi);
+      groupEl.appendChild(g);
+    });
+  }
+
+  function renderStarBottles(allSessions, thisWeekMon, todayStr) {
+    const weekSessions = allSessions.filter((s) => s.date >= thisWeekMon && s.date <= todayStr);
+    const weekCount = weekSessions.length;
+    const totalCount = allSessions.length;
+    const fullCount = Math.floor(totalCount / BOTTLE_CAPACITY);
+    const fillPct = Math.min(100, Math.round((weekCount / BOTTLE_CAPACITY) * 100));
+    const isFull = weekCount >= BOTTLE_CAPACITY;
+
+    // 1. タイマー左下のミニ星の小瓶
+    const miniStars = document.getElementById('ygMiniBottleStars');
+    const miniCount = document.getElementById('ygMiniBottleCount');
+    const miniBtn = document.getElementById('ygMiniBottle');
+    if (miniStars) {
+      populateBottleSvg(miniStars, weekSessions, {
+        cols: 4, startX: 20, bottomY: 88, dx: 11.5, dy: 10.5, jitter: 0.6, scale: 1.08
+      });
+    }
+    if (miniCount) miniCount.textContent = `★ ${weekCount}`;
+    if (miniBtn) miniBtn.classList.toggle('is-full', isFull);
+
+    // 2. 分析タブの大きな星の小瓶コレクション
+    const bigStars = document.getElementById('analyticsBottleStars');
+    const bigWrap = document.getElementById('analyticsBottleWrap');
+    if (bigStars) {
+      populateBottleSvg(bigStars, weekSessions, {
+        cols: 5, startX: 44, bottomY: 184, dx: 22.5, dy: 21, jitter: 1.2, scale: 2.15
+      });
+    }
+    if (bigWrap) bigWrap.classList.toggle('is-full', isFull);
+
+    const badge = document.getElementById('bottleWeekBadge');
+    if (badge) badge.textContent = `今週 ${weekCount} / ${BOTTLE_CAPACITY} ★`;
+    const bar = document.getElementById('bottleProgressBar');
+    if (bar) bar.style.width = `${fillPct}%`;
+    const wEl = document.getElementById('bottleWeekCount');
+    if (wEl) wEl.textContent = `${weekCount} ★`;
+    const tEl = document.getElementById('bottleTotalCount');
+    if (tEl) tEl.textContent = `${totalCount} ★`;
+    const fEl = document.getElementById('bottleFullCount');
+    if (fEl) fEl.textContent = `${fullCount} 本`;
+
+    const head = document.getElementById('bottleHeadline');
+    if (head) {
+      if (isFull) {
+        head.textContent = '✨ 今週の星の小瓶がいっぱいになりました！すごい頑張りです！';
+      } else if (weekCount > 0) {
+        head.textContent = `今週 ${weekCount} 個の星が貯まりました（満タンまであと ${BOTTLE_CAPACITY - weekCount} ★）`;
+      } else {
+        head.textContent = '1セット完了するたびに、科目の色の星がチャリンと貯まります';
+      }
+    }
+  }
+
+  function jingleStarBottles() {
+    ['ygMiniBottle', 'analyticsBottleWrap'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('is-jingle');
+      void el.offsetWidth;
+      el.classList.add('is-jingle');
+      setTimeout(() => el.classList.remove('is-jingle'), 700);
+    });
   }
 
   function updateDialVisuals() {
@@ -1200,6 +1594,8 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
+    triggerHourglassFlip();
+    showCharaSpeech(timer.phase === 'break' ? 'ひとやすみしよう☕' : 'さあ集中スタート✦', 2400);
     updateDialVisuals();
   }
 
@@ -1313,6 +1709,7 @@
 
     saveAndSync();
     refreshAllViews();
+    jingleStarBottles();
   }
 
   function handlePhaseTimeUp() {
@@ -1330,6 +1727,8 @@
       const breakMinutes = (isFinalSet && preset.longBreakMin > 0) ? preset.longBreakMin : preset.breakMin;
 
       celebrateStarShower();
+      triggerHourglassFlip();
+      showCharaSpeech('やったね！小瓶に星が1つふえたよ★', 3400);
       triggerNotification(
         `勉強セット ${timer.currentSet}/${timer.totalSets} 完了！`,
         `${preset.focusMin}分の勉強を記録しました。${breakMinutes}分間の休憩に入ります。`
@@ -1350,6 +1749,8 @@
         timer.focusElapsedSec = 0;
         timer.sessionStartClock = null;
 
+        triggerHourglassFlip();
+        showCharaSpeech('つぎのセットもいっしょにがんばろう✦', 3000);
         triggerNotification('休憩終了！', `セット ${timer.currentSet}/${timer.totalSets} の勉強を開始します。`);
         updateDialVisuals();
 
@@ -1401,6 +1802,8 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
+    triggerHourglassFlip();
+    showCharaSpeech(timer.phase === 'break' ? 'ひとやすみしよう☕' : 'さあ集中スタート✦', 2400);
     updateDialVisuals();
   }
 
@@ -1935,6 +2338,7 @@
     renderPeriodBarChart(sessions);
     renderExamBreakdown(sessions);
     renderBookBreakdown(sessions);
+    renderStarBottles(sessions, thisWeekMon, todayStr);
     renderHeatmap(dayTotalsMap);
     renderTimeOfDayChart(sessions);
     renderStudyLogList(sessions);
@@ -2716,7 +3120,7 @@
     document.getElementById('autoFullscreenToggle').checked = !!state.settings.autoFullscreen;
     document.getElementById('autoStartNextToggle').checked = state.settings.autoStartNext !== false;
     document.getElementById('dailyGoalInput').value = state.settings.dailyGoalMinutes || 180;
-    document.getElementById('alarmToneSelect').value = state.settings.alarmTone || 'digital';
+    document.getElementById('alarmToneSelect').value = state.settings.alarmTone || 'musicbox';
     document.getElementById('alarmVolumeRange').value = state.settings.alarmVolume || 80;
     document.getElementById('alarmVolumeLabel').textContent = `${state.settings.alarmVolume || 80}%`;
     syncBgmControls();
@@ -2810,6 +3214,25 @@
     });
 
     // Quick Exam & Book Modals from Timer Tab
+    document.getElementById('ygSubjectBtn')?.addEventListener('click', () => {
+      if (timer.isRunning) return;
+      pendingAutoStartAfterModal = false;
+      openQuickExamModal();
+    });
+    document.getElementById('ygMiniBottle')?.addEventListener('click', () => {
+      playTinyStarChime();
+      jingleStarBottles();
+      switchTab('analytics');
+      setTimeout(() => {
+        document.getElementById('starBottleCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    });
+    document.getElementById('analyticsBottleWrap')?.addEventListener('click', () => {
+      playTinyStarChime();
+      jingleStarBottles();
+      showToast('✨ 小瓶の星がきらめきました！');
+    });
+
     document.getElementById('openExamModalBtn').addEventListener('click', () => {
       pendingAutoStartAfterModal = false;
       openQuickExamModal();
