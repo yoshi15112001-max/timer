@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261216230738" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261216230738" />
+  <link rel="stylesheet" href="./styles.css?v=20261216231734" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261216231734" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -1273,7 +1273,13 @@
           <div class="card-header-row wrap-gap">
             <h3 class="card-title">
               <span class="title-accent gold"></span>
-              🎀 今週の魔法の星の小瓶コレクション
+              <svg class="sanrio-title-icon" viewBox="0 0 28 28" aria-hidden="true">
+                <path d="M14 14 C10 8 3 9 4 15 C5 19 10 18 14 15 Z" fill="#ffb4dc" stroke="#ffffff" stroke-width="1.2"/>
+                <path d="M14 14 C18 8 25 9 24 15 C23 19 18 18 14 15 Z" fill="#ffb4dc" stroke="#ffffff" stroke-width="1.2"/>
+                <path d="M12.5 16 L9.5 23 M15.5 16 L18.5 23" stroke="#f28ec4" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="14" cy="14.5" r="3" fill="#fff0f8" stroke="#ffffff" stroke-width="1.2"/>
+              </svg>
+              今週の魔法の星の小瓶コレクション
             </h3>
             <span class="today-mini-stat" id="bottleWeekBadge">今週 0 / 20 ★</span>
           </div>
@@ -1377,17 +1383,23 @@
           <div class="card-header-row wrap-gap">
             <h3 class="card-title">
               <span class="title-accent purple"></span>
-              🌌 今週のゆめ星座コレクション
+              <svg class="sanrio-title-icon" viewBox="0 0 28 28" aria-hidden="true">
+                <path d="M17 5 A10 10 0 1 0 21 21 A7.8 7.8 0 1 1 17 5 Z" fill="#ffe99c" stroke="#ffffff" stroke-width="1.2"/>
+                <circle cx="17.5" cy="11" r="3.4" fill="#b4e0ff" stroke="#ffffff" stroke-width="1"/>
+                <circle cx="21.5" cy="15" r="3.4" fill="#ffbadc" stroke="#ffffff" stroke-width="1"/>
+                <path d="M9 6 Q9.6 8.5 12 9 Q9.6 9.5 9 12 Q8.4 9.5 6 9 Q8.4 8.5 9 6 Z" fill="#ffffff"/>
+              </svg>
+              今週のゆめ星座コレクション
             </h3>
             <span class="today-mini-stat" id="constellationWeekBadge">0 / 7 ★ 接続</span>
           </div>
           <div class="constellation-body">
             <div class="constellation-sky-stage" id="constellationSkyStage">
               <svg id="analyticsConstellationSvg" class="constellation-svg" viewBox="0 0 360 210" aria-label="今週のゆめ星座"></svg>
-              <span class="constellation-sky-label" id="constellationSkyLabel">🐇 うさぎ座</span>
+              <span class="constellation-sky-label" id="constellationSkyLabel">キティ座</span>
             </div>
             <div class="constellation-info">
-              <div class="constellation-name" id="constellationName">🐇 うさぎ座（ミルキーラビット）</div>
+              <div class="constellation-name" id="constellationName">キティ座（リボンキャット）</div>
               <div class="constellation-headline" id="constellationHeadline">1セット完了するたびに夜空の星が1つずつ光って線でつながります✦</div>
               <div class="bottle-progress-track">
                 <div class="bottle-progress-fill constellation-fill" id="constellationProgressBar" style="width: 0%"></div>
@@ -1883,7 +1895,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261216230738"></script>
-  <script src="./app.js?v=20261216230738"></script>
+  <script src="./xlsx-exporter.js?v=20261216231734"></script>
+  <script src="./app.js?v=20261216231734"></script>
 </body>
 </html>

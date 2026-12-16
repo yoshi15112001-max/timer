@@ -1497,36 +1497,124 @@
     document.getElementById('ygCaption').textContent = cap ? cap.textContent : '';
   }
 
-  // ==================== STAR BOTTLE & WEEKLY CONSTELLATION ====================
+  // ==================== SANRIO-STYLE MINI SVG ICONS & WEEKLY CONSTELLATIONS ====================
   const BOTTLE_CAPACITY = 20;
+
+  const SANRIO_ICONS = {
+    kitty: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
+      + '<path d="M7 13 L6 5 L13 9 Z" fill="#ffffff" stroke="#c89ec8" stroke-width="1.2" stroke-linejoin="round"/>'
+      + '<path d="M25 13 L26 5 L19 9 Z" fill="#ffffff" stroke="#c89ec8" stroke-width="1.2" stroke-linejoin="round"/>'
+      + '<ellipse cx="16" cy="18" rx="11.2" ry="9.2" fill="#ffffff" stroke="#c89ec8" stroke-width="1.2"/>'
+      + '<path d="M21 8.5 C19 6 16.5 6.5 17 9 C17.4 10.5 19.5 10.5 21 9.5 Z" fill="#ff84c2" stroke="#ffffff" stroke-width="0.7"/>'
+      + '<path d="M21 8.5 C23.5 6.8 26.2 7.5 25.5 10 C24.8 11.8 22.4 11 21 9.5 Z" fill="#ff84c2" stroke="#ffffff" stroke-width="0.7"/>'
+      + '<circle cx="21.2" cy="9.2" r="1.8" fill="#ffb8dc" stroke="#ffffff" stroke-width="0.6"/>'
+      + '<circle cx="11.5" cy="18.2" r="1.25" fill="#4f3e6b"/>'
+      + '<circle cx="20.5" cy="18.2" r="1.25" fill="#4f3e6b"/>'
+      + '<ellipse cx="16" cy="20.2" rx="1.6" ry="1.1" fill="#ffd468"/>'
+      + '<path d="M4.2 17 L8.2 17.6 M4.6 20 L8.4 19.8 M27.8 17 L23.8 17.6 M27.4 20 L23.6 19.8" stroke="#b996c4" stroke-width="1" stroke-linecap="round"/>'
+      + '</svg>',
+    mymelody: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
+      + '<path d="M10.5 13 C8.5 5 11.5 2.5 14 4 C15.8 5.2 15.2 9.5 14.5 12 Z" fill="#ffa4d0" stroke="#ffffff" stroke-width="1.1"/>'
+      + '<path d="M18.5 12 C19.8 6 24 4.5 26 7.5 C27 9.2 25.2 12 22.8 11.2 C21.2 10.6 20.5 12.2 19.5 13 Z" fill="#ffa4d0" stroke="#ffffff" stroke-width="1.1"/>'
+      + '<path d="M7.5 19 C7.5 12.5 11.5 9.5 16 9.5 C20.5 9.5 24.5 12.5 24.5 19 C24.5 24.2 21 27 16 27 C11 27 7.5 24.2 7.5 19 Z" fill="#ffa4d0" stroke="#ffffff" stroke-width="1.1"/>'
+      + '<ellipse cx="16" cy="20" rx="6.6" ry="5.4" fill="#ffffff"/>'
+      + '<circle cx="13.2" cy="19.6" r="1.1" fill="#4f3e6b"/>'
+      + '<circle cx="18.8" cy="19.6" r="1.1" fill="#4f3e6b"/>'
+      + '<ellipse cx="16" cy="21.4" rx="1.1" ry="0.8" fill="#ffd978"/>'
+      + '<circle cx="21.5" cy="12.5" r="2.6" fill="#ffffff"/>'
+      + '<circle cx="21.5" cy="12.5" r="1.1" fill="#ffe17d"/>'
+      + '</svg>',
+    cinnamon: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
+      + '<path d="M9.5 15 C4.5 14 1.8 18 3.2 21.8 C4.4 24.5 8.8 23.2 10.6 19.5 Z" fill="#ffffff" stroke="#a6ccf0" stroke-width="1.2"/>'
+      + '<path d="M22.5 15 C27.5 14 30.2 18 28.8 21.8 C27.6 24.5 23.2 23.2 21.4 19.5 Z" fill="#ffffff" stroke="#a6ccf0" stroke-width="1.2"/>'
+      + '<ellipse cx="16" cy="17.5" rx="8.4" ry="7.4" fill="#ffffff" stroke="#a6ccf0" stroke-width="1.2"/>'
+      + '<ellipse cx="12.6" cy="17.8" rx="1.15" ry="1.45" fill="#6ab6f5"/>'
+      + '<ellipse cx="19.4" cy="17.8" rx="1.15" ry="1.45" fill="#6ab6f5"/>'
+      + '<ellipse cx="10.4" cy="19.8" rx="1.7" ry="1" fill="#ffb8da" opacity="0.85"/>'
+      + '<ellipse cx="21.6" cy="19.8" rx="1.7" ry="1" fill="#ffb8da" opacity="0.85"/>'
+      + '<path d="M14.2 19.8 Q15.1 21 16 19.8 Q16.9 21 17.8 19.8" fill="none" stroke="#7c9ac6" stroke-width="1" stroke-linecap="round"/>'
+      + '</svg>',
+    purin: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
+      + '<path d="M8.5 16 C5.2 17 4.4 21.5 6.8 23.2 C8.4 24.2 10 22 10.5 19 Z" fill="#ffe694" stroke="#c89d58" stroke-width="1.1"/>'
+      + '<path d="M23.5 16 C26.8 17 27.6 21.5 25.2 23.2 C23.6 24.2 22 22 21.5 19 Z" fill="#ffe694" stroke="#c89d58" stroke-width="1.1"/>'
+      + '<ellipse cx="16" cy="19" rx="9" ry="7.8" fill="#ffe89c" stroke="#c89d58" stroke-width="1.1"/>'
+      + '<ellipse cx="16" cy="10.8" rx="6.6" ry="3.2" fill="#9a6446" stroke="#7a4c32" stroke-width="1"/>'
+      + '<path d="M16 7.8 L16 5.4" stroke="#7a4c32" stroke-width="1.8" stroke-linecap="round"/>'
+      + '<circle cx="12.5" cy="19" r="1.15" fill="#5e3b28"/>'
+      + '<circle cx="19.5" cy="19" r="1.15" fill="#5e3b28"/>'
+      + '<path d="M14.2 20.6 Q15.1 21.8 16 20.6 Q16.9 21.8 17.8 20.6" fill="none" stroke="#7a4c32" stroke-width="1.05" stroke-linecap="round"/>'
+      + '</svg>',
+    kuromi: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
+      + '<path d="M11 13 L6 4.5 L15 10 Z" fill="#5c4c78" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>'
+      + '<path d="M21 13 L26 4.5 L17 10 Z" fill="#5c4c78" stroke="#ffffff" stroke-width="1" stroke-linejoin="round"/>'
+      + '<circle cx="5.8" cy="4.8" r="2.2" fill="#ff9ed2" stroke="#ffffff" stroke-width="0.8"/>'
+      + '<circle cx="26.2" cy="4.8" r="2.2" fill="#ff9ed2" stroke="#ffffff" stroke-width="0.8"/>'
+      + '<path d="M7.5 19 C7.5 12.8 11.4 9.8 16 9.8 C20.6 9.8 24.5 12.8 24.5 19 C24.5 24 21 26.8 16 26.8 C11 26.8 7.5 24 7.5 19 Z" fill="#5c4c78" stroke="#ffffff" stroke-width="1.1"/>'
+      + '<ellipse cx="16" cy="20.4" rx="6.8" ry="5.1" fill="#ffffff"/>'
+      + '<circle cx="16" cy="13.2" r="2.1" fill="#ff9ed2"/>'
+      + '<circle cx="13.2" cy="20" r="1.1" fill="#463560"/>'
+      + '<circle cx="18.8" cy="20" r="1.1" fill="#463560"/>'
+      + '<ellipse cx="16" cy="21.6" rx="1" ry="0.7" fill="#ff9ed2"/>'
+      + '</svg>',
+    kikilala: '<svg class="sanrio-mini-icon" viewBox="0 0 32 32" aria-hidden="true">'
+      + '<path d="M17 4.5 A11.5 11.5 0 1 0 23 23.5 A8.8 8.8 0 1 1 17 4.5 Z" fill="#fff0a6" stroke="#ffffff" stroke-width="1.2"/>'
+      + '<circle cx="16.5" cy="13.5" r="4.2" fill="#a8dcff" stroke="#ffffff" stroke-width="1"/>'
+      + '<circle cx="16.5" cy="14.5" r="2.6" fill="#fff5ee"/>'
+      + '<circle cx="22.8" cy="16.5" r="4.2" fill="#ffb8dc" stroke="#ffffff" stroke-width="1"/>'
+      + '<circle cx="22.8" cy="17.5" r="2.6" fill="#fff5ee"/>'
+      + '<path d="M10 6 Q10.6 8.5 13 9 Q10.6 9.5 10 12 Q9.4 9.5 7 9 Q9.4 8.5 10 6 Z" fill="#ffffff"/>'
+      + '</svg>'
+  };
+
+  function sanrioIconHtml(key) {
+    return SANRIO_ICONS[key] || '';
+  }
 
   const YUME_CONSTELLATIONS = [
     {
-      id: 'rabbit', emoji: '🐇', name: 'うさぎ座', sub: 'ミルキーラビット',
-      stars: [[112, 42], [136, 72], [166, 36], [156, 82], [202, 110], [244, 130], [166, 158]],
-      edges: [[0, 1], [1, 3], [2, 3], [3, 4], [4, 5], [4, 6], [3, 6]]
+      id: 'kitty', icon: 'kitty', name: 'キティ座', sub: 'リボンキャット',
+      stars: [[126, 46], [110, 108], [138, 160], [222, 160], [250, 108], [234, 46], [180, 68]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]],
+      guide: '<path d="M126 46 L112 96 C106 130 124 162 180 162 C236 162 254 130 248 96 L234 46 L204 68 Q180 62 156 68 Z" fill="rgba(255,232,248,0.12)" stroke="rgba(255,236,252,0.3)" stroke-width="1.4"/>'
+        + '<path d="M226 56 C216 42 200 46 204 58 C207 65 218 63 226 58 Z M226 56 C238 44 254 48 250 60 C247 68 235 64 226 58 Z" fill="rgba(255,176,222,0.28)" stroke="rgba(255,224,244,0.45)" stroke-width="1.1"/>'
+        + '<path d="M84 114 L106 118 M86 130 L108 128 M276 114 L254 118 M274 130 L252 128" stroke="rgba(255,236,252,0.34)" stroke-width="1.2" stroke-linecap="round"/>'
     },
     {
-      id: 'unicorn', emoji: '🦄', name: 'ユニコーン座', sub: 'ゆめユニコーン',
-      stars: [[96, 36], [136, 74], [180, 66], [224, 92], [258, 134], [196, 152], [130, 136]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1], [2, 5]]
+      id: 'mymelody', icon: 'mymelody', name: 'マイメロ座', sub: 'ピンクずきん',
+      stars: [[138, 30], [150, 82], [208, 44], [250, 68], [212, 92], [228, 154], [132, 154]],
+      edges: [[0, 1], [1, 6], [6, 5], [5, 4], [4, 2], [2, 3], [1, 4]],
+      guide: '<path d="M148 82 C130 48 134 24 148 28 C162 32 162 64 160 82 Z" fill="rgba(255,190,228,0.16)" stroke="rgba(255,224,244,0.32)" stroke-width="1.3"/>'
+        + '<path d="M204 82 C206 46 226 36 250 66 C256 74 240 86 218 82 Z" fill="rgba(255,190,228,0.16)" stroke="rgba(255,224,244,0.32)" stroke-width="1.3"/>'
+        + '<ellipse cx="180" cy="124" rx="54" ry="44" fill="rgba(255,212,238,0.13)" stroke="rgba(255,232,248,0.3)" stroke-width="1.3"/>'
     },
     {
-      id: 'ribbon', emoji: '🎀', name: 'リボン座', sub: 'フェアリーリボン',
-      stars: [[92, 66], [88, 138], [180, 102], [268, 66], [272, 138], [142, 168], [218, 168]],
-      edges: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [2, 5], [2, 6]]
+      id: 'cinnamon', icon: 'cinnamon', name: 'シナモン座', sub: 'ふわふわ雲耳',
+      stars: [[54, 134], [104, 88], [146, 72], [214, 72], [256, 88], [306, 134], [180, 154]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [1, 6], [4, 6]],
+      guide: '<path d="M126 98 C86 86 44 108 54 138 C64 160 102 146 124 126 Z" fill="rgba(216,240,255,0.16)" stroke="rgba(232,246,255,0.34)" stroke-width="1.3"/>'
+        + '<path d="M234 98 C274 86 316 108 306 138 C296 160 258 146 236 126 Z" fill="rgba(216,240,255,0.16)" stroke="rgba(232,246,255,0.34)" stroke-width="1.3"/>'
+        + '<ellipse cx="180" cy="112" rx="56" ry="44" fill="rgba(255,255,255,0.13)" stroke="rgba(232,246,255,0.34)" stroke-width="1.3"/>'
     },
     {
-      id: 'tiara', emoji: '👑', name: 'ティアラ座', sub: '星のティアラ',
-      stars: [[82, 148], [106, 74], [144, 112], [180, 44], [216, 112], [254, 74], [278, 148]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [0, 6]]
+      id: 'kuromi', icon: 'kuromi', name: 'クロミ座', sub: '小悪魔ずきん',
+      stars: [[104, 34], [144, 78], [180, 74], [216, 78], [256, 34], [238, 154], [122, 154]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0], [1, 6], [3, 5]],
+      guide: '<path d="M142 80 L104 34 L124 114 Z M218 80 L256 34 L236 114 Z" fill="rgba(218,188,255,0.16)" stroke="rgba(238,214,255,0.34)" stroke-width="1.3"/>'
+        + '<ellipse cx="180" cy="122" rx="56" ry="42" fill="rgba(212,184,255,0.13)" stroke="rgba(238,214,255,0.32)" stroke-width="1.3"/>'
+        + '<circle cx="104" cy="34" r="8" fill="rgba(255,176,222,0.28)"/><circle cx="256" cy="34" r="8" fill="rgba(255,176,222,0.28)"/>'
     },
     {
-      id: 'swan', emoji: '🦢', name: '白鳥座', sub: 'ミルキー白鳥',
-      stars: [[180, 36], [180, 92], [102, 86], [258, 86], [148, 138], [212, 138], [180, 174]],
-      edges: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [4, 6], [5, 6]]
+      id: 'kikilala', icon: 'kikilala', name: 'キキララ座', sub: 'ゆめ双子星',
+      stars: [[130, 44], [98, 102], [126, 156], [192, 168], [254, 136], [168, 92], [212, 102]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [5, 6], [0, 5], [4, 6]],
+      guide: '<path d="M132 42 A72 72 0 1 0 256 136 A56 56 0 1 1 132 42 Z" fill="rgba(255,244,186,0.16)" stroke="rgba(255,246,204,0.34)" stroke-width="1.3"/>'
+        + '<circle cx="168" cy="92" r="18" fill="rgba(176,226,255,0.16)" stroke="rgba(216,242,255,0.32)" stroke-width="1.1"/>'
+        + '<circle cx="212" cy="102" r="18" fill="rgba(255,192,230,0.16)" stroke="rgba(255,224,244,0.32)" stroke-width="1.1"/>'
     }
   ];
+
+  let constellationPreviewIdx = null;
+  let lastConstellationArgs = null;
 
   function getMondayStrForDate(dateStr) {
     if (!dateStr || typeof dateStr !== 'string') return '';
@@ -1558,7 +1646,7 @@
       root.setAttribute('transform', 'translate(540 16) scale(1.02)');
     }
 
-    // 分析カード内は背景の微細な星空を散りばめる
+    // 分析カード内は背景の微細な星空＆うっすら可愛いサンリオキャラのシルエットガイドを表示
     if (!isSkyBg) {
       const bgPts = [
         [26, 28, 1.3], [64, 54, 1.0], [312, 34, 1.4], [334, 88, 1.1], [42, 168, 1.2],
@@ -1574,6 +1662,12 @@
         dot.setAttribute('opacity', '0.55');
         root.appendChild(dot);
       });
+      if (constellation.guide) {
+        const guideG = document.createElementNS(NS, 'g');
+        guideG.setAttribute('class', 'constellation-guide');
+        guideG.innerHTML = constellation.guide;
+        root.appendChild(guideG);
+      }
     }
 
     const total = constellation.stars.length;
@@ -1601,7 +1695,7 @@
         line.setAttribute('stroke', '#ffffff');
         line.setAttribute('stroke-width', '1.2');
         line.setAttribute('stroke-dasharray', '3 5');
-        line.setAttribute('opacity', isSkyBg ? '0.26' : '0.28');
+        line.setAttribute('opacity', isSkyBg ? '0.26' : '0.3');
       }
       root.appendChild(line);
     });
@@ -1665,51 +1759,14 @@
   }
 
   function renderWeeklyConstellation(allSessions, thisWeekMon, weekCount) {
-    const idx = getConstellationIndexForWeek(thisWeekMon);
-    const current = YUME_CONSTELLATIONS[idx];
-    const total = current.stars.length;
-    const lit = Math.min(total, weekCount);
-    const isComplete = lit >= total;
+    lastConstellationArgs = { allSessions, thisWeekMon, weekCount };
+    const weekIdx = getConstellationIndexForWeek(thisWeekMon);
+    const activeIdx = constellationPreviewIdx !== null ? constellationPreviewIdx : weekIdx;
+    const weekConst = YUME_CONSTELLATIONS[weekIdx];
+    const shown = YUME_CONSTELLATIONS[activeIdx];
+    const isShowingWeek = activeIdx === weekIdx;
 
-    // 1. 背景の空に今週の星座を描画
-    const skyEl = document.getElementById('yumeSkyConstellation');
-    if (skyEl) {
-      drawConstellationIntoSvg(skyEl, current, lit, { isSkyBg: true });
-    }
-
-    // 2. 分析タブのゆめ星座カードを描画
-    const cardSvg = document.getElementById('analyticsConstellationSvg');
-    if (cardSvg) {
-      drawConstellationIntoSvg(cardSvg, current, lit, { isSkyBg: false });
-    }
-
-    const stage = document.getElementById('constellationSkyStage');
-    if (stage) stage.classList.toggle('is-complete', isComplete);
-
-    const skyLabel = document.getElementById('constellationSkyLabel');
-    if (skyLabel) skyLabel.textContent = `${current.emoji} ${current.name}`;
-
-    const badge = document.getElementById('constellationWeekBadge');
-    if (badge) badge.textContent = isComplete ? `✨ ${current.name} 完成！` : `${lit} / ${total} ★ 接続`;
-
-    const nameEl = document.getElementById('constellationName');
-    if (nameEl) nameEl.textContent = `${current.emoji} ${current.name}（${current.sub}）`;
-
-    const headEl = document.getElementById('constellationHeadline');
-    if (headEl) {
-      if (isComplete) {
-        headEl.textContent = `✨ 今週の「${current.name}」が完成しました！夜空でキラキラ輝いています♪`;
-      } else if (lit > 0) {
-        headEl.textContent = `${lit} 個の星がつながりました！あと ${total - lit} セットで「${current.name}」が完成します✦`;
-      } else {
-        headEl.textContent = `1セット完了するたびに星が1つずつ光って「${current.name}」がつながります✦`;
-      }
-    }
-
-    const bar = document.getElementById('constellationProgressBar');
-    if (bar) bar.style.width = `${Math.round((lit / total) * 100)}%`;
-
-    // 歴代の完成済み星座を集計してスタンプ棚に表示
+    // 歴代の完成済み星座を集計
     const weekCounts = {};
     allSessions.forEach((s) => {
       const mon = getMondayStrForDate(s.date);
@@ -1721,15 +1778,73 @@
       if (weekCounts[mon] >= c.stars.length) completedIds.add(c.id);
     });
 
+    const weekTotal = weekConst.stars.length;
+    const weekLit = Math.min(weekTotal, weekCount);
+    const shownTotal = shown.stars.length;
+    const shownLit = isShowingWeek ? weekLit : (completedIds.has(shown.id) ? shownTotal : 0);
+    const isComplete = shownLit >= shownTotal;
+
+    // 1. 背景の空には今週のサンリオ星座を描画
+    const skyEl = document.getElementById('yumeSkyConstellation');
+    if (skyEl) {
+      drawConstellationIntoSvg(skyEl, weekConst, weekLit, { isSkyBg: true });
+    }
+
+    // 2. 分析タブのゆめ星座カードを描画（タップで他キャラ星座のプレビューも可）
+    const cardSvg = document.getElementById('analyticsConstellationSvg');
+    if (cardSvg) {
+      drawConstellationIntoSvg(cardSvg, shown, shownLit, { isSkyBg: false });
+    }
+
+    const stage = document.getElementById('constellationSkyStage');
+    if (stage) stage.classList.toggle('is-complete', isComplete);
+
+    const skyLabel = document.getElementById('constellationSkyLabel');
+    if (skyLabel) skyLabel.innerHTML = `${sanrioIconHtml(shown.icon)}<span>${shown.name}</span>`;
+
+    const badge = document.getElementById('constellationWeekBadge');
+    if (badge) badge.textContent = weekLit >= weekTotal ? `✨ ${weekConst.name} 完成！` : `今週 ${weekLit} / ${weekTotal} ★ 接続`;
+
+    const nameEl = document.getElementById('constellationName');
+    if (nameEl) nameEl.innerHTML = `${sanrioIconHtml(shown.icon)}<span>${shown.name}（${shown.sub}）</span>`;
+
+    const headEl = document.getElementById('constellationHeadline');
+    if (headEl) {
+      if (!isShowingWeek) {
+        headEl.textContent = completedIds.has(shown.id)
+          ? `★ 完成済みの「${shown.name}」です♪（今週は「${weekConst.name}」に挑戦中）`
+          : `プレビュー中✦ 週が替わると「${shown.name}」が登場します（今週は「${weekConst.name}」）`;
+      } else if (isComplete) {
+        headEl.textContent = `✨ 今週の「${shown.name}」が完成しました！夜空でキラキラ輝いています♪`;
+      } else if (shownLit > 0) {
+        headEl.textContent = `${shownLit} 個の星がつながりました！あと ${shownTotal - shownLit} セットで「${shown.name}」が完成します✦`;
+      } else {
+        headEl.textContent = `1セット完了するたびに星が1つずつ光って「${shown.name}」がつながります✦`;
+      }
+    }
+
+    const bar = document.getElementById('constellationProgressBar');
+    if (bar) bar.style.width = `${Math.round((weekLit / weekTotal) * 100)}%`;
+
     const shelf = document.getElementById('constellationShelf');
     if (shelf) {
       shelf.innerHTML = YUME_CONSTELLATIONS.map((c, i) => {
-        const isCur = i === idx;
+        const isCur = i === weekIdx;
+        const isSelected = i === activeIdx;
         const isDone = completedIds.has(c.id);
-        const cls = ['constellation-chip', isCur ? 'is-current' : '', isDone ? 'is-done' : ''].filter(Boolean).join(' ');
+        const cls = ['constellation-chip', isCur ? 'is-current' : '', isSelected ? 'is-selected' : '', isDone ? 'is-done' : ''].filter(Boolean).join(' ');
         const mark = isDone ? ' ★' : (isCur ? ' ✦今週' : '');
-        return `<span class="${cls}">${c.emoji} ${c.name}${mark}</span>`;
+        return `<button type="button" class="${cls}" data-cidx="${i}">${sanrioIconHtml(c.icon)}<span>${c.name}${mark}</span></button>`;
       }).join('');
+      shelf.querySelectorAll('.constellation-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextIdx = Number(btn.dataset.cidx);
+          constellationPreviewIdx = nextIdx === weekIdx ? null : nextIdx;
+          if (lastConstellationArgs) {
+            renderWeeklyConstellation(lastConstellationArgs.allSessions, lastConstellationArgs.thisWeekMon, lastConstellationArgs.weekCount);
+          }
+        });
+      });
     }
   }
 
@@ -3092,10 +3207,10 @@
   function renderTimeOfDayChart(sessions) {
     const container = document.getElementById('timeOfDayChart');
     const slots = [
-      { label: '🐶 朝 (5-11時)', sec: 0 },
-      { label: '🐢 昼 (12-16時)', sec: 0 },
-      { label: '🐧 夕方 (17-20時)', sec: 0 },
-      { label: '🐱 夜 (21-4時)', sec: 0 }
+      { icon: 'cinnamon', label: '朝 (5-11時)', sec: 0 },
+      { icon: 'purin',    label: '昼 (12-16時)', sec: 0 },
+      { icon: 'mymelody', label: '夕方 (17-20時)', sec: 0 },
+      { icon: 'kuromi',   label: '夜 (21-4時)', sec: 0 }
     ];
     sessions.forEach((s) => {
       const hr = parseInt((s.startTime || '12:00').split(':')[0], 10);
@@ -3110,7 +3225,7 @@
       const pct = Math.round((sl.sec / maxSec) * 100);
       return `
         <div class="tod-row">
-          <span>${sl.label}</span>
+          <span class="tod-label-sanrio">${sanrioIconHtml(sl.icon)}<span>${sl.label}</span></span>
           <div class="tod-track"><div class="tod-fill" style="width:${pct}%"></div></div>
           <span class="tod-time">${formatJapaneseDuration(sl.sec)}</span>
         </div>

@@ -1686,13 +1686,16 @@ body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
   position: absolute;
   left: 12px;
   bottom: 10px;
-  padding: 3px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px 3px 7px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
   color: #fff6ff;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.48);
   backdrop-filter: blur(6px);
   letter-spacing: 0.04em;
 }
@@ -1704,6 +1707,9 @@ body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
   gap: 10px;
 }
 .constellation-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 1.04rem;
   font-weight: 800;
   color: var(--yume-ink);
@@ -1725,15 +1731,22 @@ body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
 .constellation-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 11px;
+  gap: 5px;
+  padding: 5px 11px 5px 8px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-family: inherit;
+  font-size: 0.76rem;
   font-weight: 700;
   color: #8f77b4;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1.4px solid rgba(226, 194, 244, 0.6);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1.4px solid rgba(226, 194, 244, 0.65);
   box-shadow: 0 2px 8px rgba(190, 148, 228, 0.14);
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+.constellation-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(210, 152, 232, 0.28);
 }
 .constellation-chip.is-current {
   color: #84489c;
@@ -1741,11 +1754,42 @@ body.is-focus-fullscreen .fullscreen-hint { color: #a993c9; }
   border-color: rgba(242, 162, 212, 0.88);
   box-shadow: 0 0 0 1.5px #ffffff inset, 0 5px 14px rgba(224, 146, 214, 0.3);
 }
+.constellation-chip.is-selected {
+  outline: 2px solid rgba(244, 152, 206, 0.72);
+  outline-offset: 1px;
+}
 .constellation-chip.is-done {
   color: #6a4c98;
   background: linear-gradient(135deg, rgba(255, 246, 206, 0.95), rgba(255, 224, 244, 0.94));
   border-color: rgba(244, 204, 142, 0.85);
 }
+
+/* サンリオ風ミニSVGアイコン共通スタイル */
+.sanrio-mini-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 2px rgba(180, 134, 216, 0.24));
+}
+.sanrio-title-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 4px rgba(224, 148, 212, 0.4));
+}
+.constellation-name .sanrio-mini-icon { width: 26px; height: 26px; }
+.constellation-sky-label .sanrio-mini-icon { width: 20px; height: 20px; }
+.tod-label-sanrio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tod-label-sanrio .sanrio-mini-icon { width: 24px; height: 24px; }
 
 .constellation-star-lit {
   animation: constStarGlow 2.4s ease-in-out infinite;
