@@ -17,14 +17,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261216212653" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261216212653" />
+  <link rel="stylesheet" href="./styles.css?v=20261216213531" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261216213531" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
     <div class="yume-bg" id="yumeBg"></div>
+    <div class="yume-aurora">
+      <span class="aurora-ribbon r1"></span>
+      <span class="aurora-ribbon r2"></span>
+      <span class="aurora-ribbon r3"></span>
+    </div>
     <div class="yume-sky-tint" id="yumeSkyTint"></div>
     <div class="yume-sparkles"></div>
+    <div class="yume-sky-magic" id="yumeSkyMagic"></div>
+    <!-- ふんわり幻想的なパステル雲 -->
+    <svg class="yume-clouds yume-clouds-top" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="cloudTopG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
+          <stop offset="65%" stop-color="#fff0f9" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#f3e6ff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M0,0 L1440,0 L1440,86 C1370,115 1295,62 1210,96 C1130,128 1060,55 965,92 C885,122 810,64 720,98 C630,132 555,58 460,94 C375,126 290,54 200,90 C120,122 55,70 0,94 Z" fill="url(#cloudTopG)" />
+    </svg>
+    <svg class="yume-clouds yume-clouds-bottom" viewBox="0 0 1440 280" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="cloudBotG1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#ffeaf6" stop-opacity="0.58" />
+          <stop offset="100%" stop-color="#efe3ff" stop-opacity="0.85" />
+        </linearGradient>
+        <linearGradient id="cloudBotG2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+          <stop offset="55%" stop-color="#fff4fb" stop-opacity="0.82" />
+          <stop offset="100%" stop-color="#e8ecff" stop-opacity="0.9" />
+        </linearGradient>
+      </defs>
+      <path class="cloud-layer-back" d="M0,280 L0,145 C80,95 160,135 245,98 C330,62 415,126 510,88 C610,48 700,118 810,82 C915,48 1005,120 1110,84 C1215,48 1315,112 1440,76 L1440,280 Z" fill="url(#cloudBotG1)" />
+      <path class="cloud-layer-front" d="M0,280 L0,182 C95,128 190,178 295,142 C395,108 485,172 595,136 C710,98 810,168 925,134 C1040,100 1135,168 1250,132 C1340,104 1395,145 1440,126 L1440,280 Z" fill="url(#cloudBotG2)" />
+    </svg>
     <div class="ambient-orb orb-gold"></div>
     <div class="ambient-orb orb-ice"></div>
   </div>
@@ -87,6 +120,33 @@
                 <span class="yume-subject-charm" aria-hidden="true">✦</span>
               </button>
               <div class="hourglass-box">
+                <!-- 砂時計の背後でゆっくり回る幻想的なレース星座ハロー＆ふわふわ雲クッション -->
+                <div class="yume-halo-wrap" aria-hidden="true">
+                  <svg class="yume-halo-svg" viewBox="0 0 320 320">
+                    <defs>
+                      <linearGradient id="haloGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                        <stop offset="35%" stop-color="#ffcce8" stop-opacity="0.85" />
+                        <stop offset="70%" stop-color="#d7c2ff" stop-opacity="0.85" />
+                        <stop offset="100%" stop-color="#b6e3ff" stop-opacity="0.95" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="160" cy="160" r="144" fill="none" stroke="url(#haloGrad)" stroke-width="1.4" stroke-dasharray="3 8" stroke-linecap="round" opacity="0.85" />
+                    <circle cx="160" cy="160" r="130" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1 10" stroke-linecap="round" opacity="0.72" />
+                    <circle cx="160" cy="160" r="114" fill="none" stroke="url(#haloGrad)" stroke-width="0.9" opacity="0.52" />
+                    <!-- ハロー上のきらめく小星 -->
+                    <path d="M160 8 Q161 15 168 16 Q161 17 160 24 Q159 17 152 16 Q159 15 160 8Z" fill="#ffffff" />
+                    <path d="M160 296 Q161 303 168 304 Q161 305 160 312 Q159 305 152 304 Q159 303 160 296Z" fill="#ffe6f5" />
+                    <path d="M16 152 Q17 159 24 160 Q17 161 16 168 Q15 161 8 160 Q15 159 16 152Z" fill="#e6dcff" />
+                    <path d="M304 152 Q305 159 312 160 Q305 161 304 168 Q303 161 296 160 Q303 159 304 152Z" fill="#d9f0ff" />
+                    <circle cx="58" cy="58" r="3" fill="#ffffff" opacity="0.9" />
+                    <circle cx="262" cy="58" r="2.6" fill="#fff0b8" opacity="0.9" />
+                    <circle cx="58" cy="262" r="2.6" fill="#d6ecff" opacity="0.9" />
+                    <circle cx="262" cy="262" r="3" fill="#ffd6ec" opacity="0.9" />
+                  </svg>
+                </div>
+                <div class="yume-cloud-cushion" aria-hidden="true"></div>
+
                 <!-- 今週の星の小瓶（左下ミニコレクション） -->
                 <button type="button" class="yume-mini-bottle" id="ygMiniBottle" title="今週あつめた星の小瓶（タップで詳細を見る）" aria-label="今週あつめた星の小瓶">
                   <svg class="mini-bottle-svg" viewBox="0 0 76 104" aria-hidden="true">
@@ -1331,7 +1391,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261216212653"></script>
-  <script src="./app.js?v=20261216212653"></script>
+  <script src="./xlsx-exporter.js?v=20261216213531"></script>
+  <script src="./app.js?v=20261216213531"></script>
 </body>
 </html>

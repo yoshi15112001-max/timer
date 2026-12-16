@@ -1044,6 +1044,103 @@
     });
   }
 
+  // ==================== YUME DREAMY SKY MAGIC & TAP STARDUST ====================
+  function initYumeSkyMagic() {
+    const host = document.getElementById('yumeSkyMagic');
+    if (!host || host.dataset.built) return;
+    host.dataset.built = '1';
+
+    const frag = document.createDocumentFragment();
+    const bokehColors = [
+      'rgba(255, 206, 236, 0.62)',
+      'rgba(222, 198, 255, 0.58)',
+      'rgba(196, 232, 255, 0.58)',
+      'rgba(255, 240, 192, 0.56)',
+      'rgba(255, 224, 244, 0.60)'
+    ];
+    for (let i = 0; i < 14; i++) {
+      const orb = document.createElement('span');
+      orb.className = 'yume-bokeh';
+      const size = 14 + ((i * 11) % 29);
+      const dur = 11 + ((i * 3.1) % 9);
+      orb.style.width = `${size}px`;
+      orb.style.height = `${size}px`;
+      orb.style.left = `${4 + ((i * 7.3 + (i % 3) * 5) % 92)}%`;
+      orb.style.top = `${14 + ((i * 13.7) % 78)}%`;
+      orb.style.setProperty('--bk-col', bokehColors[i % bokehColors.length]);
+      orb.style.setProperty('--dur', `${dur.toFixed(1)}s`);
+      orb.style.setProperty('--delay', `${(-((i * 1.9) % dur)).toFixed(1)}s`);
+      orb.style.setProperty('--op', (0.42 + (i % 4) * 0.08).toFixed(2));
+      orb.style.setProperty('--dx', `${((i % 2 === 0 ? 1 : -1) * (10 + (i * 5) % 18))}px`);
+      frag.appendChild(orb);
+    }
+
+    const starGlyphs = ['✦', '✧', '★', '♡', '✦', '✧'];
+    const starColors = ['#ffffff', '#ffe0f2', '#e8dbff', '#daf0ff', '#fff4c6'];
+    for (let i = 0; i < 18; i++) {
+      const mote = document.createElement('span');
+      mote.className = 'yume-star-mote';
+      mote.textContent = starGlyphs[i % starGlyphs.length];
+      const dur = 2.6 + ((i * 0.47) % 2.6);
+      mote.style.left = `${3 + ((i * 5.9 + (i % 4) * 3.2) % 93)}%`;
+      mote.style.top = `${5 + ((i * 9.3 + (i % 3) * 4.5) % 85)}%`;
+      mote.style.fontSize = `${9 + ((i * 3) % 9)}px`;
+      mote.style.setProperty('--sm-col', starColors[i % starColors.length]);
+      mote.style.setProperty('--dur', `${dur.toFixed(1)}s`);
+      mote.style.setProperty('--delay', `${(-((i * 0.73) % dur)).toFixed(2)}s`);
+      frag.appendChild(mote);
+    }
+
+    const shooters = [
+      { left: '10%', top: '11%', dur: '11s', delay: '1.8s' },
+      { left: '46%', top: '7%', dur: '14s', delay: '6.5s' },
+      { left: '26%', top: '23%', dur: '17s', delay: '12.2s' }
+    ];
+    shooters.forEach((s) => {
+      const sh = document.createElement('span');
+      sh.className = 'yume-shooting-star';
+      sh.style.left = s.left;
+      sh.style.top = s.top;
+      sh.style.setProperty('--dur', s.dur);
+      sh.style.setProperty('--delay', s.delay);
+      frag.appendChild(sh);
+    });
+
+    host.appendChild(frag);
+  }
+
+  function bindYumeTapStardust() {
+    if (!document.body || document.body.dataset.yumeTapBound) return;
+    document.body.dataset.yumeTapBound = '1';
+    const glyphs = ['✦', '✧', '♡', '★'];
+    const colors = ['#ff9fd2', '#c8a8ff', '#92d2ff', '#ffe08a', '#ffffff'];
+    let lastTapAt = 0;
+
+    document.addEventListener('pointerdown', (e) => {
+      if (typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return;
+      if (e.target && e.target.closest && e.target.closest('#ygCharaWrap')) return;
+      const now = Date.now();
+      if (now - lastTapAt < 140) return;
+      lastTapAt = now;
+
+      for (let i = 0; i < 3; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'yume-tap-mote';
+        sp.textContent = glyphs[(now + i) % glyphs.length];
+        sp.style.left = `${e.clientX}px`;
+        sp.style.top = `${e.clientY}px`;
+        sp.style.fontSize = `${11 + (i % 3) * 2}px`;
+        sp.style.color = colors[(now + i * 2) % colors.length];
+        const tx = ((i - 1) * 18) + Math.round((Math.random() - 0.5) * 16);
+        const ty = -(18 + Math.round(Math.random() * 26));
+        sp.style.setProperty('--tx', `${tx}px`);
+        sp.style.setProperty('--ty', `${ty}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 820);
+      }
+    }, { passive: true });
+  }
+
   // ==================== YUME HOURGLASS & MAGIC STAR PHYSICS ====================
   const hourglassStars = {
     top: [],
@@ -3602,6 +3699,8 @@
   }
 
   function init() {
+    initYumeSkyMagic();
+    bindYumeTapStardust();
     initDualRingDial();
     bindEvents();
     loadPresetIntoTimer(true);
