@@ -1430,15 +1430,265 @@
     document.getElementById('ygCaption').textContent = cap ? cap.textContent : '';
   }
 
-  // ==================== STAR BOTTLE COLLECTION ====================
+  // ==================== STAR BOTTLE & WEEKLY CONSTELLATION ====================
   const BOTTLE_CAPACITY = 20;
+
+  const YUME_CONSTELLATIONS = [
+    {
+      id: 'rabbit', emoji: '🐇', name: 'うさぎ座', sub: 'ミルキーラビット',
+      stars: [[112, 42], [136, 72], [166, 36], [156, 82], [202, 110], [244, 130], [166, 158]],
+      edges: [[0, 1], [1, 3], [2, 3], [3, 4], [4, 5], [4, 6], [3, 6]]
+    },
+    {
+      id: 'unicorn', emoji: '🦄', name: 'ユニコーン座', sub: 'ゆめユニコーン',
+      stars: [[96, 36], [136, 74], [180, 66], [224, 92], [258, 134], [196, 152], [130, 136]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 1], [2, 5]]
+    },
+    {
+      id: 'ribbon', emoji: '🎀', name: 'リボン座', sub: 'フェアリーリボン',
+      stars: [[92, 66], [88, 138], [180, 102], [268, 66], [272, 138], [142, 168], [218, 168]],
+      edges: [[0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4], [2, 5], [2, 6]]
+    },
+    {
+      id: 'tiara', emoji: '👑', name: 'ティアラ座', sub: '星のティアラ',
+      stars: [[82, 148], [106, 74], [144, 112], [180, 44], [216, 112], [254, 74], [278, 148]],
+      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [0, 6]]
+    },
+    {
+      id: 'swan', emoji: '🦢', name: '白鳥座', sub: 'ミルキー白鳥',
+      stars: [[180, 36], [180, 92], [102, 86], [258, 86], [148, 138], [212, 138], [180, 174]],
+      edges: [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [4, 6], [5, 6]]
+    }
+  ];
+
+  function getMondayStrForDate(dateStr) {
+    if (!dateStr || typeof dateStr !== 'string') return '';
+    const parts = dateStr.split('-').map(Number);
+    if (parts.length !== 3) return '';
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const day = d.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    d.setDate(d.getDate() + diff);
+    return formatLocalDate(d);
+  }
+
+  function getConstellationIndexForWeek(mondayStr) {
+    const parts = (mondayStr || '').split('-').map(Number);
+    if (parts.length !== 3) return 0;
+    const ms = Date.UTC(parts[0], parts[1] - 1, parts[2]) - Date.UTC(2024, 0, 1);
+    const weeks = Math.floor(ms / (7 * 86400000));
+    return ((weeks % YUME_CONSTELLATIONS.length) + YUME_CONSTELLATIONS.length) % YUME_CONSTELLATIONS.length;
+  }
+
+  function drawConstellationIntoSvg(svgEl, constellation, litCount, opts) {
+    if (!svgEl) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const isSkyBg = !!(opts && opts.isSkyBg);
+    svgEl.innerHTML = '';
+
+    const root = document.createElementNS(NS, 'g');
+    if (isSkyBg) {
+      root.setAttribute('transform', 'translate(540 16) scale(1.02)');
+    }
+
+    // 分析カード内は背景の微細な星空を散りばめる
+    if (!isSkyBg) {
+      const bgPts = [
+        [26, 28, 1.3], [64, 54, 1.0], [312, 34, 1.4], [334, 88, 1.1], [42, 168, 1.2],
+        [324, 172, 1.3], [218, 26, 1.0], [150, 188, 1.1], [286, 184, 1.0], [52, 112, 1.2],
+        [308, 128, 1.1], [126, 22, 1.2], [244, 44, 1.1], [86, 186, 1.0]
+      ];
+      bgPts.forEach(([x, y, r], idx) => {
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', String(x));
+        dot.setAttribute('cy', String(y));
+        dot.setAttribute('r', String(r));
+        dot.setAttribute('fill', idx % 3 === 0 ? '#ffe0f4' : (idx % 3 === 1 ? '#ffffff' : '#d8ecff'));
+        dot.setAttribute('opacity', '0.55');
+        root.appendChild(dot);
+      });
+    }
+
+    const total = constellation.stars.length;
+    const clampedLit = Math.min(total, Math.max(0, litCount));
+
+    // 星座のライン（未点灯は淡い点線、両方点灯したら光る線）
+    constellation.edges.forEach(([a, b]) => {
+      const [x1, y1] = constellation.stars[a];
+      const [x2, y2] = constellation.stars[b];
+      const bothLit = a < clampedLit && b < clampedLit;
+
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', String(x1));
+      line.setAttribute('y1', String(y1));
+      line.setAttribute('x2', String(x2));
+      line.setAttribute('y2', String(y2));
+      line.setAttribute('stroke-linecap', 'round');
+
+      if (bothLit) {
+        line.setAttribute('stroke', isSkyBg ? '#fff7d4' : '#ffe8f8');
+        line.setAttribute('stroke-width', isSkyBg ? '2.2' : '2.4');
+        line.setAttribute('opacity', isSkyBg ? '0.92' : '0.95');
+        if (isSkyBg) line.setAttribute('filter', 'url(#ySoftGlow)');
+      } else {
+        line.setAttribute('stroke', '#ffffff');
+        line.setAttribute('stroke-width', '1.2');
+        line.setAttribute('stroke-dasharray', '3 5');
+        line.setAttribute('opacity', isSkyBg ? '0.26' : '0.28');
+      }
+      root.appendChild(line);
+    });
+
+    // 星（点灯済みは輝く4芒星＋ハロー、次の星は脈動リング、未点灯は淡い点）
+    const starColors = ['#fff7c4', '#ffd8f0', '#ffffff', '#d8f0ff', '#ffe2f2', '#fff4c2', '#e4d6ff'];
+    constellation.stars.forEach(([x, y], i) => {
+      const isLit = i < clampedLit;
+      const isNext = i === clampedLit && clampedLit < total;
+
+      if (isLit) {
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('cx', String(x));
+        halo.setAttribute('cy', String(y));
+        halo.setAttribute('r', isSkyBg ? '11' : '12');
+        halo.setAttribute('fill', starColors[i % starColors.length]);
+        halo.setAttribute('opacity', isSkyBg ? '0.28' : '0.32');
+        root.appendChild(halo);
+
+        const flare = document.createElementNS(NS, 'path');
+        const sz = isSkyBg ? 9.5 : 10.5;
+        flare.setAttribute('d', `M ${x} ${y - sz} Q ${x + 1.6} ${y - 1.6} ${x + sz} ${y} Q ${x + 1.6} ${y + 1.6} ${x} ${y + sz} Q ${x - 1.6} ${y + 1.6} ${x - sz} ${y} Q ${x - 1.6} ${y - 1.6} ${x} ${y - sz} Z`);
+        flare.setAttribute('fill', '#ffffff');
+        flare.setAttribute('stroke', starColors[i % starColors.length]);
+        flare.setAttribute('stroke-width', '0.8');
+        flare.setAttribute('class', 'constellation-star-lit');
+        flare.style.animationDelay = `${(i * 0.35).toFixed(2)}s`;
+        if (isSkyBg) flare.setAttribute('filter', 'url(#ySoftGlow)');
+        root.appendChild(flare);
+      } else if (isNext) {
+        const ring = document.createElementNS(NS, 'circle');
+        ring.setAttribute('cx', String(x));
+        ring.setAttribute('cy', String(y));
+        ring.setAttribute('r', isSkyBg ? '7' : '8');
+        ring.setAttribute('fill', 'none');
+        ring.setAttribute('stroke', '#ffe2f6');
+        ring.setAttribute('stroke-width', '1.4');
+        ring.setAttribute('stroke-dasharray', '2 3');
+        ring.setAttribute('class', 'constellation-star-next');
+        root.appendChild(ring);
+
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', String(x));
+        dot.setAttribute('cy', String(y));
+        dot.setAttribute('r', '3.2');
+        dot.setAttribute('fill', '#ffffff');
+        dot.setAttribute('opacity', '0.82');
+        root.appendChild(dot);
+      } else {
+        const dot = document.createElementNS(NS, 'circle');
+        dot.setAttribute('cx', String(x));
+        dot.setAttribute('cy', String(y));
+        dot.setAttribute('r', '2.5');
+        dot.setAttribute('fill', '#ffffff');
+        dot.setAttribute('opacity', isSkyBg ? '0.32' : '0.36');
+        root.appendChild(dot);
+      }
+    });
+
+    svgEl.appendChild(root);
+  }
+
+  function renderWeeklyConstellation(allSessions, thisWeekMon, weekCount) {
+    const idx = getConstellationIndexForWeek(thisWeekMon);
+    const current = YUME_CONSTELLATIONS[idx];
+    const total = current.stars.length;
+    const lit = Math.min(total, weekCount);
+    const isComplete = lit >= total;
+
+    // 1. 背景の空に今週の星座を描画
+    const skyEl = document.getElementById('yumeSkyConstellation');
+    if (skyEl) {
+      drawConstellationIntoSvg(skyEl, current, lit, { isSkyBg: true });
+    }
+
+    // 2. 分析タブのゆめ星座カードを描画
+    const cardSvg = document.getElementById('analyticsConstellationSvg');
+    if (cardSvg) {
+      drawConstellationIntoSvg(cardSvg, current, lit, { isSkyBg: false });
+    }
+
+    const stage = document.getElementById('constellationSkyStage');
+    if (stage) stage.classList.toggle('is-complete', isComplete);
+
+    const skyLabel = document.getElementById('constellationSkyLabel');
+    if (skyLabel) skyLabel.textContent = `${current.emoji} ${current.name}`;
+
+    const badge = document.getElementById('constellationWeekBadge');
+    if (badge) badge.textContent = isComplete ? `✨ ${current.name} 完成！` : `${lit} / ${total} ★ 接続`;
+
+    const nameEl = document.getElementById('constellationName');
+    if (nameEl) nameEl.textContent = `${current.emoji} ${current.name}（${current.sub}）`;
+
+    const headEl = document.getElementById('constellationHeadline');
+    if (headEl) {
+      if (isComplete) {
+        headEl.textContent = `✨ 今週の「${current.name}」が完成しました！夜空でキラキラ輝いています♪`;
+      } else if (lit > 0) {
+        headEl.textContent = `${lit} 個の星がつながりました！あと ${total - lit} セットで「${current.name}」が完成します✦`;
+      } else {
+        headEl.textContent = `1セット完了するたびに星が1つずつ光って「${current.name}」がつながります✦`;
+      }
+    }
+
+    const bar = document.getElementById('constellationProgressBar');
+    if (bar) bar.style.width = `${Math.round((lit / total) * 100)}%`;
+
+    // 歴代の完成済み星座を集計してスタンプ棚に表示
+    const weekCounts = {};
+    allSessions.forEach((s) => {
+      const mon = getMondayStrForDate(s.date);
+      if (mon) weekCounts[mon] = (weekCounts[mon] || 0) + 1;
+    });
+    const completedIds = new Set();
+    Object.keys(weekCounts).forEach((mon) => {
+      const c = YUME_CONSTELLATIONS[getConstellationIndexForWeek(mon)];
+      if (weekCounts[mon] >= c.stars.length) completedIds.add(c.id);
+    });
+
+    const shelf = document.getElementById('constellationShelf');
+    if (shelf) {
+      shelf.innerHTML = YUME_CONSTELLATIONS.map((c, i) => {
+        const isCur = i === idx;
+        const isDone = completedIds.has(c.id);
+        const cls = ['constellation-chip', isCur ? 'is-current' : '', isDone ? 'is-done' : ''].filter(Boolean).join(' ');
+        const mark = isDone ? ' ★' : (isCur ? ' ✦今週' : '');
+        return `<span class="${cls}">${c.emoji} ${c.name}${mark}</span>`;
+      }).join('');
+    }
+  }
 
   function populateBottleSvg(groupEl, sessionsList, layout) {
     if (!groupEl) return;
     const NS = 'http://www.w3.org/2000/svg';
     const STAR_D = 'M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z';
+    const SPARK_D = 'M0 -3.2 Q0.5 -0.5 3.2 0 Q0.5 0.5 0 3.2 Q-0.5 0.5 -3.2 0 Q-0.5 -0.5 0 -3.2 Z';
     const FALLBACK_COLORS = ['#ffb8dc', '#ffe39a', '#d7c2ff', '#b2e4ff', '#a8ebd2'];
     groupEl.innerHTML = '';
+
+    // 瓶の中のふんわり星屑ダスト（0個のときも可愛くきらめく）
+    const ambientDust = [
+      [layout.startX + layout.dx * 0.6, layout.bottomY - layout.dy * 1.4, 0.55],
+      [layout.startX + layout.dx * 2.2, layout.bottomY - layout.dy * 2.1, 0.45],
+      [layout.startX + layout.dx * 1.4, layout.bottomY - layout.dy * 0.4, 0.5]
+    ];
+    ambientDust.forEach(([dx, dy, op]) => {
+      const sp = document.createElementNS(NS, 'path');
+      sp.setAttribute('d', SPARK_D);
+      sp.setAttribute('fill', '#ffffff');
+      sp.setAttribute('opacity', String(op));
+      sp.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${(layout.scale * 0.58).toFixed(2)})`);
+      groupEl.appendChild(sp);
+    });
+
     const list = sessionsList.slice(-BOTTLE_CAPACITY);
     list.forEach((sess, i) => {
       const row = Math.floor(i / layout.cols);
@@ -1458,21 +1708,31 @@
       star.setAttribute('d', STAR_D);
       star.setAttribute('fill', colFill);
       star.setAttribute('stroke', '#ffffff');
-      star.setAttribute('stroke-width', '0.75');
+      star.setAttribute('stroke-width', '0.85');
       star.setAttribute('stroke-linejoin', 'round');
 
       const hi = document.createElementNS(NS, 'ellipse');
       hi.setAttribute('cx', '-1.1');
       hi.setAttribute('cy', '-1.7');
-      hi.setAttribute('rx', '1.0');
-      hi.setAttribute('ry', '0.6');
+      hi.setAttribute('rx', '1.1');
+      hi.setAttribute('ry', '0.65');
       hi.setAttribute('fill', '#ffffff');
-      hi.setAttribute('opacity', '0.92');
+      hi.setAttribute('opacity', '0.94');
       hi.setAttribute('transform', 'rotate(-30 -1.1 -1.7)');
 
       g.appendChild(star);
       g.appendChild(hi);
       groupEl.appendChild(g);
+
+      // 3個ごとに小さなキラキラ4芒星を添える
+      if (i % 3 === 1) {
+        const sp = document.createElementNS(NS, 'path');
+        sp.setAttribute('d', SPARK_D);
+        sp.setAttribute('fill', '#ffffff');
+        sp.setAttribute('opacity', '0.92');
+        sp.setAttribute('transform', `translate(${(x + layout.dx * 0.28).toFixed(1)} ${(y - layout.dy * 0.25).toFixed(1)}) scale(${(layout.scale * 0.45).toFixed(2)})`);
+        groupEl.appendChild(sp);
+      }
     });
   }
 
@@ -1484,24 +1744,24 @@
     const fillPct = Math.min(100, Math.round((weekCount / BOTTLE_CAPACITY) * 100));
     const isFull = weekCount >= BOTTLE_CAPACITY;
 
-    // 1. タイマー左下のミニ星の小瓶
+    // 1. タイマー左下のミニ魔法の星の小瓶
     const miniStars = document.getElementById('ygMiniBottleStars');
     const miniCount = document.getElementById('ygMiniBottleCount');
     const miniBtn = document.getElementById('ygMiniBottle');
     if (miniStars) {
       populateBottleSvg(miniStars, weekSessions, {
-        cols: 4, startX: 20, bottomY: 88, dx: 11.5, dy: 10.5, jitter: 0.6, scale: 1.08
+        cols: 4, startX: 25, bottomY: 96, dx: 12.2, dy: 10.6, jitter: 0.65, scale: 1.15
       });
     }
     if (miniCount) miniCount.textContent = `★ ${weekCount}`;
     if (miniBtn) miniBtn.classList.toggle('is-full', isFull);
 
-    // 2. 分析タブの大きな星の小瓶コレクション
+    // 2. 分析タブの大きな魔法の星の小瓶コレクション
     const bigStars = document.getElementById('analyticsBottleStars');
     const bigWrap = document.getElementById('analyticsBottleWrap');
     if (bigStars) {
       populateBottleSvg(bigStars, weekSessions, {
-        cols: 5, startX: 44, bottomY: 184, dx: 22.5, dy: 21, jitter: 1.2, scale: 2.15
+        cols: 5, startX: 55, bottomY: 214, dx: 24, dy: 22.5, jitter: 1.4, scale: 2.3
       });
     }
     if (bigWrap) bigWrap.classList.toggle('is-full', isFull);
@@ -1527,6 +1787,9 @@
         head.textContent = '1セット完了するたびに、科目の色の星がチャリンと貯まります';
       }
     }
+
+    // 3. 今週のゆめ星座コレクション（背景の夜空＋分析タブ）も同期更新
+    renderWeeklyConstellation(allSessions, thisWeekMon, weekCount);
   }
 
   function jingleStarBottles() {

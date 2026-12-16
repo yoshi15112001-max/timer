@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261216215033" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261216215033" />
+  <link rel="stylesheet" href="./styles.css?v=20261216220055" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261216220055" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -81,6 +81,8 @@
         <path d="M 1188 215 Q 1190 226 1201 228 Q 1190 230 1188 241 Q 1186 230 1175 228 Q 1186 226 1188 215 Z" />
         <path d="M 720 68 Q 722 79 733 81 Q 722 83 720 94 Q 718 83 707 81 Q 718 79 720 68 Z" fill="#fff7d4" />
       </g>
+      <!-- 勉強するほど星がつながる「今週のゆめ星座」 -->
+      <g id="yumeSkyConstellation" class="yume-sky-constellation"></g>
     </svg>
     <div class="yume-sparkles"></div>
     <div class="yume-sky-magic" id="yumeSkyMagic"></div>
@@ -214,7 +216,38 @@
                 <span class="yume-subject-charm" aria-hidden="true">✦</span>
               </button>
               <div class="hourglass-box">
-                <!-- 砂時計の背後でゆっくり回る幻想的なレース星座ハロー＆ふわふわ雲クッション -->
+                <!-- 集中中にふんわり広がるオーロラオーラ＆天使の羽 -->
+                <div class="yume-focus-aura" aria-hidden="true"></div>
+                <svg class="yume-angel-wings" viewBox="0 0 380 220" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wingGradL" x1="1" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                      <stop offset="52%" stop-color="#ffe2f4" stop-opacity="0.78" />
+                      <stop offset="100%" stop-color="#d8c8ff" stop-opacity="0.45" />
+                    </linearGradient>
+                    <linearGradient id="wingGradR" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+                      <stop offset="52%" stop-color="#ffe2f4" stop-opacity="0.78" />
+                      <stop offset="100%" stop-color="#c4e4ff" stop-opacity="0.45" />
+                    </linearGradient>
+                  </defs>
+                  <!-- 左のふんわり天使の羽 -->
+                  <g class="yume-wing-left">
+                    <path d="M 164 118 C 128 70 68 30 22 44 C 46 66 64 82 88 92 C 56 84 28 84 12 98 C 44 114 70 118 98 122 C 66 124 44 134 32 150 C 66 154 98 148 134 138 C 110 152 94 166 86 180 C 120 174 146 156 168 136 Z" fill="url(#wingGradL)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M 152 118 C 118 82 76 58 46 64 M 144 124 C 106 106 68 100 38 104 M 140 132 C 106 132 76 136 56 144" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.82" />
+                    <path d="M 28 32 Q 29.5 39 36 40.5 Q 29.5 42 28 49 Q 26.5 42 20 40.5 Q 26.5 39 28 32 Z" fill="#ffffff" opacity="0.92" />
+                    <circle cx="44" cy="166" r="2.6" fill="#ffe0f2" opacity="0.9" />
+                  </g>
+                  <!-- 右のふんわり天使の羽 -->
+                  <g class="yume-wing-right">
+                    <path d="M 216 118 C 252 70 312 30 358 44 C 334 66 316 82 292 92 C 324 84 352 84 368 98 C 336 114 310 118 282 122 C 314 124 336 134 348 150 C 314 154 282 148 246 138 C 270 152 286 166 294 180 C 260 174 234 156 212 136 Z" fill="url(#wingGradR)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M 228 118 C 262 82 304 58 334 64 M 236 124 C 274 106 312 100 342 104 M 240 132 C 274 132 304 136 324 144" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" opacity="0.82" />
+                    <path d="M 352 32 Q 353.5 39 360 40.5 Q 353.5 42 352 49 Q 350.5 42 344 40.5 Q 350.5 39 352 32 Z" fill="#ffffff" opacity="0.92" />
+                    <circle cx="336" cy="166" r="2.6" fill="#d4ecff" opacity="0.9" />
+                  </g>
+                </svg>
+
+                <!-- 砂時計の背後でふんわり光るレースハロー＆雲クッション -->
                 <div class="yume-halo-wrap" aria-hidden="true">
                   <svg class="yume-halo-svg" viewBox="0 0 320 320">
                     <defs>
@@ -241,39 +274,66 @@
                 </div>
                 <div class="yume-cloud-cushion" aria-hidden="true"></div>
 
-                <!-- 今週の星の小瓶（左下ミニコレクション） -->
+                <!-- 今週の魔法の星の小瓶（左下ミニコレクション：香水瓶＆星クリスタル栓＆ふわリボン） -->
                 <button type="button" class="yume-mini-bottle" id="ygMiniBottle" title="今週あつめた星の小瓶（タップで詳細を見る）" aria-label="今週あつめた星の小瓶">
-                  <svg class="mini-bottle-svg" viewBox="0 0 76 104" aria-hidden="true">
+                  <svg class="mini-bottle-svg" viewBox="0 0 88 118" aria-hidden="true">
                     <defs>
-                      <linearGradient id="mbCork" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stop-color="#f3d6c8" />
-                        <stop offset="45%" stop-color="#ffeadd" />
-                        <stop offset="100%" stop-color="#d8ad9c" />
+                      <linearGradient id="mbStarCap" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="35%" stop-color="#fff0b8" />
+                        <stop offset="72%" stop-color="#ffc2e4" />
+                        <stop offset="100%" stop-color="#d4baff" />
+                      </linearGradient>
+                      <linearGradient id="mbCollar" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#f7d0df" />
+                        <stop offset="50%" stop-color="#fff8fc" />
+                        <stop offset="100%" stop-color="#e2c2f5" />
                       </linearGradient>
                       <linearGradient id="mbGlass" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
-                        <stop offset="50%" stop-color="#f8ebff" stop-opacity="0.34" />
-                        <stop offset="100%" stop-color="#e3d2ff" stop-opacity="0.56" />
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
+                        <stop offset="45%" stop-color="#ffeaf8" stop-opacity="0.48" />
+                        <stop offset="100%" stop-color="#dfd0ff" stop-opacity="0.68" />
+                      </linearGradient>
+                      <linearGradient id="mbRibbon" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffd0ea" />
+                        <stop offset="55%" stop-color="#ff9fd2" />
+                        <stop offset="100%" stop-color="#e599e8" />
                       </linearGradient>
                       <clipPath id="mbClip">
-                        <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" />
+                        <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" />
                       </clipPath>
                     </defs>
-                    <ellipse cx="38" cy="99" rx="22" ry="3.5" fill="#b48bc6" opacity="0.24" />
-                    <!-- コルク栓 -->
-                    <rect x="29" y="13" width="18" height="14" rx="4" fill="url(#mbCork)" stroke="#ffffff" stroke-width="1.2" />
-                    <path d="M 26 26 H 50 C 52 26 52 32 49 32 H 27 C 24 32 24 26 26 26 Z" fill="#fff3f9" stroke="#e4b3d4" stroke-width="1.3" />
-                    <!-- 小瓶のガラス背景 -->
-                    <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" fill="url(#mbGlass)" />
+                    <!-- 足元のふんわり影 -->
+                    <ellipse cx="44" cy="111" rx="24" ry="4" fill="#c092d8" opacity="0.28" />
+                    <!-- きらめく星クリスタル栓 -->
+                    <path d="M 44 4 L 48.2 13.8 L 58.6 15.2 L 50.8 22.4 L 52.8 32.2 L 44 27.2 L 35.2 32.2 L 37.2 22.4 L 29.4 15.2 L 39.8 13.8 Z" fill="url(#mbStarCap)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M 44 9 L 46 15 L 44 18 L 42 15 Z" fill="#ffffff" opacity="0.88" />
+                    <!-- パール＆ローズゴールドの瓶口リング -->
+                    <rect x="33" y="34" width="22" height="8" rx="4" fill="url(#mbCollar)" stroke="#ffffff" stroke-width="1.3" />
+                    <circle cx="37" cy="38" r="1.5" fill="#ffffff" />
+                    <circle cx="44" cy="38" r="1.6" fill="#ffe6f4" />
+                    <circle cx="51" cy="38" r="1.5" fill="#ffffff" />
+                    <!-- ぷっくり香水瓶のガラス本体 -->
+                    <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" fill="url(#mbGlass)" />
                     <!-- 貯まった星たち -->
                     <g id="ygMiniBottleStars" clip-path="url(#mbClip)"></g>
-                    <!-- 小瓶の輪郭とハイライト -->
-                    <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" fill="none" stroke="#ffffff" stroke-width="2" />
-                    <path d="M 27 32 L 27 40 C 14 45 10 56 10 71 C 10 88 18 96 38 96 C 58 96 66 88 66 71 C 66 56 62 45 49 40 L 49 32 Z" fill="none" stroke="#dcb9e8" stroke-width="1" opacity="0.8" />
-                    <path d="M 18 56 C 15 64 16 76 22 85" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.78" />
-                    <!-- ネックのリボン -->
-                    <path d="M 26 35 Q 38 39 50 35" fill="none" stroke="#f5a3cc" stroke-width="2.6" stroke-linecap="round" />
-                    <circle cx="38" cy="37.5" r="2.6" fill="#ffd9ec" stroke="#ffffff" stroke-width="0.9" />
+                    <!-- ガラスの二重輪郭＆パールレース帯＆ハートハイライト -->
+                    <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" fill="none" stroke="#ffffff" stroke-width="2.4" />
+                    <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" fill="none" stroke="#e4b2e6" stroke-width="1.1" opacity="0.9" />
+                    <path d="M 18 86 Q 44 98 70 86" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity="0.88" />
+                    <path d="M 22 65 C 19 74 21 85 28 93" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.85" />
+                    <!-- ハートのキラッと反射 -->
+                    <path d="M 62 66 C 62 64 59 63 58.5 65.5 C 58 63 55 64 55 66 C 55 68.4 58.5 70.6 58.5 70.6 C 58.5 70.6 62 68.4 62 66 Z" fill="#ffffff" opacity="0.86" />
+                    <!-- ふわふわツインリボン＆揺れる星チャーム -->
+                    <path d="M 44 45 C 36 37 22 39 24 47 C 26 53 37 51 44 46 Z" fill="url(#mbRibbon)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                    <path d="M 44 45 C 52 37 66 39 64 47 C 62 53 51 51 44 46 Z" fill="url(#mbRibbon)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+                    <path d="M 42 47 C 37 54 34 61 31 65 M 46 47 C 51 54 54 61 57 65" fill="none" stroke="#ff9fd2" stroke-width="2.6" stroke-linecap="round" />
+                    <circle cx="44" cy="46" r="4.2" fill="#ffe6f4" stroke="#ffffff" stroke-width="1.3" />
+                    <line x1="44" y1="50" x2="44" y2="57" stroke="#ffffff" stroke-width="1" />
+                    <path d="M 44 55 L 45.3 58 L 48.5 58.4 L 46.1 60.5 L 46.8 63.6 L 44 62 L 41.2 63.6 L 41.9 60.5 L 39.5 58.4 L 42.7 58 Z" fill="#fff2ad" stroke="#ffffff" stroke-width="0.7" />
+                    <!-- 周りのちいさなキラキラ -->
+                    <path d="M 14 26 Q 15 30 19 31 Q 15 32 14 36 Q 13 32 9 31 Q 13 30 14 26 Z" fill="#ffffff" opacity="0.92" />
+                    <path d="M 74 28 Q 75 31 78 32 Q 75 33 74 36 Q 73 33 70 32 Q 73 31 74 28 Z" fill="#fff4c4" opacity="0.92" />
                   </svg>
                   <span class="mini-bottle-count" id="ygMiniBottleCount">★ 0</span>
                 </button>
@@ -928,28 +988,34 @@
           </div>
         </div>
 
-        <!-- Insights Row: Star Bottle Collection + Heatmap + Time of Day -->
+        <!-- Insights Row: Star Bottle Collection + Weekly Constellation + Heatmap + Time of Day -->
         <div class="glass-card star-bottle-card" id="starBottleCard">
           <div class="card-header-row wrap-gap">
             <h3 class="card-title">
               <span class="title-accent gold"></span>
-              🍬 今週の星の小瓶コレクション
+              🎀 今週の魔法の星の小瓶コレクション
             </h3>
             <span class="today-mini-stat" id="bottleWeekBadge">今週 0 / 20 ★</span>
           </div>
           <div class="star-bottle-body">
             <div class="star-bottle-stage" id="analyticsBottleWrap" role="button" title="タップすると星がきらめきます">
-              <svg class="big-bottle-svg" viewBox="0 0 180 215" aria-label="今週あつめた星の小瓶">
+              <svg class="big-bottle-svg" viewBox="0 0 210 250" aria-label="今週あつめた星の小瓶">
                 <defs>
-                  <linearGradient id="bbCork" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#edd0c2" />
-                    <stop offset="45%" stop-color="#ffefe4" />
-                    <stop offset="100%" stop-color="#d4a693" />
+                  <linearGradient id="bbStarCap" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" />
+                    <stop offset="32%" stop-color="#fff0b6" />
+                    <stop offset="68%" stop-color="#ffc2e4" />
+                    <stop offset="100%" stop-color="#d2b6ff" />
+                  </linearGradient>
+                  <linearGradient id="bbCollar" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#f7cde0" />
+                    <stop offset="50%" stop-color="#fff9fd" />
+                    <stop offset="100%" stop-color="#e0c0f6" />
                   </linearGradient>
                   <linearGradient id="bbGlass" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
-                    <stop offset="45%" stop-color="#f9efff" stop-opacity="0.32" />
-                    <stop offset="100%" stop-color="#e3d5ff" stop-opacity="0.55" />
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.86" />
+                    <stop offset="46%" stop-color="#ffeaf8" stop-opacity="0.46" />
+                    <stop offset="100%" stop-color="#ded0ff" stop-opacity="0.68" />
                   </linearGradient>
                   <linearGradient id="bbRainbow" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#ffb3dc" />
@@ -957,23 +1023,49 @@
                     <stop offset="66%" stop-color="#9fe6ff" />
                     <stop offset="100%" stop-color="#fff0a8" />
                   </linearGradient>
+                  <linearGradient id="bbRibbon" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffd2ec" />
+                    <stop offset="55%" stop-color="#ff9fd2" />
+                    <stop offset="100%" stop-color="#e49be8" />
+                  </linearGradient>
                   <clipPath id="bbClip">
-                    <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" />
+                    <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" />
                   </clipPath>
                 </defs>
-                <ellipse cx="90" cy="206" rx="54" ry="7" fill="#b48bc6" opacity="0.22" />
-                <rect x="69" y="20" width="42" height="32" rx="8" fill="url(#bbCork)" stroke="#ffffff" stroke-width="2" />
-                <path d="M 61 50 H 119 C 123 50 123 62 117 62 H 63 C 57 62 57 50 61 50 Z" fill="#fff5fb" stroke="#e4b3d4" stroke-width="2.2" />
-                <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" fill="url(#bbGlass)" />
+                <!-- 足元のふんわりパステル雲影 -->
+                <ellipse cx="105" cy="240" rx="60" ry="8" fill="#c294da" opacity="0.26" />
+                <!-- 星型クリスタル栓 -->
+                <path d="M 105 10 L 114.2 31 L 136.8 34 L 120 49.4 L 124.2 70.6 L 105 60 L 85.8 70.6 L 90 49.4 L 73.2 34 L 95.8 31 Z" fill="url(#bbStarCap)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" />
+                <path d="M 105 19 L 110 34 L 105 42 L 100 34 Z" fill="#ffffff" opacity="0.88" />
+                <!-- パール付き瓶口リング -->
+                <rect x="78" y="72" width="54" height="16" rx="8" fill="url(#bbCollar)" stroke="#ffffff" stroke-width="2.2" />
+                <circle cx="88" cy="80" r="2.8" fill="#ffffff" />
+                <circle cx="105" cy="80" r="3.2" fill="#ffe6f5" />
+                <circle cx="122" cy="80" r="2.8" fill="#ffffff" />
+                <!-- 香水瓶のガラス本体 -->
+                <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" fill="url(#bbGlass)" />
+                <!-- 貯まった星たち -->
                 <g id="analyticsBottleStars" clip-path="url(#bbClip)"></g>
-                <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" fill="none" stroke="#ffffff" stroke-width="3.5" />
-                <path d="M 65 62 L 65 78 C 34 89 24 114 24 146 C 24 184 42 200 90 200 C 138 200 156 184 156 146 C 156 114 146 89 115 78 L 115 62 Z" fill="none" stroke="#d8b3e8" stroke-width="1.5" opacity="0.85" />
-                <path d="M 42 114 C 35 134 38 160 52 178" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" opacity="0.75" />
-                <path d="M 139 118 C 144 138 141 158 130 174" fill="none" stroke="url(#bbRainbow)" stroke-width="4" stroke-linecap="round" opacity="0.52" />
-                <!-- 小瓶のリボン -->
-                <path d="M 62 71 Q 90 79 118 71" fill="none" stroke="#f5a3cc" stroke-width="5" stroke-linecap="round" />
-                <path d="M 90 75 L 77 91 M 90 75 L 103 91" fill="none" stroke="#f5a3cc" stroke-width="3.2" stroke-linecap="round" />
-                <circle cx="90" cy="75" r="5.5" fill="#ffe0f0" stroke="#ffffff" stroke-width="1.6" />
+                <!-- 二重ガラス輪郭＆パールレース帯＆ハイライト -->
+                <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" fill="none" stroke="#ffffff" stroke-width="4" />
+                <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" fill="none" stroke="#dfaee6" stroke-width="1.8" opacity="0.92" />
+                <path d="M 46 186 Q 105 212 164 186" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="1.5 8" stroke-linecap="round" opacity="0.9" />
+                <path d="M 54 138 C 47 158 51 182 66 200" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.82" />
+                <path d="M 157 142 C 162 162 158 182 146 198" fill="none" stroke="url(#bbRainbow)" stroke-width="4.5" stroke-linecap="round" opacity="0.6" />
+                <!-- ハート型の光反射 -->
+                <path d="M 148 138 C 148 133 141 131 140 136.5 C 139 131 132 133 132 138 C 132 143.5 140 148.5 140 148.5 C 140 148.5 148 143.5 148 138 Z" fill="#ffffff" opacity="0.88" />
+                <!-- ふわふわツインシルクのリボン＆星チャーム -->
+                <path d="M 105 95 C 88 78 58 82 62 99 C 66 112 90 108 105 98 Z" fill="url(#bbRibbon)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M 105 95 C 122 78 152 82 148 99 C 144 112 120 108 105 98 Z" fill="url(#bbRibbon)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+                <path d="M 99 101 C 88 115 80 129 73 138 M 111 101 C 122 115 130 129 137 138" fill="none" stroke="#ff9ed2" stroke-width="5.5" stroke-linecap="round" />
+                <path d="M 99 101 C 88 115 80 129 73 138 M 111 101 C 122 115 130 129 137 138" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2 5" stroke-linecap="round" opacity="0.85" />
+                <circle cx="105" cy="98" r="8.5" fill="#ffe6f4" stroke="#ffffff" stroke-width="2.4" />
+                <line x1="105" y1="106" x2="105" y2="120" stroke="#ffffff" stroke-width="1.8" />
+                <path d="M 105 117 L 107.8 123.5 L 114.6 124.4 L 109.5 129 L 110.9 135.8 L 105 132.4 L 99.1 135.8 L 100.5 129 L 95.4 124.4 L 102.2 123.5 Z" fill="#fff2ad" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
+                <!-- 周囲のきらめき星 -->
+                <path d="M 38 54 Q 40 62 48 64 Q 40 66 38 74 Q 36 66 28 64 Q 36 62 38 54 Z" fill="#ffffff" opacity="0.94" />
+                <path d="M 174 58 Q 176 64 182 66 Q 176 68 174 74 Q 172 68 166 66 Q 172 64 174 58 Z" fill="#fff4c4" opacity="0.95" />
+                <circle cx="164" cy="40" r="3" fill="#ffd4ec" opacity="0.9" />
               </svg>
             </div>
             <div class="star-bottle-info">
@@ -996,6 +1088,32 @@
                 </div>
               </div>
               <p class="bottle-tip">※ 1週間で20セット完了すると小瓶がいっぱいになります（小瓶をタップすると星がきらめきます♪）</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Dreamy Constellation Collection Card -->
+        <div class="glass-card constellation-card" id="constellationCard">
+          <div class="card-header-row wrap-gap">
+            <h3 class="card-title">
+              <span class="title-accent purple"></span>
+              🌌 今週のゆめ星座コレクション
+            </h3>
+            <span class="today-mini-stat" id="constellationWeekBadge">0 / 7 ★ 接続</span>
+          </div>
+          <div class="constellation-body">
+            <div class="constellation-sky-stage" id="constellationSkyStage">
+              <svg id="analyticsConstellationSvg" class="constellation-svg" viewBox="0 0 360 210" aria-label="今週のゆめ星座"></svg>
+              <span class="constellation-sky-label" id="constellationSkyLabel">🐇 うさぎ座</span>
+            </div>
+            <div class="constellation-info">
+              <div class="constellation-name" id="constellationName">🐇 うさぎ座（ミルキーラビット）</div>
+              <div class="constellation-headline" id="constellationHeadline">1セット完了するたびに夜空の星が1つずつ光って線でつながります✦</div>
+              <div class="bottle-progress-track">
+                <div class="bottle-progress-fill constellation-fill" id="constellationProgressBar" style="width: 0%"></div>
+              </div>
+              <div class="constellation-shelf" id="constellationShelf"></div>
+              <p class="bottle-tip">※ 毎週あたらしい星座に切り替わり、タイマー画面の空にも同じ星座が浮かび上がります♪</p>
             </div>
           </div>
         </div>
@@ -1485,7 +1603,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261216215033"></script>
-  <script src="./app.js?v=20261216215033"></script>
+  <script src="./xlsx-exporter.js?v=20261216220055"></script>
+  <script src="./app.js?v=20261216220055"></script>
 </body>
 </html>
