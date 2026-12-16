@@ -1120,6 +1120,33 @@
       frag.appendChild(sh);
     });
 
+    // 空をひらひら舞うパステル蝶々（5羽）
+    const skyButterflies = [
+      { left: '12%', top: '30%', size: 26, c1: '#ffd0ec', c2: '#e2ccff', dur: '16s', delay: '-2s', dx: '52px' },
+      { left: '78%', top: '24%', size: 22, c1: '#cceaff', c2: '#ffd4ec', dur: '19s', delay: '-7s', dx: '-48px' },
+      { left: '22%', top: '68%', size: 18, c1: '#fff4be', c2: '#ffd0ec', dur: '15s', delay: '-11s', dx: '42px' },
+      { left: '84%', top: '62%', size: 24, c1: '#e4ccff', c2: '#cceaff', dur: '21s', delay: '-4s', dx: '-44px' },
+      { left: '48%', top: '16%', size: 16, c1: '#ffffff', c2: '#ffd8f0', dur: '17s', delay: '-9s', dx: '36px' }
+    ];
+    skyButterflies.forEach((b) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'yume-sky-butterfly';
+      wrap.style.left = b.left;
+      wrap.style.top = b.top;
+      wrap.style.width = `${b.size}px`;
+      wrap.style.setProperty('--dur', b.dur);
+      wrap.style.setProperty('--delay', b.delay);
+      wrap.style.setProperty('--dx', b.dx);
+      wrap.innerHTML = `<svg viewBox="-22 -16 44 34" aria-hidden="true">`
+        + `<path d="M 0 0 C -8 -14 -20 -12 -18 -2 C -16 4 -8 4 0 1 Z" fill="${b.c1}" stroke="#ffffff" stroke-width="1.2" opacity="0.92"/>`
+        + `<path d="M 0 1 C -10 2 -14 10 -8 13 C -3 15 0 8 0 2 Z" fill="${b.c2}" stroke="#ffffff" stroke-width="1" opacity="0.9"/>`
+        + `<path d="M 0 0 C 8 -14 20 -12 18 -2 C 16 4 8 4 0 1 Z" fill="${b.c1}" stroke="#ffffff" stroke-width="1.2" opacity="0.92"/>`
+        + `<path d="M 0 1 C 10 2 14 10 8 13 C 3 15 0 8 0 2 Z" fill="${b.c2}" stroke="#ffffff" stroke-width="1" opacity="0.9"/>`
+        + `<ellipse cx="0" cy="2" rx="1.4" ry="5.2" fill="#ffffff"/>`
+        + `</svg>`;
+      frag.appendChild(wrap);
+    });
+
     host.appendChild(frag);
   }
 
