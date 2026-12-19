@@ -63,12 +63,12 @@ html, body {
 .yume-bg {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(88% 58% at 14% 12%, rgba(164, 146, 255, 0.72), transparent 62%),
-    radial-gradient(82% 55% at 88% 16%, rgba(154, 210, 255, 0.72), transparent 60%),
-    radial-gradient(92% 62% at 50% 48%, rgba(255, 186, 228, 0.78), transparent 66%),
-    radial-gradient(85% 58% at 80% 88%, rgba(196, 172, 255, 0.78), transparent 64%),
-    radial-gradient(85% 58% at 16% 86%, rgba(255, 206, 232, 0.76), transparent 64%),
+  background-color: #dfbefc;
+  background-image:
+    radial-gradient(88% 58% at 14% 12%, rgba(164, 146, 255, 0.34), transparent 62%),
+    radial-gradient(82% 55% at 88% 16%, rgba(154, 210, 255, 0.32), transparent 60%),
+    radial-gradient(92% 62% at 50% 48%, rgba(255, 198, 232, 0.34), transparent 66%),
+    url('./theme/bg.jpg?v=24'),
     linear-gradient(175deg, #c6b8ff 0%, #dfbefc 26%, #f9c2e6 56%, #ffd8ee 78%, #d4e4ff 100%);
   background-size: cover;
   background-position: center;

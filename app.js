@@ -888,7 +888,7 @@
   const YUME_COMPANION_PRESETS = {
     moon: {
       name: 'お月さまキキララ',
-      src: './theme/chara.png',
+      src: './theme/chara.png?v=24',
       medallion: false,
       greet: 'いっしょに星をあつめよう★',
       focus: ['いっしょにがんばろう★', 'いい調子だよ♪', 'えらいね♡', '星があつまってきたよ✦', 'ファイト〜！✧'],
@@ -1014,7 +1014,7 @@
         wrap.setAttribute('aria-label', 'おともキャラ（タップするとぴょんと跳ねます）');
         charaEl.classList.remove('is-medallion');
         charaEl.onerror = () => wrap.classList.add('hidden');
-        charaEl.src = customChara || './theme/chara.png';
+        charaEl.src = customChara || './theme/chara.png?v=24';
       }
     }
     syncCompanionPickerUI();
@@ -3486,8 +3486,8 @@
     const container = document.getElementById('timeOfDayChart');
     const slots = [
       { icon: 'cinnamon', label: '朝 (5-11時)', sec: 0 },
-      { icon: 'kikilala', label: '昼 (12-16時)', sec: 0 },
-      { icon: 'mymelody', label: '夕方 (17-20時)', sec: 0 },
+      { icon: 'mymelody', label: '昼 (12-16時)', sec: 0 },
+      { icon: 'kikilala', label: '夕方 (17-20時)', sec: 0 },
       { icon: 'kuromi',   label: '夜 (21-4時)', sec: 0 }
     ];
     sessions.forEach((s) => {

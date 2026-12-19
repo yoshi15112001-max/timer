@@ -1,10 +1,11 @@
-const CACHE_NAME = 'timer-pwa-20261219155519';
+const CACHE_NAME = 'timer-pwa-20261219161502';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './theme-yume.css',
   './theme/bg.jpg',
+  './theme/bow.png',
   './theme/bow.webp',
   './theme/chara.png',
   './theme/kuromi.jpg',
