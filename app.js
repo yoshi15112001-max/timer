@@ -708,8 +708,6 @@
 
   function syncBgmControls() {
     const type = state.settings.bgmType || 'off';
-    const quick = document.getElementById('bgmQuickSelect');
-    if (quick) quick.value = type;
     const sel = document.getElementById('bgmTypeSelect');
     if (sel) sel.value = type;
     const vol = Number(state.settings.bgmVolume ?? 60);
@@ -1048,7 +1046,7 @@
       const now = Date.now();
       if (now - lastTouchEnd <= 320) {
         const t = e.target;
-        const tappable = t && t.closest && t.closest('button, a, input, select, textarea, label, [role="button"], #ygCharaWrap, .yume-mini-bottle, .star-bottle-stage');
+        const tappable = t && t.closest && t.closest('button, a, input, select, textarea, label, [role="button"], #ygCharaWrap');
         if (tappable) {
           // ボタンなどは2回目のタップも効くようにしつつ、ズームだけ止める
           e.preventDefault();
@@ -1623,7 +1621,6 @@
   }
 
   // ==================== DREAMY WATERCOLOR SANRIO ART & AUTO-IMAGE SUPPORT ====================
-  const BOTTLE_CAPACITY = 20;
 
   // Nano Banana 生成の高鮮明ゆめかわ5キャラ（すべて theme/ フォルダ内に800x800保存済み）
   const SANRIO_IMG_SRCS = {
@@ -2126,155 +2123,8 @@
     }
   }
 
-  function populateBottleSvg(groupEl, sessionsList, layout) {
-    if (!groupEl) return;
-    const NS = 'http://www.w3.org/2000/svg';
-    const STAR_D = 'M0.00 -5.00 L1.59 -2.18 L4.76 -1.55 L2.57 0.83 L2.94 4.05 L0.00 2.70 L-2.94 4.05 L-2.57 0.83 L-4.76 -1.55 L-1.59 -2.18Z';
-    const SPARK_D = 'M0 -3.2 Q0.5 -0.5 3.2 0 Q0.5 0.5 0 3.2 Q-0.5 0.5 -3.2 0 Q-0.5 -0.5 0 -3.2 Z';
-    const FALLBACK_COLORS = ['#ffb8dc', '#ffe39a', '#d7c2ff', '#b2e4ff', '#a8ebd2'];
-    groupEl.innerHTML = '';
-
-    // 瓶の中のふんわり星屑ダスト（0個のときも可愛くきらめく）
-    const ambientDust = [
-      [layout.startX + layout.dx * 0.6, layout.bottomY - layout.dy * 1.4, 0.55],
-      [layout.startX + layout.dx * 2.2, layout.bottomY - layout.dy * 2.1, 0.45],
-      [layout.startX + layout.dx * 1.4, layout.bottomY - layout.dy * 0.4, 0.5]
-    ];
-    ambientDust.forEach(([dx, dy, op]) => {
-      const sp = document.createElementNS(NS, 'path');
-      sp.setAttribute('d', SPARK_D);
-      sp.setAttribute('fill', '#ffffff');
-      sp.setAttribute('opacity', String(op));
-      sp.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)}) scale(${(layout.scale * 0.58).toFixed(2)})`);
-      groupEl.appendChild(sp);
-    });
-
-    const sizeFactors = [1.15, 0.72, 0.94, 0.58, 1.08, 0.78, 0.54, 0.96];
-    const list = sessionsList.slice(-BOTTLE_CAPACITY);
-    list.forEach((sess, i) => {
-      const row = Math.floor(i / layout.cols);
-      const col = i % layout.cols;
-      const offsetX = (row % 2 === 1) ? layout.dx * 0.48 : 0;
-      const jitterX = (((i * 37) % 7) - 3) * layout.jitter;
-      const jitterY = (((i * 53) % 5) - 2) * layout.jitter;
-      const x = layout.startX + col * layout.dx + offsetX + jitterX;
-      const y = layout.bottomY - row * layout.dy + jitterY;
-      const rot = ((i * 47) % 60) - 30;
-      const sc = layout.scale * sizeFactors[i % sizeFactors.length];
-      const colFill = pastelizeColor(sess.examColor || sess.subjectColor) || FALLBACK_COLORS[i % FALLBACK_COLORS.length];
-
-      const g = document.createElementNS(NS, 'g');
-      g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${sc.toFixed(2)})`);
-
-      const star = document.createElementNS(NS, 'path');
-      star.setAttribute('d', STAR_D);
-      star.setAttribute('fill', colFill);
-      star.setAttribute('stroke', '#ffffff');
-      star.setAttribute('stroke-width', '0.85');
-      star.setAttribute('stroke-linejoin', 'round');
-
-      const hi = document.createElementNS(NS, 'ellipse');
-      hi.setAttribute('cx', '-1.1');
-      hi.setAttribute('cy', '-1.7');
-      hi.setAttribute('rx', '1.1');
-      hi.setAttribute('ry', '0.65');
-      hi.setAttribute('fill', '#ffffff');
-      hi.setAttribute('opacity', '0.94');
-      hi.setAttribute('transform', 'rotate(-30 -1.1 -1.7)');
-
-      g.appendChild(star);
-      g.appendChild(hi);
-      groupEl.appendChild(g);
-
-      // 隙間にちいさなこんぺいとうミニ星＆キラキラを添える
-      if (i % 2 === 0) {
-        const mini = document.createElementNS(NS, 'path');
-        mini.setAttribute('d', STAR_D);
-        mini.setAttribute('fill', FALLBACK_COLORS[(i + 2) % FALLBACK_COLORS.length]);
-        mini.setAttribute('stroke', '#ffffff');
-        mini.setAttribute('stroke-width', '0.9');
-        mini.setAttribute('transform', `translate(${(x + layout.dx * 0.34).toFixed(1)} ${(y - layout.dy * 0.24).toFixed(1)}) rotate(${rot + 25}) scale(${(layout.scale * 0.42).toFixed(2)})`);
-        groupEl.appendChild(mini);
-      }
-      if (i % 3 === 1) {
-        const sp = document.createElementNS(NS, 'path');
-        sp.setAttribute('d', SPARK_D);
-        sp.setAttribute('fill', '#ffffff');
-        sp.setAttribute('opacity', '0.92');
-        sp.setAttribute('transform', `translate(${(x - layout.dx * 0.24).toFixed(1)} ${(y - layout.dy * 0.28).toFixed(1)}) scale(${(layout.scale * 0.45).toFixed(2)})`);
-        groupEl.appendChild(sp);
-      }
-    });
-  }
-
-  function renderStarBottles(allSessions, thisWeekMon, todayStr) {
-    const weekSessions = allSessions.filter((s) => s.date >= thisWeekMon && s.date <= todayStr);
-    const weekCount = weekSessions.length;
-    const totalCount = allSessions.length;
-    const fullCount = Math.floor(totalCount / BOTTLE_CAPACITY);
-    const fillPct = Math.min(100, Math.round((weekCount / BOTTLE_CAPACITY) * 100));
-    const isFull = weekCount >= BOTTLE_CAPACITY;
-
-    // 1. タイマー左下のミニ魔法の星の小瓶
-    const miniStars = document.getElementById('ygMiniBottleStars');
-    const miniCount = document.getElementById('ygMiniBottleCount');
-    const miniBtn = document.getElementById('ygMiniBottle');
-    if (miniStars) {
-      populateBottleSvg(miniStars, weekSessions, {
-        cols: 4, startX: 25, bottomY: 96, dx: 12.2, dy: 10.6, jitter: 0.65, scale: 1.15
-      });
-    }
-    if (miniCount) miniCount.textContent = `★ ${weekCount}`;
-    if (miniBtn) miniBtn.classList.toggle('is-full', isFull);
-
-    // 2. 分析タブの大きな魔法の星の小瓶コレクション
-    const bigStars = document.getElementById('analyticsBottleStars');
-    const bigWrap = document.getElementById('analyticsBottleWrap');
-    if (bigStars) {
-      populateBottleSvg(bigStars, weekSessions, {
-        cols: 5, startX: 55, bottomY: 214, dx: 24, dy: 22.5, jitter: 1.4, scale: 2.3
-      });
-    }
-    if (bigWrap) bigWrap.classList.toggle('is-full', isFull);
-
-    const badge = document.getElementById('bottleWeekBadge');
-    if (badge) badge.textContent = `今週 ${weekCount} / ${BOTTLE_CAPACITY} ★`;
-    const bar = document.getElementById('bottleProgressBar');
-    if (bar) bar.style.width = `${fillPct}%`;
-    const wEl = document.getElementById('bottleWeekCount');
-    if (wEl) wEl.textContent = `${weekCount} ★`;
-    const tEl = document.getElementById('bottleTotalCount');
-    if (tEl) tEl.textContent = `${totalCount} ★`;
-    const fEl = document.getElementById('bottleFullCount');
-    if (fEl) fEl.textContent = `${fullCount} 本`;
-
-    const head = document.getElementById('bottleHeadline');
-    if (head) {
-      if (isFull) {
-        head.textContent = '✨ 今週の星の小瓶がいっぱいになりました！すごい頑張りです！';
-      } else if (weekCount > 0) {
-        head.textContent = `今週 ${weekCount} 個の星が貯まりました（満タンまであと ${BOTTLE_CAPACITY - weekCount} ★）`;
-      } else {
-        head.textContent = '1セット完了するたびに、科目の色の星がチャリンと貯まります';
-      }
-    }
-
-    // 3. 今週のゆめ星座コレクション（背景の夜空＋分析タブ）も同期更新
-    renderWeeklyConstellation(allSessions, thisWeekMon, weekCount);
-  }
-
-  function jingleStarBottles() {
-    ['ygMiniBottle', 'analyticsBottleWrap'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('is-jingle');
-      void el.offsetWidth;
-      el.classList.add('is-jingle');
-      setTimeout(() => el.classList.remove('is-jingle'), 700);
-    });
-  }
-
   function updateDialVisuals() {
+    saveTimerSnapshot();
     syncBgm();
     const rem = Math.max(0, timer.remainingSec);
     const mins = Math.floor(rem / 60);
@@ -2464,13 +2314,19 @@
     updateDialVisuals();
   }
 
+  // 画面を閉じている間に終了時刻を過ぎても、終了後の時間は勉強時間に数えない
+  function addFocusElapsedUntil(now) {
+    const until = timer.phaseEndTimeMs ? Math.min(now, timer.phaseEndTimeMs) : now;
+    if (timer.phase === 'focus' && timer.lastTickMs) {
+      timer.focusElapsedSec += Math.max(0, until - timer.lastTickMs) / 1000;
+    }
+    timer.lastTickMs = now;
+  }
+
   function syncElapsedBeforePause() {
     if (!timer.isRunning) return;
     const now = Date.now();
-    if (timer.phase === 'focus' && timer.lastTickMs) {
-      timer.focusElapsedSec += (now - timer.lastTickMs) / 1000;
-    }
-    timer.lastTickMs = now;
+    addFocusElapsedUntil(now);
     if (timer.phaseEndTimeMs) {
       timer.remainingSec = Math.max(0, Math.ceil((timer.phaseEndTimeMs - now) / 1000));
     }
@@ -2491,10 +2347,7 @@
   function tickTimer() {
     if (!timer.isRunning || !timer.phaseEndTimeMs) return;
     const now = Date.now();
-    if (timer.phase === 'focus' && timer.lastTickMs) {
-      timer.focusElapsedSec += (now - timer.lastTickMs) / 1000;
-    }
-    timer.lastTickMs = now;
+    addFocusElapsedUntil(now);
 
     const nextRem = Math.max(0, Math.ceil((timer.phaseEndTimeMs - now) / 1000));
     if (nextRem !== timer.remainingSec) {
@@ -2507,7 +2360,7 @@
     }
   }
 
-  function recordFocusSession(durationSeconds) {
+  function recordFocusSession(durationSeconds, endMs = Date.now()) {
     const cleanSec = Math.round(durationSeconds);
     if (cleanSec < 10) return;
 
@@ -2522,8 +2375,8 @@
 
     state.sessions.push({
       id: uid('sess'),
-      date: formatLocalDate(new Date()),
-      startTime: timer.sessionStartClock || formatLocalTime(new Date()),
+      date: formatLocalDate(new Date(endMs)),
+      startTime: timer.sessionStartClock || formatLocalTime(new Date(endMs)),
       examId: exam ? exam.id : '',
       examName,
       examColor,
@@ -2537,7 +2390,6 @@
 
     saveAndSync();
     refreshAllViews();
-    jingleStarBottles();
   }
 
   function triggerSmoothFinishFlip() {
@@ -2551,6 +2403,7 @@
   }
 
   function handlePhaseTimeUp() {
+    const endedAtMs = timer.phaseEndTimeMs || Date.now();
     stopTimerLoop();
     playAlarmSound(false);
     triggerSmoothFinishFlip();
@@ -2558,7 +2411,7 @@
 
     if (timer.phase === 'focus') {
       const recordedSec = Math.max(timer.phaseDurationSec, Math.round(timer.focusElapsedSec));
-      recordFocusSession(recordedSec);
+      recordFocusSession(recordedSec, endedAtMs);
       timer.focusElapsedSec = 0;
       timer.sessionStartClock = null;
 
@@ -2566,7 +2419,7 @@
       const breakMinutes = (isFinalSet && preset.longBreakMin > 0) ? preset.longBreakMin : preset.breakMin;
 
       celebrateStarShower();
-      showCharaSpeech('やったね！小瓶に星が1つふえたよ★', 3400);
+      showCharaSpeech('やったね！星座の星が1つ光ったよ★', 3400);
       triggerNotification(
         `勉強セット ${timer.currentSet}/${timer.totalSets} 完了！`,
         `${preset.focusMin}分の勉強を記録しました。${breakMinutes}分間の休憩に入ります。`
@@ -2643,6 +2496,167 @@
     updateDialVisuals();
   }
 
+  // ==================== 計測中の状態の保存と再開 ====================
+  // iPhone がアプリを裏で終了させても、開き直したときに続きから計測できるようにする
+  const TIMER_SNAPSHOT_KEY = 'timer_running_snapshot_v1';
+  let snapshotReady = false;
+
+  function saveTimerSnapshot() {
+    if (!snapshotReady) return;
+    try {
+      const untouched = !timer.isRunning && timer.phase === 'focus' && timer.currentSet === 1 &&
+        timer.focusElapsedSec === 0 && timer.remainingSec === timer.phaseDurationSec;
+      if (untouched) {
+        localStorage.removeItem(TIMER_SNAPSHOT_KEY);
+        return;
+      }
+      localStorage.setItem(TIMER_SNAPSHOT_KEY, JSON.stringify({
+        isRunning: timer.isRunning,
+        phase: timer.phase,
+        currentSet: timer.currentSet,
+        totalSets: timer.totalSets,
+        phaseDurationSec: timer.phaseDurationSec,
+        remainingSec: timer.remainingSec,
+        phaseEndTimeMs: timer.phaseEndTimeMs,
+        focusElapsedSec: timer.focusElapsedSec,
+        lastTickMs: timer.lastTickMs,
+        sessionStartClock: timer.sessionStartClock,
+        examId: state.selectedExamId,
+        bookId: state.selectedBookId,
+        presetId: state.selectedPresetId,
+        task: document.getElementById('taskInput').value || ''
+      }));
+    } catch (_) {}
+  }
+
+  function readTimerSnapshot() {
+    try {
+      const s = JSON.parse(localStorage.getItem(TIMER_SNAPSHOT_KEY) || 'null');
+      const ok = s && (s.phase === 'focus' || s.phase === 'break') &&
+        s.phaseDurationSec > 0 && s.remainingSec >= 0 && s.focusElapsedSec >= 0 &&
+        (!s.isRunning || (s.phaseEndTimeMs > 0 && s.lastTickMs > 0));
+      return ok ? s : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setupPhase(phase, setNo) {
+    const preset = getCurrentPreset();
+    timer.phase = phase;
+    timer.currentSet = setNo;
+    const isFinalSet = setNo >= timer.totalSets;
+    const mins = phase === 'focus'
+      ? preset.focusMin
+      : ((isFinalSet && preset.longBreakMin > 0) ? preset.longBreakMin : preset.breakMin);
+    timer.phaseDurationSec = Math.max(1, Number(mins) || 1) * 60;
+    timer.remainingSec = timer.phaseDurationSec;
+    timer.focusElapsedSec = 0;
+    timer.sessionStartClock = null;
+  }
+
+  function restoreTimerSnapshot() {
+    const s = readTimerSnapshot();
+    if (!s || timer.isRunning) {
+      snapshotReady = true;
+      saveTimerSnapshot();
+      return;
+    }
+
+    if (getActiveExams().some((e) => e.id === s.examId)) state.selectedExamId = s.examId;
+    if (s.bookId === BOOK_NONE_ID || getActiveBooks().some((b) => b.id === s.bookId)) state.selectedBookId = s.bookId;
+    if (getActivePresets().some((p) => p.id === s.presetId)) state.selectedPresetId = s.presetId;
+    const taskInput = document.getElementById('taskInput');
+    if (s.task) {
+      taskInput.value = s.task;
+      document.getElementById('clearTaskBtn').classList.remove('hidden');
+    }
+    timer.phase = s.phase;
+    timer.currentSet = s.currentSet;
+    timer.totalSets = s.totalSets;
+    timer.phaseDurationSec = s.phaseDurationSec;
+    timer.remainingSec = s.remainingSec;
+    timer.focusElapsedSec = s.focusElapsedSec;
+    timer.sessionStartClock = s.sessionStartClock;
+
+    const now = Date.now();
+    if (!s.isRunning) {
+      snapshotReady = true;
+      refreshAllViews();
+      showToast('一時停止中の計測を元に戻しました');
+    } else if (now < s.phaseEndTimeMs) {
+      if (s.phase === 'focus') timer.focusElapsedSec += Math.max(0, now - s.lastTickMs) / 1000;
+      timer.remainingSec = Math.ceil((s.phaseEndTimeMs - now) / 1000);
+      snapshotReady = true;
+      refreshAllViews();
+      startTimer(true);
+      if (state.settings.autoFullscreen) enterFocusFullscreen();
+      showToast('計測の続きから再開しました');
+    } else if (s.phase === 'break') {
+      const wasFinal = s.currentSet >= s.totalSets;
+      setupPhase('focus', wasFinal ? 1 : s.currentSet + 1);
+      snapshotReady = true;
+      refreshAllViews();
+      showToast('休憩は終わっています。準備ができたらスタートしてね');
+    } else {
+      // 選び終わるまで保存データは残す（ここで閉じても、次に開いたときにもう一度きく）
+      refreshAllViews();
+      askHowToRecord(s);
+    }
+  }
+
+  function askHowToRecord(s) {
+    const modal = document.getElementById('resumeModal');
+    const fullSec = Math.max(s.phaseDurationSec, Math.round(s.focusElapsedSec));
+    const partialSec = Math.round(s.focusElapsedSec);
+    const exam = getSelectedExam();
+    const endDate = new Date(s.phaseEndTimeMs);
+    document.getElementById('resumeModalDesc').textContent =
+      `${formatLocalDate(endDate).replace(/-/g, '/')} ${s.sessionStartClock || ''}〜「${exam ? exam.name : '未分類'}」の計測中にアプリが閉じて、そのまま終了時刻（${formatLocalTime(endDate)}）を過ぎました。どう記録しますか？`;
+    const fullBtn = document.getElementById('resumeFullBtn');
+    const partialBtn = document.getElementById('resumePartialBtn');
+    fullBtn.textContent = `最後まで勉強した（${formatJapaneseDuration(fullSec)}）`;
+    partialBtn.textContent = `閉じたところまで（${formatJapaneseDuration(partialSec)}）`;
+    partialBtn.classList.toggle('hidden', partialSec < 10);
+
+    const finish = (sec, endMs, completed) => {
+      modal.classList.add('hidden');
+      snapshotReady = true;
+      if (sec > 0) {
+        recordFocusSession(sec, endMs);
+        showToast(`勉強時間（${formatJapaneseDuration(sec)}）を記録しました！`);
+      }
+      setupPhase(completed ? 'break' : 'focus', s.currentSet);
+      updateDialVisuals();
+    };
+    fullBtn.onclick = () => finish(fullSec, s.phaseEndTimeMs, true);
+    partialBtn.onclick = () => finish(partialSec, s.lastTickMs, false);
+    document.getElementById('resumeDiscardBtn').onclick = () => finish(0, 0, false);
+    modal.classList.remove('hidden');
+  }
+
+  // 同じアプリを2つの画面で開いたとき、同じ計測を二重に再開・記録しないようにする
+  function initTimerSnapshot(retry = true) {
+    if (!navigator.locks) {
+      restoreTimerSnapshot();
+      return;
+    }
+    navigator.locks.request('timer-main-window', { ifAvailable: true }, (lock) => {
+      if (!lock) {
+        if (retry) setTimeout(() => initTimerSnapshot(false), 500);
+        return undefined;
+      }
+      restoreTimerSnapshot();
+      return new Promise(() => {});
+    }).catch(() => {});
+  }
+
+  function saveSnapshotOnLeave() {
+    if (timer.isRunning) tickTimer();
+    saveTimerSnapshot();
+  }
+  window.addEventListener('pagehide', saveSnapshotOnLeave);
+
   // ==================== FULLSCREEN & WAKE LOCK ====================
   async function acquireWakeLock() {
     if ('wakeLock' in navigator && !timer.wakeLock) {
@@ -2715,8 +2729,13 @@
     if (document.visibilityState === 'visible' && timer.isRunning) {
       tickTimer();
       acquireWakeLock();
+    } else if (document.visibilityState === 'hidden') {
+      saveSnapshotOnLeave();
     }
   });
+
+  // 自動で再開したときも終了音が鳴るように、最初のタップで音を使えるようにする
+  document.addEventListener('pointerup', () => { if (timer.isRunning) ensureAudioUnlocked(); }, { passive: true });
 
   // ==================== RENDERING: EXAM CHIPS & REFERENCE BOOK CHIPS ====================
   function calcDaysUntil(dateStr) {
@@ -3174,7 +3193,8 @@
     renderPeriodBarChart(sessions);
     renderExamBreakdown(sessions);
     renderBookBreakdown(sessions);
-    renderStarBottles(sessions, thisWeekMon, todayStr);
+    const weekSetCount = sessions.filter((s) => s.date >= thisWeekMon && s.date <= todayStr).length;
+    renderWeeklyConstellation(sessions, thisWeekMon, weekSetCount);
     renderHeatmap(dayTotalsMap);
     renderTimeOfDayChart(sessions);
     renderStudyLogList(sessions);
@@ -3511,6 +3531,47 @@
     }).join('');
   }
 
+  function setSessionDeleted(id, deleted) {
+    const target = state.sessions.find((x) => x.id === id);
+    if (!target) return;
+    target.deleted = deleted;
+    target.updatedAt = Date.now();
+    saveAndSync();
+    refreshAllViews();
+  }
+
+  // 手動追加と編集で同じ画面を使う（editId があれば編集）
+  let editingSessionId = null;
+
+  function openManualLogModal(editId = null) {
+    const s = editId ? state.sessions.find((x) => x.id === editId && !x.deleted) : null;
+    editingSessionId = s ? s.id : null;
+    const examSel = document.getElementById('manualExamSelect');
+    const bookSel = document.getElementById('manualBookSelect');
+    populateDropdowns(getActiveExams());
+    document.getElementById('manualLogTitle').textContent = s ? '勉強記録を編集' : '勉強記録を手動で追加';
+    document.getElementById('manualLogSubmitBtn').textContent = s ? '変更を保存' : '記録を追加';
+    document.getElementById('manualDateInput').value = s ? s.date : formatLocalDate(new Date());
+    document.getElementById('manualMinutesInput').value = s ? Math.max(1, Math.round(s.durationSec / 60)) : 50;
+    document.getElementById('manualTaskInput').value = s ? (s.task || '') : '';
+    if (s) {
+      // 登録から消した科目・参考書の記録でも、元の名前のまま残せるようにする
+      const selectOrKeep = (sel, id, label) => {
+        if (id && [...sel.options].some((o) => o.value === id)) {
+          sel.value = id;
+        } else {
+          sel.insertAdjacentHTML('afterbegin', `<option value="${KEEP_ORIGINAL}">${escapeHtml(label)}</option>`);
+          sel.value = KEEP_ORIGINAL;
+        }
+      };
+      selectOrKeep(examSel, s.examId, s.examName || s.subjectName || '未分類');
+      populateManualBookSelect(examSel.value);
+      selectOrKeep(bookSel, s.bookId, s.bookName || '参考書なし');
+    }
+    document.getElementById('manualLogModal').classList.remove('hidden');
+  }
+  const KEEP_ORIGINAL = '__keep__';
+
   function renderStudyLogList(sessions) {
     const listEl = document.getElementById('studyLogList');
     const examFilter = document.getElementById('logExamFilter').value;
@@ -3557,14 +3618,17 @@
         </div>
         <div class="log-right">
           <span class="log-duration">${formatJapaneseDuration(s.durationSec)}</span>
-          <button type="button" class="log-del-btn" title="削除">🗑</button>
+          <button type="button" class="log-del-btn log-edit-btn" title="編集" aria-label="この記録を編集">✏️</button>
+          <button type="button" class="log-del-btn log-remove-btn" title="削除" aria-label="この記録を削除">🗑</button>
         </div>
       `;
-      item.querySelector('.log-del-btn').addEventListener('click', () => {
-        s.deleted = true;
-        s.updatedAt = Date.now();
-        saveAndSync();
-        refreshAllViews();
+      item.querySelector('.log-edit-btn').addEventListener('click', () => openManualLogModal(s.id));
+      item.querySelector('.log-remove-btn').addEventListener('click', () => {
+        setSessionDeleted(s.id, true);
+        showToast(`「${eName}」${formatJapaneseDuration(s.durationSec)} を削除しました`, {
+          label: '元に戻す',
+          onClick: () => setSessionDeleted(s.id, false)
+        });
       });
       listEl.appendChild(item);
     });
@@ -3577,6 +3641,20 @@
     cloudConnected: false,
     cloudPollTimer: null
   };
+
+  // GitHub Pages の公開版には同期サーバーがないので、PC同期の案内を隠してバックアップだけ見せる
+  // （?public をつけると、PC版でも公開版の見え方を確認できる）
+  const IS_PUBLIC_SITE = /\.github\.io$/.test(location.hostname) || new URLSearchParams(location.search).has('public');
+
+  function applyPublicMode() {
+    if (!IS_PUBLIC_SITE) return;
+    document.body.classList.add('is-public-site');
+    document.getElementById('syncCardTitle').textContent = '勉強記録のバックアップ';
+    document.querySelectorAll('[data-public-text]').forEach((el) => { el.textContent = el.dataset.publicText; });
+    document.getElementById('syncStatusBtn').title = '勉強記録のバックアップ';
+    // すでにクラウド同期を使っている人には、その設定欄だけ残す
+    document.getElementById('cloudSyncBox').classList.toggle('pc-sync-only', !getCloudEndpoint());
+  }
 
   function updateSyncStatusUI() {
     const dot = document.getElementById('syncDot');
@@ -3591,7 +3669,7 @@
         : (syncRuntime.lanAvailable ? '🟢 PC⇄iPhone 自動同期中' : '🟢 クラウド自動同期中');
     } else {
       dot.className = 'sync-dot';
-      txt.textContent = '同期設定';
+      txt.textContent = IS_PUBLIC_SITE ? 'バックアップ' : '同期設定';
       badge.textContent = '⚪ この端末に自動保存中';
     }
   }
@@ -3928,16 +4006,29 @@
       .replace(/"/g, '&quot;');
   }
 
-  function showToast(msg) {
+  function showToast(msg, action) {
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = msg;
-    container.appendChild(el);
-    setTimeout(() => {
+    const close = () => {
       el.style.opacity = '0';
       setTimeout(() => el.remove(), 280);
-    }, 3400);
+    };
+    if (action) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action';
+      btn.textContent = action.label;
+      btn.addEventListener('click', () => {
+        btn.disabled = true;
+        action.onClick();
+        close();
+      });
+      el.appendChild(btn);
+    }
+    container.appendChild(el);
+    setTimeout(close, action ? 8000 : 3400);
   }
 
   function switchTab(tabName) {
@@ -4021,7 +4112,10 @@
       switchTab('settings');
       document.getElementById('examNameInput').focus();
     });
-    document.getElementById('syncStatusBtn').addEventListener('click', () => switchTab('settings'));
+    document.getElementById('syncStatusBtn').addEventListener('click', () => {
+      switchTab('settings');
+      document.getElementById('syncCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
 
     // Timer transport
     document.getElementById('startPauseBtn').addEventListener('click', () => {
@@ -4055,20 +4149,6 @@
       pendingAutoStartAfterModal = false;
       openQuickExamModal();
     });
-    document.getElementById('ygMiniBottle')?.addEventListener('click', () => {
-      playTinyStarChime();
-      jingleStarBottles();
-      switchTab('analytics');
-      setTimeout(() => {
-        document.getElementById('starBottleCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 120);
-    });
-    document.getElementById('analyticsBottleWrap')?.addEventListener('click', () => {
-      playTinyStarChime();
-      jingleStarBottles();
-      showToast('✨ 小瓶の星がきらめきました！');
-    });
-
     document.getElementById('openExamModalBtn').addEventListener('click', () => {
       pendingAutoStartAfterModal = false;
       openQuickExamModal();
@@ -4218,7 +4298,6 @@
     document.getElementById('testSoundMiniBtn').addEventListener('click', () => playAlarmSound(true));
     bindYumeImageSettings();
     applyYumeImages();
-    document.getElementById('bgmQuickSelect')?.addEventListener('change', (e) => setBgmType(e.target.value, true));
     document.getElementById('bgmTypeSelect')?.addEventListener('change', (e) => setBgmType(e.target.value, true));
     document.getElementById('bgmTestBtn')?.addEventListener('click', () => {
       const t = state.settings.bgmType && state.settings.bgmType !== 'off' ? state.settings.bgmType : 'ocean';
@@ -4313,11 +4392,7 @@
     });
 
     // Manual Log Modal
-    document.getElementById('openManualLogBtn').addEventListener('click', () => {
-      document.getElementById('manualDateInput').value = formatLocalDate(new Date());
-      populateDropdowns(getActiveExams());
-      document.getElementById('manualLogModal').classList.remove('hidden');
-    });
+    document.getElementById('openManualLogBtn').addEventListener('click', () => openManualLogModal());
     document.getElementById('manualExamSelect').addEventListener('change', (e) => {
       populateManualBookSelect(e.target.value);
     });
@@ -4331,6 +4406,33 @@
 
       const exam = getActiveExams().find((x) => x.id === exId);
       const book = bkId === BOOK_NONE_ID ? null : getActiveBooks().find((b) => b.id === bkId);
+
+      if (editingSessionId) {
+        const target = state.sessions.find((x) => x.id === editingSessionId);
+        editingSessionId = null;
+        if (target) {
+          target.date = date;
+          // 分を変えていなければ、元の秒数をそのまま残す
+          if (mins !== Math.max(1, Math.round(target.durationSec / 60))) target.durationSec = Math.round(mins * 60);
+          if (exId !== KEEP_ORIGINAL) {
+            target.examId = exam ? exam.id : '';
+            target.examName = exam ? exam.name : '未分類';
+            target.examColor = exam ? exam.color : '#f6a8cf';
+          }
+          if (bkId !== KEEP_ORIGINAL) {
+            target.bookId = book ? book.id : BOOK_NONE_ID;
+            target.bookName = book ? book.name : '参考書なし';
+          }
+          target.task = task;
+          target.updatedAt = Date.now();
+        }
+        document.getElementById('manualTaskInput').value = '';
+        document.getElementById('manualLogModal').classList.add('hidden');
+        saveAndSync();
+        refreshAllViews();
+        showToast('勉強記録を変更しました！');
+        return;
+      }
 
       state.sessions.push({
         id: uid('sess'),
@@ -4445,6 +4547,8 @@
     bindEvents();
     loadPresetIntoTimer(true);
     refreshAllViews();
+    applyPublicMode();
+    initTimerSnapshot();
     initLanSync();
     if (syncConfig.cloudDbUrl && syncConfig.cloudRoomKey) {
       initCloudSync();

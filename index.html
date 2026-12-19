@@ -10,15 +10,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#f3e3f6" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png?v=24" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=24" />
+  <link rel="icon" type="image/png" href="./icon-192.png?v=25" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=25" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261219161502" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261219161502" />
+  <link rel="stylesheet" href="./styles.css?v=20261219163306" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261219163306" />
 </head>
 <body>
   <!-- サンリオ風水彩パステルSVG共通グラデーション定義（Safari/WebKit対応・非display:none） -->
@@ -232,7 +232,7 @@
       </button>
       <button class="nav-tab" data-tab="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>科目・同期・設定</span>
+        <span data-public-text="科目・設定">科目・同期・設定</span>
       </button>
     </nav>
 
@@ -439,69 +439,6 @@
                 </div>
                 <div class="yume-cloud-cushion" aria-hidden="true"></div>
 
-                <!-- 今週の魔法の星の小瓶（左下ミニコレクション：香水瓶＆星クリスタル栓＆ふわリボン） -->
-                <button type="button" class="yume-mini-bottle" id="ygMiniBottle" title="今週あつめた星の小瓶（タップで詳細を見る）" aria-label="今週あつめた星の小瓶">
-                  <svg class="mini-bottle-svg" viewBox="0 0 88 118" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="mbStarCap" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#ffffff" />
-                        <stop offset="35%" stop-color="#fff0b8" />
-                        <stop offset="72%" stop-color="#ffc2e4" />
-                        <stop offset="100%" stop-color="#d4baff" />
-                      </linearGradient>
-                      <linearGradient id="mbCollar" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stop-color="#f7d0df" />
-                        <stop offset="50%" stop-color="#fff8fc" />
-                        <stop offset="100%" stop-color="#e2c2f5" />
-                      </linearGradient>
-                      <linearGradient id="mbGlass" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85" />
-                        <stop offset="45%" stop-color="#ffeaf8" stop-opacity="0.48" />
-                        <stop offset="100%" stop-color="#dfd0ff" stop-opacity="0.68" />
-                      </linearGradient>
-                      <linearGradient id="mbRibbon" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#ffd0ea" />
-                        <stop offset="55%" stop-color="#ff9fd2" />
-                        <stop offset="100%" stop-color="#e599e8" />
-                      </linearGradient>
-                      <clipPath id="mbClip">
-                        <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" />
-                      </clipPath>
-                    </defs>
-                    <!-- 足元のふんわり影 -->
-                    <ellipse cx="44" cy="111" rx="24" ry="4" fill="#c092d8" opacity="0.28" />
-                    <!-- きらめく星クリスタル栓 -->
-                    <path d="M 44 4 L 48.2 13.8 L 58.6 15.2 L 50.8 22.4 L 52.8 32.2 L 44 27.2 L 35.2 32.2 L 37.2 22.4 L 29.4 15.2 L 39.8 13.8 Z" fill="url(#mbStarCap)" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round" />
-                    <path d="M 44 9 L 46 15 L 44 18 L 42 15 Z" fill="#ffffff" opacity="0.88" />
-                    <!-- パール＆ローズゴールドの瓶口リング -->
-                    <rect x="33" y="34" width="22" height="8" rx="4" fill="url(#mbCollar)" stroke="#ffffff" stroke-width="1.3" />
-                    <circle cx="37" cy="38" r="1.5" fill="#ffffff" />
-                    <circle cx="44" cy="38" r="1.6" fill="#ffe6f4" />
-                    <circle cx="51" cy="38" r="1.5" fill="#ffffff" />
-                    <!-- ぷっくり香水瓶のガラス本体 -->
-                    <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" fill="url(#mbGlass)" />
-                    <!-- 貯まった星たち -->
-                    <g id="ygMiniBottleStars" clip-path="url(#mbClip)"></g>
-                    <!-- ガラスの二重輪郭＆パールレース帯＆ハートハイライト -->
-                    <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" fill="none" stroke="#ffffff" stroke-width="2.4" />
-                    <path d="M 35 42 L 35 48 C 18 52 11 63 13 79 C 15 95 27 104 44 107 C 61 104 73 95 75 79 C 77 63 70 52 53 48 L 53 42 Z" fill="none" stroke="#e4b2e6" stroke-width="1.1" opacity="0.9" />
-                    <path d="M 18 86 Q 44 98 70 86" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round" opacity="0.88" />
-                    <path d="M 22 65 C 19 74 21 85 28 93" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.85" />
-                    <!-- ハートのキラッと反射 -->
-                    <path d="M 62 66 C 62 64 59 63 58.5 65.5 C 58 63 55 64 55 66 C 55 68.4 58.5 70.6 58.5 70.6 C 58.5 70.6 62 68.4 62 66 Z" fill="#ffffff" opacity="0.86" />
-                    <!-- ふわふわツインリボン＆揺れる星チャーム -->
-                    <path d="M 44 45 C 36 37 22 39 24 47 C 26 53 37 51 44 46 Z" fill="url(#mbRibbon)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
-                    <path d="M 44 45 C 52 37 66 39 64 47 C 62 53 51 51 44 46 Z" fill="url(#mbRibbon)" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
-                    <path d="M 42 47 C 37 54 34 61 31 65 M 46 47 C 51 54 54 61 57 65" fill="none" stroke="#ff9fd2" stroke-width="2.6" stroke-linecap="round" />
-                    <circle cx="44" cy="46" r="4.2" fill="#ffe6f4" stroke="#ffffff" stroke-width="1.3" />
-                    <line x1="44" y1="50" x2="44" y2="57" stroke="#ffffff" stroke-width="1" />
-                    <path d="M 44 55 L 45.3 58 L 48.5 58.4 L 46.1 60.5 L 46.8 63.6 L 44 62 L 41.2 63.6 L 41.9 60.5 L 39.5 58.4 L 42.7 58 Z" fill="#fff2ad" stroke="#ffffff" stroke-width="0.7" />
-                    <!-- 周りのちいさなキラキラ -->
-                    <path d="M 14 26 Q 15 30 19 31 Q 15 32 14 36 Q 13 32 9 31 Q 13 30 14 26 Z" fill="#ffffff" opacity="0.92" />
-                    <path d="M 74 28 Q 75 31 78 32 Q 75 33 74 36 Q 73 33 70 32 Q 73 31 74 28 Z" fill="#fff4c4" opacity="0.92" />
-                  </svg>
-                  <span class="mini-bottle-count" id="ygMiniBottleCount">★ 0</span>
-                </button>
 
                 <div class="yume-chara-wrap" id="ygCharaWrap" role="button" aria-label="キキララ（タップするとぴょんと跳ねます）">
                   <div class="yc-speech" id="ygCharaSpeech" aria-live="polite"></div>
@@ -1202,18 +1139,6 @@
 
             <div class="toggle-item">
               <div class="toggle-info">
-                <span class="toggle-name">🎧 集中BGM</span>
-                <button type="button" id="bgmTestBtn" class="mini-action-btn">試聴</button>
-              </div>
-              <select id="bgmQuickSelect" class="bgm-select" aria-label="集中BGM">
-                <option value="off">オフ</option>
-                <option value="brown">ブラウンノイズ</option>
-                <option value="ocean">波の音×ピアノ</option>
-              </select>
-            </div>
-
-            <div class="toggle-item">
-              <div class="toggle-info">
                 <span class="toggle-name">🔔 タイムアップ通知</span>
               </div>
               <label class="switch">
@@ -1233,42 +1158,6 @@
             </div>
           </div>
 
-          <!-- Card 4: Yume-Kawaii Companion Picker -->
-          <div class="glass-card yume-companion-card">
-            <div class="card-header-row">
-              <h2 class="card-title">
-                <span class="title-accent purple"></span>
-                ✨ 砂時計のおともキャラ
-              </h2>
-              <span class="companion-current-name" id="companionCurrentName">お月さまキキララ</span>
-            </div>
-            <div class="yume-companion-picker" id="timerCompanionPicker" role="group" aria-label="砂時計のおともキャラを選ぶ">
-              <button type="button" class="companion-btn" data-companion="moon" title="お月さまキキララ">
-                <span class="companion-avatar is-moon"><img src="./theme/chara.png?v=24" alt="お月さまキキララ" draggable="false" /></span>
-                <span class="companion-label">お月さま</span>
-              </button>
-              <button type="button" class="companion-btn" data-companion="kikilala" title="キキララ">
-                <span class="companion-avatar"><img src="./theme/kikilala.jpg?v=23" alt="キキララ" draggable="false" /></span>
-                <span class="companion-label">キキララ</span>
-              </button>
-              <button type="button" class="companion-btn" data-companion="mymelody" title="マイメロ">
-                <span class="companion-avatar"><img src="./theme/mymelody.jpg?v=23" alt="マイメロ" draggable="false" /></span>
-                <span class="companion-label">マイメロ</span>
-              </button>
-              <button type="button" class="companion-btn" data-companion="kitty" title="キティ">
-                <span class="companion-avatar"><img src="./theme/kitty.jpg?v=23" alt="キティ" draggable="false" /></span>
-                <span class="companion-label">キティ</span>
-              </button>
-              <button type="button" class="companion-btn" data-companion="cinnamon" title="シナモン">
-                <span class="companion-avatar"><img src="./theme/cinnamon.jpg?v=23" alt="シナモン" draggable="false" /></span>
-                <span class="companion-label">シナモン</span>
-              </button>
-              <button type="button" class="companion-btn" data-companion="kuromi" title="クロミ">
-                <span class="companion-avatar"><img src="./theme/kuromi.jpg?v=23" alt="クロミ" draggable="false" /></span>
-                <span class="companion-label">クロミ</span>
-              </button>
-            </div>
-          </div>
         </aside>
       </div>
     </section>
@@ -1391,110 +1280,7 @@
           </div>
         </div>
 
-        <!-- Insights Row: Star Bottle Collection + Weekly Constellation + Heatmap + Time of Day -->
-        <div class="glass-card star-bottle-card" id="starBottleCard">
-          <div class="card-header-row wrap-gap">
-            <h3 class="card-title">
-              <span class="title-accent gold"></span>
-              <img class="yume-card-sticker" src="./theme/kitty.jpg?v=23" alt="" draggable="false" />
-              今週の魔法の星の小瓶コレクション
-            </h3>
-            <span class="today-mini-stat" id="bottleWeekBadge">今週 0 / 20 ★</span>
-          </div>
-          <div class="star-bottle-body">
-            <div class="star-bottle-stage" id="analyticsBottleWrap" role="button" title="タップすると星がきらめきます">
-              <svg class="big-bottle-svg" viewBox="0 0 210 250" aria-label="今週あつめた星の小瓶">
-                <defs>
-                  <linearGradient id="bbStarCap" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="32%" stop-color="#fff0b6" />
-                    <stop offset="68%" stop-color="#ffc2e4" />
-                    <stop offset="100%" stop-color="#d2b6ff" />
-                  </linearGradient>
-                  <linearGradient id="bbCollar" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#f7cde0" />
-                    <stop offset="50%" stop-color="#fff9fd" />
-                    <stop offset="100%" stop-color="#e0c0f6" />
-                  </linearGradient>
-                  <linearGradient id="bbGlass" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.86" />
-                    <stop offset="46%" stop-color="#ffeaf8" stop-opacity="0.46" />
-                    <stop offset="100%" stop-color="#ded0ff" stop-opacity="0.68" />
-                  </linearGradient>
-                  <linearGradient id="bbRainbow" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffb3dc" />
-                    <stop offset="33%" stop-color="#c9b0ff" />
-                    <stop offset="66%" stop-color="#9fe6ff" />
-                    <stop offset="100%" stop-color="#fff0a8" />
-                  </linearGradient>
-                  <linearGradient id="bbRibbon" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ffd2ec" />
-                    <stop offset="55%" stop-color="#ff9fd2" />
-                    <stop offset="100%" stop-color="#e49be8" />
-                  </linearGradient>
-                  <clipPath id="bbClip">
-                    <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" />
-                  </clipPath>
-                </defs>
-                <!-- 足元のふんわりパステル雲影 -->
-                <ellipse cx="105" cy="240" rx="60" ry="8" fill="#c294da" opacity="0.26" />
-                <!-- 星型クリスタル栓 -->
-                <path d="M 105 10 L 114.2 31 L 136.8 34 L 120 49.4 L 124.2 70.6 L 105 60 L 85.8 70.6 L 90 49.4 L 73.2 34 L 95.8 31 Z" fill="url(#bbStarCap)" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" />
-                <path d="M 105 19 L 110 34 L 105 42 L 100 34 Z" fill="#ffffff" opacity="0.88" />
-                <!-- パール付き瓶口リング -->
-                <rect x="78" y="72" width="54" height="16" rx="8" fill="url(#bbCollar)" stroke="#ffffff" stroke-width="2.2" />
-                <circle cx="88" cy="80" r="2.8" fill="#ffffff" />
-                <circle cx="105" cy="80" r="3.2" fill="#ffe6f5" />
-                <circle cx="122" cy="80" r="2.8" fill="#ffffff" />
-                <!-- 香水瓶のガラス本体 -->
-                <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" fill="url(#bbGlass)" />
-                <!-- 貯まった星たち -->
-                <g id="analyticsBottleStars" clip-path="url(#bbClip)"></g>
-                <!-- 二重ガラス輪郭＆パールレース帯＆ハイライト -->
-                <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" fill="none" stroke="#ffffff" stroke-width="4" />
-                <path d="M 85 88 L 85 100 C 46 109 30 134 34 170 C 38 206 66 226 105 232 C 144 226 172 206 176 170 C 180 134 164 109 125 100 L 125 88 Z" fill="none" stroke="#dfaee6" stroke-width="1.8" opacity="0.92" />
-                <path d="M 46 186 Q 105 212 164 186" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-dasharray="1.5 8" stroke-linecap="round" opacity="0.9" />
-                <path d="M 54 138 C 47 158 51 182 66 200" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.82" />
-                <path d="M 157 142 C 162 162 158 182 146 198" fill="none" stroke="url(#bbRainbow)" stroke-width="4.5" stroke-linecap="round" opacity="0.6" />
-                <!-- ハート型の光反射 -->
-                <path d="M 148 138 C 148 133 141 131 140 136.5 C 139 131 132 133 132 138 C 132 143.5 140 148.5 140 148.5 C 140 148.5 148 143.5 148 138 Z" fill="#ffffff" opacity="0.88" />
-                <!-- ふわふわツインシルクのリボン＆星チャーム -->
-                <path d="M 105 95 C 88 78 58 82 62 99 C 66 112 90 108 105 98 Z" fill="url(#bbRibbon)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
-                <path d="M 105 95 C 122 78 152 82 148 99 C 144 112 120 108 105 98 Z" fill="url(#bbRibbon)" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
-                <path d="M 99 101 C 88 115 80 129 73 138 M 111 101 C 122 115 130 129 137 138" fill="none" stroke="#ff9ed2" stroke-width="5.5" stroke-linecap="round" />
-                <path d="M 99 101 C 88 115 80 129 73 138 M 111 101 C 122 115 130 129 137 138" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2 5" stroke-linecap="round" opacity="0.85" />
-                <circle cx="105" cy="98" r="8.5" fill="#ffe6f4" stroke="#ffffff" stroke-width="2.4" />
-                <line x1="105" y1="106" x2="105" y2="120" stroke="#ffffff" stroke-width="1.8" />
-                <path d="M 105 117 L 107.8 123.5 L 114.6 124.4 L 109.5 129 L 110.9 135.8 L 105 132.4 L 99.1 135.8 L 100.5 129 L 95.4 124.4 L 102.2 123.5 Z" fill="#fff2ad" stroke="#ffffff" stroke-width="1.3" stroke-linejoin="round" />
-                <!-- 周囲のきらめき星 -->
-                <path d="M 38 54 Q 40 62 48 64 Q 40 66 38 74 Q 36 66 28 64 Q 36 62 38 54 Z" fill="#ffffff" opacity="0.94" />
-                <path d="M 174 58 Q 176 64 182 66 Q 176 68 174 74 Q 172 68 166 66 Q 172 64 174 58 Z" fill="#fff4c4" opacity="0.95" />
-                <circle cx="164" cy="40" r="3" fill="#ffd4ec" opacity="0.9" />
-              </svg>
-            </div>
-            <div class="star-bottle-info">
-              <div class="bottle-headline" id="bottleHeadline">1セット完了するたびに、科目の色の星がチャリンと貯まります</div>
-              <div class="bottle-progress-track">
-                <div class="bottle-progress-fill" id="bottleProgressBar" style="width: 0%"></div>
-              </div>
-              <div class="bottle-stats-row">
-                <div class="bottle-stat-chip">
-                  <span class="bs-label">今週の星</span>
-                  <strong class="bs-val" id="bottleWeekCount">0 ★</strong>
-                </div>
-                <div class="bottle-stat-chip">
-                  <span class="bs-label">これまでの累計</span>
-                  <strong class="bs-val" id="bottleTotalCount">0 ★</strong>
-                </div>
-                <div class="bottle-stat-chip">
-                  <span class="bs-label">満タンにした瓶</span>
-                  <strong class="bs-val" id="bottleFullCount">0 本</strong>
-                </div>
-              </div>
-              <p class="bottle-tip">※ 1週間で20セット完了すると小瓶がいっぱいになります（小瓶をタップすると星がきらめきます♪）</p>
-            </div>
-          </div>
-        </div>
+        <!-- Insights Row: Weekly Constellation + Heatmap + Time of Day -->
 
         <!-- Weekly Dreamy Constellation Collection Card -->
         <div class="glass-card constellation-card" id="constellationCard">
@@ -1654,18 +1440,18 @@
         </div>
 
         <!-- 3. PC <-> iPhone Real-Time Sync & Easy Mobile Out-of-Home Access -->
-        <div class="glass-card">
+        <div class="glass-card" id="syncCard">
           <div class="card-header-row wrap-gap">
             <h2 class="card-title">
               <span class="title-accent emerald"></span>
               <img class="yume-card-sticker" src="./theme/kuromi.jpg?v=23" alt="" draggable="false" />
-              PC ⇄ iPhone 自動同期 ＆ 外出先モバイル接続
+              <span id="syncCardTitle">PC ⇄ iPhone 自動同期 ＆ 外出先モバイル接続</span>
             </h2>
             <span class="sync-badge-inline" id="settingsSyncStateBadge">確認中</span>
           </div>
 
           <!-- Box 1: Home Wi-Fi -->
-          <div class="sync-box">
+          <div class="sync-box pc-sync-only">
             <div class="sync-box-head">
               <strong>🏠 ① おうちWi-Fiで繋ぐ（設定ゼロ）</strong>
             </div>
@@ -1680,7 +1466,7 @@
           </div>
 
           <!-- Box 2: 1-Click Out-of-Home Mobile 4G/5G Tunnel -->
-          <div class="sync-box highlight-mobile">
+          <div class="sync-box highlight-mobile pc-sync-only">
             <div class="sync-box-head">
               <strong>🌐 ② 外出先（4G/5Gモバイル回線）からワンクリックで繋ぐ【一番かんたん】</strong>
             </div>
@@ -1720,7 +1506,7 @@
           </div>
 
           <!-- Box 3: Cloud Sync (PC Off 24/7 mode) -->
-          <div class="sync-box">
+          <div class="sync-box pc-sync-only" id="cloudSyncBox">
             <div class="sync-box-head">
               <strong>☁️ ③ PCの電源を切っていても24時間クラウド同期したい場合（上級・任意）</strong>
             </div>
@@ -1749,6 +1535,7 @@
 
           <!-- Backup & Server Stop -->
           <div class="sync-box compact">
+            <p class="card-desc public-only">勉強記録はこの端末の中だけに保存されています。ときどき「バックアップ保存」でファイルに残しておくと安心です。</p>
             <div class="btn-row wrap-gap">
               <button type="button" id="exportJsonBtn" class="btn-outline">バックアップ (.json) 保存</button>
               <label class="btn-outline file-label">
@@ -1835,11 +1622,14 @@
 
             <div class="field-group">
               <label for="bgmTypeSelect">🎧 集中BGM（勉強中に流す音）</label>
-              <select id="bgmTypeSelect" class="modern-input">
-                <option value="off">オフ</option>
-                <option value="brown">ブラウンノイズ（低く柔らかいザーッという音）</option>
-                <option value="ocean">波の音×ピアノ（ゆったりした波とピアノ）</option>
-              </select>
+              <div class="btn-row">
+                <select id="bgmTypeSelect" class="modern-input">
+                  <option value="off">オフ</option>
+                  <option value="brown">ブラウンノイズ（低く柔らかいザーッという音）</option>
+                  <option value="ocean">波の音×ピアノ（ゆったりした波とピアノ）</option>
+                </select>
+                <button type="button" id="bgmTestBtn" class="btn-outline">試聴</button>
+              </div>
             </div>
 
             <div class="field-group">
@@ -1878,7 +1668,7 @@
     </button>
     <button type="button" class="mob-nav-btn" data-tab="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>
-      <span>科目・同期</span>
+      <span data-public-text="科目・設定">科目・同期</span>
     </button>
   </nav>
 
@@ -2008,7 +1798,7 @@
   <div id="manualLogModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>勉強記録を手動で追加</h3>
+        <h3 id="manualLogTitle">勉強記録を手動で追加</h3>
         <button type="button" class="modal-close" data-close="manualLogModal">×</button>
       </div>
       <form id="manualLogForm" class="stack-form">
@@ -2035,15 +1825,30 @@
           <input type="text" id="manualTaskInput" class="modern-input" placeholder="範囲やメモを入力" />
         </div>
         <div class="btn-row justify-end">
-          <button type="submit" class="btn-gold">記録を追加</button>
+          <button type="submit" class="btn-gold" id="manualLogSubmitBtn">記録を追加</button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- 閉じている間に終わっていた計測を、どう記録するか選ぶ -->
+  <div id="resumeModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>前回の計測が残っています</h3>
+      </div>
+      <p class="card-desc" id="resumeModalDesc"></p>
+      <div class="resume-actions">
+        <button type="button" class="btn-gold" id="resumeFullBtn"></button>
+        <button type="button" class="btn-outline" id="resumePartialBtn"></button>
+        <button type="button" class="btn-outline" id="resumeDiscardBtn">記録しない</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261219161502"></script>
-  <script src="./app.js?v=20261219161502"></script>
+  <script src="./xlsx-exporter.js?v=20261219163306"></script>
+  <script src="./app.js?v=20261219163306"></script>
 </body>
 </html>

@@ -2066,3 +2066,30 @@ button, a, label, input, select, textarea, [role="button"], svg { touch-action: 
 @media (max-width: 900px) {
   input, select, textarea { font-size: 16px !important; }
 }
+
+/* ---------- 記録の取り消し・計測の再開・公開版の表示 ---------- */
+.toast-action {
+  margin-left: 12px;
+  padding: 6px 13px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f78fc6, #b594f4);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.log-right .log-del-btn {
+  min-width: 34px;
+  min-height: 36px;
+}
+.resume-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+body:not(.is-public-site) .public-only,
+body.is-public-site .pc-sync-only { display: none !important; }
