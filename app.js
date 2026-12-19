@@ -885,6 +885,94 @@
   const YUME_BG_KEY = 'timer_yume_bg';
   const YUME_CHARA_KEY = 'timer_yume_chara';
 
+  const YUME_COMPANION_PRESETS = {
+    moon: {
+      name: 'お月さまキキララ',
+      src: './theme/chara.png',
+      medallion: false,
+      greet: 'いっしょに星をあつめよう★',
+      focus: ['いっしょにがんばろう★', 'いい調子だよ♪', 'えらいね♡', '星があつまってきたよ✦', 'ファイト〜！✧'],
+      twilight: ['もうすぐゴールだよ★', 'あと少し！がんばって♡', '星空がきれいだよ✦'],
+      break: ['ひとやすみしよう☕', 'おつかれさま♡', 'めをやすめてね🌙', 'ゆっくり深呼吸しよう✦']
+    },
+    kikilala: {
+      name: 'キキララ',
+      src: './theme/kikilala.jpg?v=23',
+      medallion: true,
+      greet: '星に願いをこめて応援するよ★',
+      focus: ['ふたごの星が光ってるよ✦', 'いっしょにがんばろう★', 'きらきら集中できてるね♡', 'えらいね♪'],
+      twilight: ['もうすぐゴールだよ★', 'あと少し！星が待ってるよ✦', 'がんばってる姿が素敵♡'],
+      break: ['お月さまでひとやすみ🌙', 'おつかれさま♡', 'ふんわり深呼吸しよう✦']
+    },
+    mymelody: {
+      name: 'マイメロディ',
+      src: './theme/mymelody.jpg?v=23',
+      medallion: true,
+      greet: 'マイペースでいっしょにがんばろ♡',
+      focus: ['がんばっててえらいね♡', 'マイペースでいいんだよ♪', 'メロディも応援してるよ🎀', 'いい調子だよ★'],
+      twilight: ['あとちょっとだよ♡', 'ゴールまでもう少し♪', 'すっごくがんばったね✦'],
+      break: ['いっしょにひとやすみしよ♡', 'お茶でも飲もうね☕', 'ゆっくり休んでね🎀']
+    },
+    kitty: {
+      name: 'キティ',
+      src: './theme/kitty.jpg?v=23',
+      medallion: true,
+      greet: 'リボンパワーで応援するよ🎀',
+      focus: ['いっしょにがんばろう🎀', 'その調子！すごいね★', '星があつまってきたよ✦', 'キティも応援してるよ♡'],
+      twilight: ['もうすぐゴールだよ🎀', 'あと少し！ファイト〜♡', 'キラキラ輝いてるよ★'],
+      break: ['おつかれさま♡', 'ちょっと休憩しようね☕', 'リフレッシュしよう🎀']
+    },
+    cinnamon: {
+      name: 'シナモロール',
+      src: './theme/cinnamon.jpg?v=23',
+      medallion: true,
+      greet: '雲の上から応援してるよ☁️',
+      focus: ['ふわふわ集中しよう☁️', 'いいペースだね♪', '雲の上から見てるよ★', 'とってもえらいね♡'],
+      twilight: ['あと少しだよ☁️', 'ゴールまでふわっとがんばろ★', '空がきれいだよ✦'],
+      break: ['ふわふわ休憩しよう☁️', 'おつかれさま♪', 'のんびり休んでね♡']
+    },
+    kuromi: {
+      name: 'クロミ',
+      src: './theme/kuromi.jpg?v=23',
+      medallion: true,
+      greet: 'アタイが見守ってやるよ✦',
+      focus: ['その調子！カッコいいじゃん★', 'アタイがついてるからね♡', 'ガンガン進めよっ✦', 'やるじゃん！えらいよ♪'],
+      twilight: ['あと少し、やりきろっ★', 'ラストスパートだぞ✦', 'ゴールは目の前だよ♡'],
+      break: ['ちゃんと休めよな🌙', 'おつかれ！よくやったじゃん♡', '息抜きも大事だぜ✦']
+    }
+  };
+
+  function getActiveCompanionKey() {
+    let saved = null;
+    try { saved = localStorage.getItem(YUME_CHARA_KEY); } catch (_) {}
+    if (!saved) return 'moon';
+    if (saved === 'data:,') return 'hidden';
+    if (saved.startsWith('preset:')) {
+      const k = saved.slice(7);
+      return YUME_COMPANION_PRESETS[k] ? k : 'moon';
+    }
+    return 'custom';
+  }
+
+  function syncCompanionPickerUI() {
+    const active = getActiveCompanionKey();
+    document.querySelectorAll('.companion-btn').forEach((btn) => {
+      const isMatch = btn.dataset.companion === active;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+    const labelEl = document.getElementById('companionCurrentName');
+    if (labelEl) {
+      if (YUME_COMPANION_PRESETS[active]) {
+        labelEl.textContent = YUME_COMPANION_PRESETS[active].name;
+      } else if (active === 'hidden') {
+        labelEl.textContent = '非表示';
+      } else {
+        labelEl.textContent = 'マイ写真';
+      }
+    }
+  }
+
   function applyYumeImages() {
     const bgEl = document.getElementById('yumeBg');
     const charaEl = document.getElementById('ygChara');
@@ -910,10 +998,26 @@
     }
     if (charaEl) {
       const wrap = document.getElementById('ygCharaWrap') || charaEl;
-      wrap.classList.remove('hidden');
-      charaEl.onerror = () => wrap.classList.add('hidden');
-      charaEl.src = customChara || './theme/chara.png';
+      const activeKey = getActiveCompanionKey();
+      if (activeKey === 'hidden') {
+        wrap.classList.add('hidden');
+        charaEl.classList.remove('is-medallion');
+      } else if (YUME_COMPANION_PRESETS[activeKey]) {
+        const preset = YUME_COMPANION_PRESETS[activeKey];
+        wrap.classList.remove('hidden');
+        wrap.setAttribute('aria-label', `${preset.name}（タップするとぴょんと跳ねます）`);
+        charaEl.classList.toggle('is-medallion', Boolean(preset.medallion));
+        charaEl.onerror = () => wrap.classList.add('hidden');
+        charaEl.src = preset.src;
+      } else {
+        wrap.classList.remove('hidden');
+        wrap.setAttribute('aria-label', 'おともキャラ（タップするとぴょんと跳ねます）');
+        charaEl.classList.remove('is-medallion');
+        charaEl.onerror = () => wrap.classList.add('hidden');
+        charaEl.src = customChara || './theme/chara.png';
+      }
     }
+    syncCompanionPickerUI();
   }
 
   function readImageForTheme(file, maxSide, keepAlpha) {
@@ -1002,13 +1106,10 @@
     }, durationMs);
   }
 
-  // キキララをタップすると、ぴょんと跳ねて星がはじける＋応援メッセージ
+  // おともキャラをタップすると、ぴょんと跳ねて星がはじける＋キャラ別応援メッセージ
   function bindYumeCharaTap() {
     const wrap = document.getElementById('ygCharaWrap');
     if (!wrap) return;
-    const focusMsgs = ['いっしょにがんばろう★', 'いい調子だよ♪', 'えらいね♡', '星があつまってきたよ✦', 'ファイト〜！✧'];
-    const twilightMsgs = ['もうすぐゴールだよ★', 'あと少し！がんばって♡', '星空がきれいだよ✦'];
-    const breakMsgs = ['ひとやすみしよう☕', 'おつかれさま♡', 'めをやすめてね🌙', 'ゆっくり深呼吸しよう✦'];
 
     wrap.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1018,9 +1119,11 @@
       playTinyStarChime();
 
       if (e.isTrusted) {
+        const key = getActiveCompanionKey();
+        const preset = YUME_COMPANION_PRESETS[key] || YUME_COMPANION_PRESETS.moon;
         const pool = timer.phase === 'break'
-          ? breakMsgs
-          : (document.body.classList.contains('yume-twilight') ? twilightMsgs : focusMsgs);
+          ? preset.break
+          : (document.body.classList.contains('yume-twilight') ? preset.twilight : preset.focus);
         showCharaSpeech(pool[Math.floor(Math.random() * pool.length)], 2200);
       }
 
@@ -1062,6 +1165,28 @@
     };
     pick('yumeBgInput', YUME_BG_KEY, 1400, false, '背景');
     pick('yumeCharaInput', YUME_CHARA_KEY, 720, true, 'キャラクター');
+    document.querySelectorAll('.companion-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.companion;
+        if (!key || !YUME_COMPANION_PRESETS[key]) return;
+        try {
+          if (key === 'moon') localStorage.removeItem(YUME_CHARA_KEY);
+          else localStorage.setItem(YUME_CHARA_KEY, `preset:${key}`);
+        } catch (_) {}
+        applyYumeImages();
+        const preset = YUME_COMPANION_PRESETS[key];
+        showToast(`おともキャラを「${preset.name}」にしました`);
+        const wrap = document.getElementById('ygCharaWrap');
+        if (wrap) {
+          wrap.classList.remove('is-tapped');
+          void wrap.offsetWidth;
+          wrap.classList.add('is-tapped');
+          setTimeout(() => wrap.classList.remove('is-tapped'), 900);
+        }
+        playTinyStarChime();
+        showCharaSpeech(preset.greet, 2500);
+      });
+    });
     document.getElementById('yumeResetBtn')?.addEventListener('click', () => {
       try { localStorage.removeItem(YUME_BG_KEY); localStorage.removeItem(YUME_CHARA_KEY); } catch (_) {}
       applyYumeImages();
@@ -1500,13 +1625,13 @@
   // ==================== DREAMY WATERCOLOR SANRIO ART & AUTO-IMAGE SUPPORT ====================
   const BOTTLE_CAPACITY = 20;
 
-  // 送付いただいた5枚の画像をそのまま使用（すべて theme/ フォルダ内に正方形トリミング済み）
+  // Nano Banana 生成の高鮮明ゆめかわ5キャラ（すべて theme/ フォルダ内に800x800保存済み）
   const SANRIO_IMG_SRCS = {
-    kuromi:   './theme/kuromi.jpg',
-    mymelody: './theme/mymelody.jpg',
-    kitty:    './theme/kitty.jpg',
-    cinnamon: './theme/cinnamon.jpg',
-    kikilala: './theme/kikilala.jpg'
+    kuromi:   './theme/kuromi.jpg?v=23',
+    mymelody: './theme/mymelody.jpg?v=23',
+    kitty:    './theme/kitty.jpg?v=23',
+    cinnamon: './theme/cinnamon.jpg?v=23',
+    kikilala: './theme/kikilala.jpg?v=23'
   };
   const SANRIO_IMG_POS = {
     kuromi:   '50% 50%',

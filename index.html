@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261217013555" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261217013555" />
+  <link rel="stylesheet" href="./styles.css?v=20261219155519" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261219155519" />
 </head>
 <body>
   <!-- サンリオ風水彩パステルSVG共通グラデーション定義（Safari/WebKit対応・非display:none） -->
@@ -1130,6 +1130,7 @@
             <div class="card-header-row">
               <h2 class="card-title">
                 <span class="title-accent gold"></span>
+                <img class="yume-card-sticker" src="./theme/mymelody.jpg?v=23" alt="" draggable="false" />
                 ① 科目 ＆ 参考書を選択
               </h2>
               <span class="today-mini-stat" id="todayMiniStat">今日 0分</span>
@@ -1176,6 +1177,7 @@
             <div class="card-header-row">
               <h2 class="card-title">
                 <span class="title-accent ice"></span>
+                <img class="yume-card-sticker" src="./theme/cinnamon.jpg?v=23" alt="" draggable="false" />
                 ② 勉強 ⇄ 休憩サイクル
               </h2>
               <button type="button" id="newPresetBtn" class="text-link-btn">＋ 新規サイクル作成</button>
@@ -1228,6 +1230,43 @@
                 <input type="checkbox" id="autoFullscreenToggle" checked />
                 <span class="slider"></span>
               </label>
+            </div>
+          </div>
+
+          <!-- Card 4: Yume-Kawaii Companion Picker -->
+          <div class="glass-card yume-companion-card">
+            <div class="card-header-row">
+              <h2 class="card-title">
+                <span class="title-accent purple"></span>
+                ✨ 砂時計のおともキャラ
+              </h2>
+              <span class="companion-current-name" id="companionCurrentName">お月さまキキララ</span>
+            </div>
+            <div class="yume-companion-picker" id="timerCompanionPicker" role="group" aria-label="砂時計のおともキャラを選ぶ">
+              <button type="button" class="companion-btn" data-companion="moon" title="お月さまキキララ">
+                <span class="companion-avatar is-moon"><img src="./theme/chara.png" alt="お月さまキキララ" draggable="false" /></span>
+                <span class="companion-label">お月さま</span>
+              </button>
+              <button type="button" class="companion-btn" data-companion="kikilala" title="キキララ">
+                <span class="companion-avatar"><img src="./theme/kikilala.jpg?v=23" alt="キキララ" draggable="false" /></span>
+                <span class="companion-label">キキララ</span>
+              </button>
+              <button type="button" class="companion-btn" data-companion="mymelody" title="マイメロ">
+                <span class="companion-avatar"><img src="./theme/mymelody.jpg?v=23" alt="マイメロ" draggable="false" /></span>
+                <span class="companion-label">マイメロ</span>
+              </button>
+              <button type="button" class="companion-btn" data-companion="kitty" title="キティ">
+                <span class="companion-avatar"><img src="./theme/kitty.jpg?v=23" alt="キティ" draggable="false" /></span>
+                <span class="companion-label">キティ</span>
+              </button>
+              <button type="button" class="companion-btn" data-companion="cinnamon" title="シナモン">
+                <span class="companion-avatar"><img src="./theme/cinnamon.jpg?v=23" alt="シナモン" draggable="false" /></span>
+                <span class="companion-label">シナモン</span>
+              </button>
+              <button type="button" class="companion-btn" data-companion="kuromi" title="クロミ">
+                <span class="companion-avatar"><img src="./theme/kuromi.jpg?v=23" alt="クロミ" draggable="false" /></span>
+                <span class="companion-label">クロミ</span>
+              </button>
             </div>
           </div>
         </aside>
@@ -1357,12 +1396,7 @@
           <div class="card-header-row wrap-gap">
             <h3 class="card-title">
               <span class="title-accent gold"></span>
-              <svg class="sanrio-title-icon" viewBox="0 0 28 28" aria-hidden="true">
-                <path d="M14 14 C10 8 3 9 4 15 C5 19 10 18 14 15 Z" fill="#ffb4dc" stroke="#ffffff" stroke-width="1.2"/>
-                <path d="M14 14 C18 8 25 9 24 15 C23 19 18 18 14 15 Z" fill="#ffb4dc" stroke="#ffffff" stroke-width="1.2"/>
-                <path d="M12.5 16 L9.5 23 M15.5 16 L18.5 23" stroke="#f28ec4" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="14" cy="14.5" r="3" fill="#fff0f8" stroke="#ffffff" stroke-width="1.2"/>
-              </svg>
+              <img class="yume-card-sticker" src="./theme/kitty.jpg?v=23" alt="" draggable="false" />
               今週の魔法の星の小瓶コレクション
             </h3>
             <span class="today-mini-stat" id="bottleWeekBadge">今週 0 / 20 ★</span>
@@ -1552,7 +1586,8 @@
           <div class="card-header-row">
             <h2 class="card-title">
               <span class="title-accent gold"></span>
-              🎓 科目の登録 ＆ 試験日カウントダウン
+              <img class="yume-card-sticker" src="./theme/mymelody.jpg?v=23" alt="" draggable="false" />
+              科目の登録 ＆ 試験日カウントダウン
             </h2>
           </div>
           <p class="card-desc">科目名を登録します。試験日が決まっている場合は日付を入力すると「あと〇日」が自動表示されます（日付なしでも登録可能です）。</p>
@@ -1591,7 +1626,8 @@
           <div class="card-header-row">
             <h2 class="card-title">
               <span class="title-accent ice"></span>
-              📖 参考書・問題集の登録
+              <img class="yume-card-sticker" src="./theme/cinnamon.jpg?v=23" alt="" draggable="false" />
+              参考書・問題集の登録
             </h2>
           </div>
           <p class="card-desc">使用する参考書や問題集を登録しておくと、タイマー開始時に選べて参考書ごとの勉強時間が自動算出されます。</p>
@@ -1622,7 +1658,8 @@
           <div class="card-header-row wrap-gap">
             <h2 class="card-title">
               <span class="title-accent emerald"></span>
-              📱 PC ⇄ iPhone 自動同期 ＆ 外出先モバイル接続
+              <img class="yume-card-sticker" src="./theme/kuromi.jpg?v=23" alt="" draggable="false" />
+              PC ⇄ iPhone 自動同期 ＆ 外出先モバイル接続
             </h2>
             <span class="sync-badge-inline" id="settingsSyncStateBadge">確認中</span>
           </div>
@@ -1728,6 +1765,7 @@
           <div class="card-header-row">
             <h2 class="card-title">
               <span class="title-accent purple"></span>
+              <img class="yume-card-sticker" src="./theme/kikilala.jpg?v=23" alt="" draggable="false" />
               目標時間・サウンド・通知設定
             </h2>
           </div>
@@ -1759,11 +1797,37 @@
             </div>
 
             <div class="field-group">
-              <label>🎀 きせかえ画像（背景・キャラクター）</label>
-              <p class="card-desc">スマホやPCの写真から選べます。画像はこの端末の中だけに保存されます。</p>
+              <label>🎀 きせかえ画像（背景・おともキャラクター）</label>
+              <p class="card-desc">ゆめかわキャラをワンタップで切り替えたり、スマホ・PCの写真から自由に選べます。</p>
+              <div class="yume-companion-picker is-settings" id="settingsCompanionPicker" role="group" aria-label="おともキャラを選ぶ">
+                <button type="button" class="companion-btn" data-companion="moon" title="お月さまキキララ">
+                  <span class="companion-avatar is-moon"><img src="./theme/chara.png" alt="お月さまキキララ" draggable="false" /></span>
+                  <span class="companion-label">お月さま</span>
+                </button>
+                <button type="button" class="companion-btn" data-companion="kikilala" title="キキララ">
+                  <span class="companion-avatar"><img src="./theme/kikilala.jpg?v=23" alt="キキララ" draggable="false" /></span>
+                  <span class="companion-label">キキララ</span>
+                </button>
+                <button type="button" class="companion-btn" data-companion="mymelody" title="マイメロ">
+                  <span class="companion-avatar"><img src="./theme/mymelody.jpg?v=23" alt="マイメロ" draggable="false" /></span>
+                  <span class="companion-label">マイメロ</span>
+                </button>
+                <button type="button" class="companion-btn" data-companion="kitty" title="キティ">
+                  <span class="companion-avatar"><img src="./theme/kitty.jpg?v=23" alt="キティ" draggable="false" /></span>
+                  <span class="companion-label">キティ</span>
+                </button>
+                <button type="button" class="companion-btn" data-companion="cinnamon" title="シナモン">
+                  <span class="companion-avatar"><img src="./theme/cinnamon.jpg?v=23" alt="シナモン" draggable="false" /></span>
+                  <span class="companion-label">シナモン</span>
+                </button>
+                <button type="button" class="companion-btn" data-companion="kuromi" title="クロミ">
+                  <span class="companion-avatar"><img src="./theme/kuromi.jpg?v=23" alt="クロミ" draggable="false" /></span>
+                  <span class="companion-label">クロミ</span>
+                </button>
+              </div>
               <div class="btn-row yume-image-row">
                 <label class="btn-outline yume-file-btn">背景を選ぶ<input type="file" id="yumeBgInput" accept="image/*" hidden /></label>
-                <label class="btn-outline yume-file-btn">キャラクターを選ぶ<input type="file" id="yumeCharaInput" accept="image/*" hidden /></label>
+                <label class="btn-outline yume-file-btn">写真からキャラを選ぶ<input type="file" id="yumeCharaInput" accept="image/*" hidden /></label>
                 <button type="button" id="yumeCharaHideBtn" class="btn-outline">キャラを隠す</button>
                 <button type="button" id="yumeResetBtn" class="btn-outline">元に戻す</button>
               </div>
@@ -1979,7 +2043,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261217013555"></script>
-  <script src="./app.js?v=20261217013555"></script>
+  <script src="./xlsx-exporter.js?v=20261219155519"></script>
+  <script src="./app.js?v=20261219155519"></script>
 </body>
 </html>

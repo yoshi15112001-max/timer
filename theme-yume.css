@@ -1253,6 +1253,28 @@ input:checked + .slider::before { background: #ffffff !important; box-shadow: 0 
   filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.98)) drop-shadow(0 8px 16px rgba(186, 142, 224, 0.34));
   animation: ycRock 3.4s ease-in-out infinite;
 }
+.yume-chara.is-medallion {
+  width: 78%;
+  max-width: 132px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 9999px !important;
+  overflow: hidden !important;
+  overflow: clip !important;
+  overflow-clip-margin: content-box;
+  object-fit: cover;
+  background: #ffffff;
+  border: 3px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 0 0 2.5px rgba(246, 174, 222, 0.78),
+    0 0 22px rgba(255, 218, 246, 0.92),
+    0 10px 22px rgba(176, 128, 222, 0.36);
+  filter: none;
+  transform-origin: 50% 62%;
+}
+body.is-focus-fullscreen .yume-chara.is-medallion {
+  max-width: 168px;
+}
 @keyframes ycRock {
   0%, 100% { transform: rotate(-6deg); }
   50% { transform: rotate(5deg); }
@@ -1860,6 +1882,142 @@ img.sanrio-mini-icon {
 /* きせかえ画像ボタン */
 .yume-image-row { flex-wrap: wrap; gap: 8px; }
 .yume-file-btn { cursor: pointer; display: inline-flex; align-items: center; }
+
+/* ---------- カード見出しのゆめかわ丸ステッカー ---------- */
+.yume-card-sticker {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-block;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px !important;
+  overflow: hidden !important;
+  overflow: clip !important;
+  overflow-clip-margin: content-box;
+  object-fit: cover;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 0 0 1.5px rgba(242, 184, 228, 0.65),
+    0 3px 10px rgba(190, 142, 226, 0.32);
+  vertical-align: middle;
+  transition: transform 0.22s cubic-bezier(0.3, 0.8, 0.4, 1.2);
+}
+.glass-card:hover .yume-card-sticker {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+/* ---------- 砂時計のおともキャラ切替ピッカー ---------- */
+.yume-companion-card {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.companion-current-name {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #8b56a6;
+  background: linear-gradient(135deg, rgba(255, 232, 246, 0.95), rgba(232, 222, 255, 0.95));
+  border: 1px solid rgba(242, 182, 224, 0.72);
+  box-shadow: 0 2px 6px rgba(204, 152, 228, 0.18);
+  white-space: nowrap;
+}
+.yume-companion-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.yume-companion-picker.is-settings {
+  margin-bottom: 10px;
+  max-width: 520px;
+}
+.companion-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 4px 6px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(232, 204, 246, 0.65);
+  background: rgba(255, 255, 255, 0.76);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.companion-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(244, 166, 216, 0.85);
+  box-shadow: 0 5px 14px rgba(212, 154, 232, 0.26);
+}
+.companion-btn.is-active {
+  background: linear-gradient(155deg, rgba(255, 232, 247, 0.98), rgba(235, 225, 255, 0.98));
+  border-color: rgba(242, 146, 208, 0.96);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.96) inset,
+    0 5px 15px rgba(226, 144, 214, 0.38);
+}
+.companion-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 3px 10px rgba(190, 142, 226, 0.28);
+  flex-shrink: 0;
+}
+.companion-btn.is-active .companion-avatar {
+  box-shadow:
+    0 0 0 2px rgba(248, 164, 218, 0.85),
+    0 4px 12px rgba(220, 146, 222, 0.42);
+}
+.companion-avatar img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.companion-avatar.is-moon {
+  background: radial-gradient(circle at 35% 30%, #fff9fd 0%, #f4e3ff 65%, #dfeeff 100%);
+  padding: 3px;
+}
+.companion-avatar.is-moon img {
+  object-fit: contain;
+}
+.companion-label {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: #8269a6;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.companion-btn.is-active .companion-label {
+  color: #a6468e;
+}
+@media (max-width: 520px) {
+  .yume-companion-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .companion-avatar {
+    width: 48px;
+    height: 48px;
+  }
+  .yume-card-sticker {
+    width: 28px;
+    height: 28px;
+  }
+}
 
 /* 中身は星だけ：砂と点線は表示しない */
 .hourglass-svg .yg-sand, .hourglass-svg .yg-stream-line { display: none; }
