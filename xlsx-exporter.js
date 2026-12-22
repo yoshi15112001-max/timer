@@ -621,7 +621,8 @@
 
   function downloadStudyExcel(appState) {
     const blob = generateStudyWorkbookBlob(appState);
-    const today = new Date().toISOString().slice(0, 10);
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const filename = `timer_勉強記録_${today}.xlsx`;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

@@ -2461,6 +2461,42 @@
     }
   }
 
+  // リセットやサイクル変更で、計測した時間を黙って消さないための確認
+  const UNSAVED_ASK_SEC = 30;
+
+  function getUnsavedFocusSec() {
+    if (timer.phase !== 'focus') return 0;
+    if (timer.isRunning) tickTimer();
+    // tickTimer の中で終了時刻になると、記録されて休憩に進んでいる
+    if (timer.phase !== 'focus') return 0;
+    return Math.min(timer.phaseDurationSec, Math.round(timer.focusElapsedSec));
+  }
+
+  function confirmUnsavedThen(next) {
+    const sec = getUnsavedFocusSec();
+    if (sec < UNSAVED_ASK_SEC) {
+      next();
+      return;
+    }
+    const modal = document.getElementById('unsavedModal');
+    const exam = getSelectedExam();
+    document.getElementById('unsavedModalDesc').textContent =
+      `「${exam ? exam.name : '未分類'}」を ${formatJapaneseDuration(sec)} 計測しています。記録に残しますか？`;
+    const close = () => modal.classList.add('hidden');
+    document.getElementById('unsavedSaveBtn').onclick = () => {
+      close();
+      const latest = getUnsavedFocusSec();
+      if (latest > 0) {
+        recordFocusSession(latest);
+        showToast(`勉強時間（${formatJapaneseDuration(latest)}）を記録しました！`);
+      }
+      next();
+    };
+    document.getElementById('unsavedDiscardBtn').onclick = () => { close(); next(); };
+    document.getElementById('unsavedBackBtn').onclick = close;
+    modal.classList.remove('hidden');
+  }
+
   function finishAndSaveEarly() {
     syncElapsedBeforePause();
     const elapsed = Math.min(timer.phaseDurationSec, Math.round(timer.focusElapsedSec));
@@ -2951,11 +2987,13 @@
           showToast('タイマー停止中にサイクルを変更できます');
           return;
         }
-        state.selectedPresetId = p.id;
-        state.settingsUpdatedAt = Date.now();
-        saveAndSync();
-        renderPresets();
-        loadPresetIntoTimer(true);
+        confirmUnsavedThen(() => {
+          state.selectedPresetId = p.id;
+          state.settingsUpdatedAt = Date.now();
+          saveAndSync();
+          loadPresetIntoTimer(true);
+          renderPresets();
+        });
       });
       container.appendChild(card);
     });
@@ -2982,6 +3020,34 @@
   }
 
   // ==================== EXAMS & BOOKS SETTINGS LISTS ====================
+  // 科目・参考書の削除。勉強記録は消えない。「元に戻す」で選択中だった状態も戻す
+  function deleteWithUndo(listName, id) {
+    const target = state[listName].find((x) => x.id === id);
+    if (!target || target.deleted) return;
+    const prevSelected = { examId: state.selectedExamId, bookId: state.selectedBookId };
+    const setDeleted = (deleted) => {
+      // 同期でデータが入れ替わっていることがあるので、毎回さがし直す
+      const item = state[listName].find((x) => x.id === id);
+      if (!item) return;
+      item.deleted = deleted;
+      item.updatedAt = Date.now();
+      if (!deleted) {
+        state.selectedExamId = prevSelected.examId;
+        state.selectedBookId = prevSelected.bookId;
+      }
+      state.settingsUpdatedAt = Date.now();
+      refreshAllViews();
+      saveAndSync();
+      renderQuickExamList();
+      renderQuickBookList();
+    };
+    setDeleted(true);
+    showToast(`${listName === 'exams' ? '科目' : '参考書'}「${target.name}」を削除しました`, {
+      label: '元に戻す',
+      onClick: () => setDeleted(false)
+    });
+  }
+
   function renderExamsAndBooksManagement() {
     const exams = getActiveExams();
     const books = getActiveBooks();
@@ -3074,10 +3140,7 @@
           });
         }
         row.querySelector('.del-exam').addEventListener('click', () => {
-          ex.deleted = true;
-          ex.updatedAt = Date.now();
-          saveAndSync();
-          refreshAllViews();
+          deleteWithUndo('exams', ex.id);
         });
         examListEl.appendChild(row);
       });
@@ -3111,10 +3174,7 @@
           <button type="button" class="log-del-btn del-book" title="削除">🗑</button>
         `;
         row.querySelector('.del-book').addEventListener('click', () => {
-          bk.deleted = true;
-          bk.updatedAt = Date.now();
-          saveAndSync();
-          refreshAllViews();
+          deleteWithUndo('books', bk.id);
         });
         bookListEl.appendChild(row);
       });
@@ -3466,8 +3526,8 @@
           <div class="subj-rank-top">
             <span class="subj-rank-name">
               <span>📖</span>
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(bName)}</span>
-              ${info.examLabel ? `<span style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap">[${escapeHtml(info.examLabel)}]</span>` : ''}
+              <span class="rank-book">${escapeHtml(bName)}</span>
+              ${info.examLabel ? `<span class="rank-exam">[${escapeHtml(info.examLabel)}]</span>` : ''}
             </span>
             <span class="subj-rank-meta">${formatJapaneseDuration(info.sec)} (${info.sets}回)</span>
           </div>
@@ -3921,19 +3981,12 @@
           <strong>${escapeHtml(e.name)}</strong>
           ${e.date ? `<span style="font-size:0.74rem;color:var(--text-muted)">${e.date.replace(/-/g, '/')}</span>` : ''}
         </div>
-        <button type="button" class="log-del-btn" data-del-exam="${e.id}">🗑</button>
+        <button type="button" class="log-del-btn" data-del-exam="${e.id}" aria-label="削除">🗑</button>
       </div>
     `).join('');
     wrap.querySelectorAll('[data-del-exam]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const target = state.exams.find((x) => x.id === btn.dataset.delExam);
-        if (target) {
-          target.deleted = true;
-          target.updatedAt = Date.now();
-          saveAndSync();
-          renderQuickExamList();
-          refreshAllViews();
-        }
+        deleteWithUndo('exams', btn.dataset.delExam);
       });
     });
   }
@@ -3964,20 +4017,13 @@
             <strong>📖 ${escapeHtml(b.name)}</strong>
             <span style="font-size:0.73rem;color:var(--text-muted);margin-left:6px">${ex ? escapeHtml(ex.name) : '共通'}</span>
           </div>
-          <button type="button" class="log-del-btn" data-del-book="${b.id}">🗑</button>
+          <button type="button" class="log-del-btn" data-del-book="${b.id}" aria-label="削除">🗑</button>
         </div>
       `;
     }).join('');
     wrap.querySelectorAll('[data-del-book]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const target = state.books.find((x) => x.id === btn.dataset.delBook);
-        if (target) {
-          target.deleted = true;
-          target.updatedAt = Date.now();
-          saveAndSync();
-          renderQuickBookList();
-          refreshAllViews();
-        }
+        deleteWithUndo('books', btn.dataset.delBook);
       });
     });
   }
@@ -4122,7 +4168,7 @@
       if (timer.isRunning) pauseTimer();
       else startTimer(false);
     });
-    document.getElementById('resetTimerBtn').addEventListener('click', () => loadPresetIntoTimer(true));
+    document.getElementById('resetTimerBtn').addEventListener('click', () => confirmUnsavedThen(() => loadPresetIntoTimer(true)));
     document.getElementById('finishSaveBtn').addEventListener('click', () => finishAndSaveEarly());
     document.getElementById('skipPhaseBtn').addEventListener('click', () => skipToNextPhase());
     document.getElementById('fullscreenToggleBtn').addEventListener('click', () => {
@@ -4337,32 +4383,44 @@
       const sets = Math.max(1, Number(document.getElementById('presetSetsCount').value) || 3);
       const longBreakMin = Math.max(0, Number(document.getElementById('presetLongBreakMin').value) || 0);
 
-      if (editId) {
-        const target = state.presets.find((p) => p.id === editId);
-        if (target) Object.assign(target, { name, focusMin, breakMin, sets, longBreakMin, updatedAt: Date.now() });
-      } else {
-        const created = { id: uid('preset'), name, focusMin, breakMin, sets, longBreakMin, updatedAt: Date.now() };
-        state.presets.push(created);
-        state.selectedPresetId = created.id;
-      }
-      saveAndSync();
-      document.getElementById('presetModal').classList.add('hidden');
-      renderPresets();
-      if (!timer.isRunning) loadPresetIntoTimer(true);
-      showToast(`サイクル「${name}」を保存しました`);
+      // 計測に使っていないサイクルの編集なら、止めてある計測はそのまま残す
+      const resetsTimer = !timer.isRunning && (!editId || editId === state.selectedPresetId);
+      const apply = () => {
+        if (editId) {
+          const target = state.presets.find((p) => p.id === editId);
+          if (target) Object.assign(target, { name, focusMin, breakMin, sets, longBreakMin, updatedAt: Date.now() });
+        } else {
+          const created = { id: uid('preset'), name, focusMin, breakMin, sets, longBreakMin, updatedAt: Date.now() };
+          state.presets.push(created);
+          state.selectedPresetId = created.id;
+        }
+        saveAndSync();
+        document.getElementById('presetModal').classList.add('hidden');
+        if (resetsTimer) loadPresetIntoTimer(true);
+        renderPresets();
+        showToast(`サイクル「${name}」を保存しました`);
+      };
+      if (resetsTimer) confirmUnsavedThen(apply);
+      else apply();
     });
 
     document.getElementById('deletePresetBtn').addEventListener('click', () => {
       const editId = document.getElementById('editPresetId').value;
       const target = state.presets.find((p) => p.id === editId);
       if (target && getActivePresets().length > 1) {
-        target.deleted = true;
-        target.updatedAt = Date.now();
-        state.selectedPresetId = getActivePresets()[0].id;
-        saveAndSync();
-        document.getElementById('presetModal').classList.add('hidden');
-        renderPresets();
-        if (!timer.isRunning) loadPresetIntoTimer(true);
+        const isSelected = editId === state.selectedPresetId;
+        const resetsTimer = !timer.isRunning && isSelected;
+        const apply = () => {
+          target.deleted = true;
+          target.updatedAt = Date.now();
+          if (isSelected) state.selectedPresetId = getActivePresets()[0].id;
+          saveAndSync();
+          document.getElementById('presetModal').classList.add('hidden');
+          if (resetsTimer) loadPresetIntoTimer(true);
+          renderPresets();
+        };
+        if (resetsTimer) confirmUnsavedThen(apply);
+        else apply();
       }
     });
 

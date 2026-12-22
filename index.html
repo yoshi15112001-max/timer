@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261222231109" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261222231109" />
+  <link rel="stylesheet" href="./styles.css?v=20261222233906" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261222233906" />
 </head>
 <body>
   <!-- サンリオ風水彩パステルSVG共通グラデーション定義（Safari/WebKit対応・非display:none） -->
@@ -1846,9 +1846,24 @@
     </div>
   </div>
 
+  <!-- リセットやサイクル変更の前に、計測した時間を記録するか選ぶ -->
+  <div id="unsavedModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>ここまでの時間を記録しますか？</h3>
+      </div>
+      <p class="card-desc" id="unsavedModalDesc"></p>
+      <div class="resume-actions">
+        <button type="button" class="btn-gold" id="unsavedSaveBtn">記録する</button>
+        <button type="button" class="btn-outline" id="unsavedDiscardBtn">記録しないで消す</button>
+        <button type="button" class="btn-outline" id="unsavedBackBtn">計測に戻る</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261222231109"></script>
-  <script src="./app.js?v=20261222231109"></script>
+  <script src="./xlsx-exporter.js?v=20261222233906"></script>
+  <script src="./app.js?v=20261222233906"></script>
 </body>
 </html>

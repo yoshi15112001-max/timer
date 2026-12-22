@@ -2081,9 +2081,10 @@ button, a, label, input, select, textarea, [role="button"], svg { touch-action: 
   pointer-events: auto;
   white-space: nowrap;
 }
+.log-right { gap: 2px; }
 .log-right .log-del-btn {
-  min-width: 34px;
-  min-height: 36px;
+  min-width: 40px;
+  min-height: 44px;
 }
 .resume-actions {
   display: flex;
@@ -2103,3 +2104,30 @@ body.is-public-site .pc-sync-only { display: none !important; }
 /* セット数が多いときは、この列だけを横にスクロールできる */
 .cycle-flow-bar { max-width: 100%; overscroll-behavior-x: contain; }
 .flow-step { white-space: nowrap; flex: 1 0 auto; }
+
+/* ---------- 小さいボタンの押せる範囲を広げる（見た目はほぼそのまま） ---------- */
+.text-link-btn, .preset-edit-btn, .mini-action-btn, .seg-btn { position: relative; }
+.text-link-btn::after, .preset-edit-btn::after, .mini-action-btn::after, .seg-btn::after {
+  content: "";
+  position: absolute;
+}
+.text-link-btn::after { inset: -16px -8px -8px; }
+.preset-edit-btn::after { inset: -12px; }
+.mini-action-btn::after { inset: -9px -6px; }
+.seg-btn::after { inset: -8px 0; }
+.recent-task-pill { min-height: 36px; }
+.log-del-btn { min-width: 40px; min-height: 40px; flex-shrink: 0; }
+
+/* ---------- 長い名前でも重なったりはみ出したりしないようにする ---------- */
+.subj-rank-name { flex: 1 1 auto; overflow: hidden; }
+.subj-rank-meta { flex-shrink: 0; }
+.rank-book, .rank-exam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rank-book { flex: 0 1 auto; }
+.rank-exam { flex: 0 1000 auto; font-size: 0.68rem; color: var(--text-muted); }
+.subject-chip > span:not(.dot):not(.chip-sub) { min-width: 0; overflow-wrap: anywhere; }
+.subject-chip .chip-sub { flex-shrink: 0; white-space: nowrap; }
+.log-left { flex: 1 1 0; }
+.log-main-info { flex: 1 1 0; }
+.log-subj-badge, .log-book-badge { max-width: 100%; overflow-wrap: anywhere; border-radius: 14px; }
+.log-task-text { overflow-wrap: anywhere; }
+.exam-item-left > div, .manager-row > div { min-width: 0; overflow-wrap: anywhere; }
