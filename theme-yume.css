@@ -2093,3 +2093,13 @@ button, a, label, input, select, textarea, [role="button"], svg { touch-action: 
 }
 body:not(.is-public-site) .public-only,
 body.is-public-site .pc-sync-only { display: none !important; }
+
+/* ---------- 中身が長くても、画面が横にはみ出してずれないようにする ---------- */
+@media (max-width: 959.98px) {
+  .timer-workspace { grid-template-columns: minmax(0, 1fr); }
+}
+.timer-workspace > *, .setup-panel, .setup-panel > .glass-card { min-width: 0; max-width: 100%; }
+.app-main { overflow-x: clip; }
+/* セット数が多いときは、この列だけを横にスクロールできる */
+.cycle-flow-bar { max-width: 100%; overscroll-behavior-x: contain; }
+.flow-step { white-space: nowrap; flex: 1 0 auto; }
