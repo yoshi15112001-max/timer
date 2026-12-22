@@ -17,8 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Orbitron:wght@600;700;800&family=Quicksand:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=20261222233906" />
-  <link rel="stylesheet" href="./theme-yume.css?v=20261222233906" />
+  <link rel="stylesheet" href="./styles.css?v=20261222235603" />
+  <link rel="stylesheet" href="./theme-yume.css?v=20261222235603" />
 </head>
 <body>
   <!-- サンリオ風水彩パステルSVG共通グラデーション定義（Safari/WebKit対応・非display:none） -->
@@ -448,7 +448,7 @@
                     <span class="yc-mood-dot m3">✦</span>
                   </div>
                   <div class="yume-chara-hop" id="ygCharaHop">
-                    <img class="yume-chara" id="ygChara" src="./theme/chara.png?v=24" alt="" draggable="false" />
+                    <img class="yume-chara" id="ygChara" src="./theme/chara.webp" alt="" draggable="false" />
                   </div>
                   <span class="yc-spark s1">★</span>
                   <span class="yc-spark s2">✦</span>
@@ -856,7 +856,7 @@
                   </g>
 
                   <!-- ribbon (user-provided image) -->
-                  <image class="yg-bow" href="./theme/bow.png?v=24" x="78" y="14" width="104" height="104.5" preserveAspectRatio="xMidYMid meet" />
+                  <image class="yg-bow" href="./theme/bow-hd.webp" x="78" y="14" width="104" height="104.5" preserveAspectRatio="xMidYMid meet" />
 
                   <!-- 🦋 砂時計のまわりをひらひら舞うミニ宝石蝶々たち -->
                   <g class="yg-mini-butterflies">
@@ -1588,7 +1588,7 @@
               <p class="card-desc">ゆめかわキャラをワンタップで切り替えたり、スマホ・PCの写真から自由に選べます。</p>
               <div class="yume-companion-picker is-settings" id="settingsCompanionPicker" role="group" aria-label="おともキャラを選ぶ">
                 <button type="button" class="companion-btn" data-companion="moon" title="お月さまキキララ">
-                  <span class="companion-avatar is-moon"><img src="./theme/chara.png?v=24" alt="お月さまキキララ" draggable="false" /></span>
+                  <span class="companion-avatar is-moon"><img src="./theme/chara.webp" alt="お月さまキキララ" draggable="false" /></span>
                   <span class="companion-label">お月さま</span>
                 </button>
                 <button type="button" class="companion-btn" data-companion="kikilala" title="キキララ">
@@ -1861,9 +1861,26 @@
     </div>
   </div>
 
+  <!-- バックアップの復元方法を選ぶ -->
+  <div id="restoreModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>どうやって復元しますか？</h3>
+      </div>
+      <p class="card-desc" id="restoreModalDesc"></p>
+      <div class="resume-actions">
+        <button type="button" class="btn-gold" id="restoreMergeBtn">今の記録に足す</button>
+        <p class="card-desc restore-note">今の記録はそのまま残ります。自分で消した記録は戻りません。</p>
+        <button type="button" class="btn-outline" id="restoreReplaceBtn">バックアップの内容に戻す</button>
+        <p class="card-desc restore-note">消した記録も戻ります。バックアップのあとに増えた記録は消えます。</p>
+        <button type="button" class="btn-outline" id="restoreCancelBtn">やめる</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="./xlsx-exporter.js?v=20261222233906"></script>
-  <script src="./app.js?v=20261222233906"></script>
+  <script src="./xlsx-exporter.js?v=20261222235603"></script>
+  <script src="./app.js?v=20261222235603"></script>
 </body>
 </html>

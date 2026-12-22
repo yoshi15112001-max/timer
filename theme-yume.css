@@ -2131,3 +2131,4 @@ body.is-public-site .pc-sync-only { display: none !important; }
 .log-subj-badge, .log-book-badge { max-width: 100%; overflow-wrap: anywhere; border-radius: 14px; }
 .log-task-text { overflow-wrap: anywhere; }
 .exam-item-left > div, .manager-row > div { min-width: 0; overflow-wrap: anywhere; }
+.restore-note { margin: -4px 4px 6px; }

@@ -277,6 +277,7 @@
     focusElapsedSec: 0,
     lastTickMs: null,
     sessionStartClock: null,
+    sessionStartDate: null,
     intervalId: null,
     wakeLock: null,
     isFocusFullscreen: false,
@@ -886,7 +887,7 @@
   const YUME_COMPANION_PRESETS = {
     moon: {
       name: 'お月さまキキララ',
-      src: './theme/chara.png?v=24',
+      src: './theme/chara.webp',
       medallion: false,
       greet: 'いっしょに星をあつめよう★',
       focus: ['いっしょにがんばろう★', 'いい調子だよ♪', 'えらいね♡', '星があつまってきたよ✦', 'ファイト〜！✧'],
@@ -1012,7 +1013,7 @@
         wrap.setAttribute('aria-label', 'おともキャラ（タップするとぴょんと跳ねます）');
         charaEl.classList.remove('is-medallion');
         charaEl.onerror = () => wrap.classList.add('hidden');
-        charaEl.src = customChara || './theme/chara.png?v=24';
+        charaEl.src = customChara || './theme/chara.webp';
       }
     }
     syncCompanionPickerUI();
@@ -2274,6 +2275,7 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
+    timer.sessionStartDate = null;
     updateDialVisuals();
   }
 
@@ -2292,7 +2294,9 @@
     timer.phaseEndTimeMs = now + timer.remainingSec * 1000;
 
     if (timer.phase === 'focus' && !timer.sessionStartClock) {
-      timer.sessionStartClock = formatLocalTime(new Date());
+      const startedAt = new Date();
+      timer.sessionStartClock = formatLocalTime(startedAt);
+      timer.sessionStartDate = formatLocalDate(startedAt);
     }
 
     acquireWakeLock();
@@ -2375,7 +2379,8 @@
 
     state.sessions.push({
       id: uid('sess'),
-      date: formatLocalDate(new Date(endMs)),
+      // 日付をまたいだ勉強は、始めた日の記録にする
+      date: timer.sessionStartDate || formatLocalDate(new Date(endMs)),
       startTime: timer.sessionStartClock || formatLocalTime(new Date(endMs)),
       examId: exam ? exam.id : '',
       examName,
@@ -2414,6 +2419,7 @@
       recordFocusSession(recordedSec, endedAtMs);
       timer.focusElapsedSec = 0;
       timer.sessionStartClock = null;
+      timer.sessionStartDate = null;
 
       const isFinalSet = timer.currentSet >= timer.totalSets;
       const breakMinutes = (isFinalSet && preset.longBreakMin > 0) ? preset.longBreakMin : preset.breakMin;
@@ -2439,6 +2445,7 @@
         timer.remainingSec = timer.phaseDurationSec;
         timer.focusElapsedSec = 0;
         timer.sessionStartClock = null;
+        timer.sessionStartDate = null;
 
         showCharaSpeech('つぎのセットもいっしょにがんばろう✦', 3000);
         triggerNotification('休憩終了！', `セット ${timer.currentSet}/${timer.totalSets} の勉強を開始します。`);
@@ -2528,6 +2535,7 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
+    timer.sessionStartDate = null;
     showCharaSpeech(timer.phase === 'break' ? 'ひとやすみしよう☕' : 'さあ集中スタート✦', 2400);
     updateDialVisuals();
   }
@@ -2557,6 +2565,7 @@
         focusElapsedSec: timer.focusElapsedSec,
         lastTickMs: timer.lastTickMs,
         sessionStartClock: timer.sessionStartClock,
+        sessionStartDate: timer.sessionStartDate,
         examId: state.selectedExamId,
         bookId: state.selectedBookId,
         presetId: state.selectedPresetId,
@@ -2589,6 +2598,7 @@
     timer.remainingSec = timer.phaseDurationSec;
     timer.focusElapsedSec = 0;
     timer.sessionStartClock = null;
+    timer.sessionStartDate = null;
   }
 
   function restoreTimerSnapshot() {
@@ -2614,6 +2624,7 @@
     timer.remainingSec = s.remainingSec;
     timer.focusElapsedSec = s.focusElapsedSec;
     timer.sessionStartClock = s.sessionStartClock;
+    timer.sessionStartDate = s.sessionStartDate || null;
 
     const now = Date.now();
     if (!s.isRunning) {
@@ -2648,7 +2659,7 @@
     const exam = getSelectedExam();
     const endDate = new Date(s.phaseEndTimeMs);
     document.getElementById('resumeModalDesc').textContent =
-      `${formatLocalDate(endDate).replace(/-/g, '/')} ${s.sessionStartClock || ''}〜「${exam ? exam.name : '未分類'}」の計測中にアプリが閉じて、そのまま終了時刻（${formatLocalTime(endDate)}）を過ぎました。どう記録しますか？`;
+      `${(s.sessionStartDate || formatLocalDate(endDate)).replace(/-/g, '/')} ${s.sessionStartClock || ''}〜「${exam ? exam.name : '未分類'}」の計測中にアプリが閉じて、そのまま終了時刻（${formatLocalTime(endDate)}）を過ぎました。どう記録しますか？`;
     const fullBtn = document.getElementById('resumeFullBtn');
     const partialBtn = document.getElementById('resumePartialBtn');
     fullBtn.textContent = `最後まで勉強した（${formatJapaneseDuration(fullSec)}）`;
@@ -4149,6 +4160,71 @@
     return newBook;
   }
 
+  // ==================== バックアップの復元 ====================
+  const BACKUP_LISTS = ['exams', 'books', 'presets', 'sessions'];
+
+  function isValidBackup(data) {
+    return Boolean(data) && typeof data === 'object' && Array.isArray(data.exams) && Array.isArray(data.sessions) &&
+      BACKUP_LISTS.every((k) => data[k] === undefined || Array.isArray(data[k]));
+  }
+
+  // バックアップと同じ内容に戻す。同期している端末にも正しく伝わるように、
+  // バックアップにないものは「削除」、あるものは「今更新した」ことにする
+  function replaceStateWith(backup) {
+    const now = Date.now();
+    const next = { ...state, settings: { ...state.settings, ...(backup.settings || {}) } };
+    BACKUP_LISTS.forEach((k) => {
+      if (!Array.isArray(backup[k])) return;
+      const items = backup[k].filter((x) => x && x.id).sort((x, y) => (x.updatedAt || 0) - (y.updatedAt || 0));
+      const ids = new Set(items.map((x) => x.id));
+      next[k] = [
+        ...items.map((x, i) => ({ ...x, updatedAt: now + i })),
+        ...state[k].filter((x) => !ids.has(x.id)).map((x) => ({ ...x, deleted: true, updatedAt: now }))
+      ];
+    });
+    ['selectedExamId', 'selectedBookId'].forEach((k) => { if (backup[k] !== undefined) next[k] = backup[k]; });
+    // 計測の途中でサイクルが変わらないように、止まっているときだけサイクルの選択も戻す
+    const timerIdle = !timer.isRunning && timer.focusElapsedSec === 0;
+    if (timerIdle && backup.selectedPresetId) next.selectedPresetId = backup.selectedPresetId;
+    next.settingsUpdatedAt = now;
+    state = pastelizeState(next);
+    saveAndSync();
+    refreshAllViews();
+    if (timerIdle && timer.phase === 'focus' && timer.currentSet === 1) loadPresetIntoTimer(true);
+  }
+
+  function chooseHowToRestore(backup) {
+    const count = (list) => list.filter((x) => x && !x.deleted).length;
+    const before = JSON.parse(JSON.stringify(state));
+    const replace = () => {
+      replaceStateWith(backup);
+      showToast('バックアップの内容に戻しました', {
+        label: '元に戻す',
+        onClick: () => replaceStateWith(before)
+      });
+    };
+    // 記録も科目もない端末（機種変更のあとなど）では、聞かずにそのまま復元する
+    if (count(state.sessions) === 0 && count(state.exams) === 0) {
+      replaceStateWith(backup);
+      showToast('バックアップを復元しました！');
+      return;
+    }
+    const modal = document.getElementById('restoreModal');
+    const close = () => modal.classList.add('hidden');
+    document.getElementById('restoreModalDesc').textContent =
+      `バックアップには ${count(backup.sessions)} 件、今のアプリには ${count(state.sessions)} 件の勉強記録があります。`;
+    document.getElementById('restoreMergeBtn').onclick = () => {
+      close();
+      state = pastelizeState(mergeStates(state, backup).merged);
+      saveAndSync();
+      refreshAllViews();
+      showToast('今の記録にバックアップを足しました！');
+    };
+    document.getElementById('restoreReplaceBtn').onclick = () => { close(); replace(); };
+    document.getElementById('restoreCancelBtn').onclick = close;
+    modal.classList.remove('hidden');
+  }
+
   function bindEvents() {
     document.querySelectorAll('[data-tab]').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -4583,13 +4659,10 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(String(reader.result));
-          const { merged } = mergeStates(state, imported);
-          state = pastelizeState(merged);
-          saveAndSync();
-          refreshAllViews();
-          showToast('バックアップデータを統合・復元しました！');
+          if (!isValidBackup(imported)) throw new Error('Not a timer backup');
+          chooseHowToRestore(imported);
         } catch (_) {
-          showToast('JSONファイルの読み込みに失敗しました');
+          showToast('このファイルは timer のバックアップとして読み込めませんでした');
         }
       };
       reader.readAsText(file);
